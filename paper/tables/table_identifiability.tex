@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Practical identifiability ablation for $[k_{\mathrm{abs},0},\,k_{\mathrm{des},0},\,k_{\mathrm{pass,ox}}]$ using $\log_{10}$ Fisher Information Matrix (FIM) Cram\'er--Rao relative standard errors (RSE, \%), condition number $\kappa(\mathrm{FIM})$, and variance inflation factors (VIF) under conventional $\mathcal{H}_0$ $\mathrm{H_2O}$ dynamics (20~s sampling).}
+\label{tab:identifiability}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Experimental design & $\kappa(\mathrm{FIM})$ & RSE $k_{\mathrm{abs},0}$ (\%) & RSE $k_{\mathrm{des},0}$ (\%) & RSE $k_{\mathrm{pass,ox}}$ (\%) & VIF (abs / des / pass) \\
+\midrule
+$T$ only (pulsed) & 4\,263 & 3.19 & 22.81 & 0.36 & 1.10 / 1.14 / 1.05 \\
+$V$ only (pulsed) & 29\,291 & 1.66 & 13.88 & 0.09 & 1.08 / 1.21 / 1.14 \\
+$R/R_0$ only (pulsed) & 2\,501 & 0.28 & 1.16 & 5.93 & 3.56 / 37.8 / 43.3 \\
+$T + R/R_0$ (pulsed) & 11.5 & 0.26 & 0.33 & 0.35 & 3.02 / 3.13 / 1.15 \\
+$V + T + R/R_0$ (steady DC) & 11.9 & 0.28 & 0.36 & 0.17 & 3.27 / 3.28 / 1.01 \\
+$V + T + R/R_0$ (pulsed) & 25.1 & 0.25 & 0.33 & 0.08 & 2.96 / 2.97 / 1.01 \\
+\bottomrule
+\end{tabular}}
+\end{table}

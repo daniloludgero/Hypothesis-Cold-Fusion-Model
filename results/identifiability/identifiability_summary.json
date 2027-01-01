@@ -59,8 +59,8 @@
     "k_pass_ox": "PRACTICALLY_IDENTIFIABLE"
   },
   "profile_likelihood_ci95_rel_pct_half": {
-    "k_abs_0": 0.21588935059290332,
-    "k_des_0": 0.35493798417712,
-    "k_pass_ox": 0.02085030034994364
+    "k_abs_0": 0.21590490207861696,
+    "k_des_0": 0.3549580092493383,
+    "k_pass_ox": 0.02085031321008389
   }
 }

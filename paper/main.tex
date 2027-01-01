@@ -31,7 +31,7 @@
 \small Independent Research \quad|\quad \href{mailto:danilo-ben10@hotmail.com}{danilo-ben10@hotmail.com}\\
 \small Code repository: \url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}}
 
-\date{January 2027 (Version 1.1)}
+\date{January 2027 (Version 1.3)}
 
 \begin{document}
 \maketitle
@@ -275,20 +275,54 @@ Table~\ref{tab:empirical_archival} summarizes the audit applied to published arc
   \label{fig:empirical}
 \end{figure}
 
+\section{1D Cylindrical Radial Diffusion Extension}
+To relax the lumped bulk-concentration assumption of the baseline model, version~1.2 adds a conservative cylindrical Finite-Volume Method (FVM) solver (\texttt{pdd\_model.radial\_diffusion}, \texttt{scripts/run\_radial.py}) for the internal radial loading profile $c(r,t)$ on $r\in[0,R_{\mathrm{Pd}}]$. The solver enforces zero-flux symmetry at $r=0$, couples the identical Redlich--Kister--Lacher $\mu_X^{\mathrm{eff}}(c_s,T)$ and electrochemical flux boundary condition at $r=R_{\mathrm{Pd}}$ using normalized concentric shell volume weights ($\sum_i w_i = 1$), and advances diffusion via an unconditionally stable Backward-Euler banded solve coupled to Arrhenius bulk diffusivity $D_X(T)$ \citep{flanagan1991palladium,lasser1983solubility}.
+
+Across the nominal 2~h pulsed protocol ($R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$, $n_r=28$), discrete mass closes to $\MetricRadMassErr{}$, null $\mathcal{H}_0$ energy closes to relative error $\MetricRadEnergyErr{}$, and in the fast-diffusion limit ($\text{scale}=10^6$) the volume-averaged trajectory $\bar{c}(t)$ converges to the lumped v1.0 ODE within $\MetricRadFastErr{}$ (D/Pd). At physical Pd diffusivity ($\tau_D(298\;\mathrm{K})=\MetricRadTauD{}\;\mathrm{s}\approx\MetricRadTauDh{}\;\mathrm{h}$), the rod exhibits a strong radial gradient ($\max|c_s-c_0|=\MetricRadGradMax{}$, Fig.~\ref{fig:radial}(a--c)). Consequently, the locally integrated shell-window power crosses above $Q_{\mathrm{det}}$ early and averages $\bar{Q}_{\mathrm{shell}}=\MetricRadQshell{}\;\mathrm{W}$, whereas evaluating Eq.~\eqref{eq:Q_anom} on the bulk average $\bar{c}(t)$ yields only $\bar{Q}_{\mathrm{bulk}}=\MetricRadQbulk{}\;\mathrm{W}$ (Fig.~\ref{fig:radial}(d)). Table~\ref{tab:radial_radius} shows how thin wires ($R_{\mathrm{Pd}}=0.25\;\mathrm{mm}$) recover the uniform lumped limit, whereas thick rods ($R_{\mathrm{Pd}}=2.0\;\mathrm{mm}$) remain core-starved and exceed the $85\,^\circ\mathrm{C}$ safety ceiling purely from Joule heating.
+
+\input{tables/table_radial_radius}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig8_radial_diffusion.pdf}
+  \caption{Conservative 1D cylindrical radial diffusion inside the nominal Pd cathode ($R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$, $n_r=28$, 2~h pulsed $\mathrm{D_2O}$ run). (a) Space-time loading field $c(r/R_{\mathrm{Pd}},t)$. (b) Surface, volume-average, and core loading compared with the lumped v1.0 model ($D\to\infty$). (c) Radial concentration profiles at selected times showing exact zero-slope symmetry at $r=0$. (d) Shell-integrated subsurface window power $Q_{\mathrm{anom,shell}}$ versus bulk-evaluated $Q_{\mathrm{anom,bulk}}(\bar{c})$.}
+  \label{fig:radial}
+\end{figure}
+
+\section{Practical Identifiability Analysis}
+Because kinetic and surface parameters are inferred indirectly from benchtop sensor streams, version~1.3 introduces a dedicated practical identifiability suite (\texttt{pdd\_model.identifiability}, \texttt{scripts/run\_identifiability.py}) for the parameter vector $[\log_{10} k_{\mathrm{abs},0},\,\log_{10} k_{\mathrm{des},0},\,\log_{10} k_{\mathrm{pass,ox}}]$. We combine (i) scale-invariant $\log_{10}$ Fisher Information Matrix (FIM) Cram\'er--Rao relative standard errors (RSE), condition numbers $\kappa(\mathrm{FIM})$, and variance inflation factors (VIF) across six sensor/protocol designs with (ii) exact nonlinear profile likelihoods \citep{raue2009structural} using the 95\% $\chi^2$ threshold ($\Delta\chi^2=3.84$).
+
+Table~\ref{tab:identifiability} and Fig.~\ref{fig:identifiability} reveal clean structural complementarity across observables:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Single-sensor degeneracy:} Using $R/R_0(t)$ alone induces severe collinearity between $k_{\mathrm{des},0}$ and $k_{\mathrm{pass,ox}}$ ($\mathrm{VIF}=37.8$ and $43.3$), while $T(t)$ or $V(t)$ alone leave $k_{\mathrm{des},0}$ poorly constrained (RSE $=22.8\%$ and $13.9\%$, respectively).
+  \item \textbf{Full-triad separability:} Combining $V(t)+T(t)+R/R_0(t)$ cleanly partitions Fisher information: $R/R_0(t)$ supplies 98.9\% of $k_{\mathrm{abs},0}$ and 99.97\% of $k_{\mathrm{des},0}$, while $V(t)$ supplies 94.2\% of $k_{\mathrm{pass,ox}}$ (with $T(t)$ contributing 5.1\%), rendering $k_{\mathrm{pass,ox}}$ essentially orthogonal ($\mathrm{VIF}=\MetricIdVifPass{}$). Only the physically expected absorption--desorption trade-off remains ($\rho=\MetricIdCorrAbsDes{}$, $\kappa(\mathrm{FIM})=\MetricIdCondPulsed{}$).
+  \item \textbf{Pulsed excitation advantage:} Relative to steady DC ($\kappa=\MetricIdCondDC{}$), pulsed operation lowers Cram\'er--Rao RSE across all three parameters and more than halves the uncertainty on $k_{\mathrm{pass,ox}}$ (from $\MetricIdRsePassDC{}\%$ to $\MetricIdRsePass{}\%$).
+  \item \textbf{Profile likelihood confirmation:} All three parameters classify as \texttt{PRACTICALLY\_IDENTIFIABLE} under the full pulsed triad, with finite 95\% profile-likelihood half-widths of $\pm\MetricIdPlAbs{}\%$ ($k_{\mathrm{abs},0}$), $\pm\MetricIdPlDes{}\%$ ($k_{\mathrm{des},0}$), and $\pm\MetricIdPlPass{}\%$ ($k_{\mathrm{pass,ox}}$), in close agreement with the quadratic FIM bounds (Fig.~\ref{fig:identifiability}(a--c)).
+\end{itemize}
+
+\input{tables/table_identifiability}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig9_practical_identifiability.pdf}
+  \caption{Practical identifiability diagnostics for $[k_{\mathrm{abs},0},\,k_{\mathrm{des},0},\,k_{\mathrm{pass,ox}}]$ under conventional $\mathcal{H}_0$ $\mathrm{H_2O}$ control dynamics. (a--c) Nonlinear profile likelihoods (solid) versus quadratic FIM approximations (dashed) relative to the 95\% confidence threshold ($\Delta\chi^2=3.84$). (d) Cram\'er--Rao RSE across sensor subsets and pulsed versus steady-DC driving. (e) Fractional diagonal FIM share by sensor channel. (f) Posterior parameter correlation matrix ($\kappa(\mathrm{FIM})=\MetricIdCondPulsed{}$).}
+  \label{fig:identifiability}
+\end{figure}
+
 \section{Limitations and Scope Boundaries}
 Explicit boundaries define the scientific value of this framework:
 \begin{enumerate}[leftmargin=1.8em]
-  \item \textbf{Spatial homogeneity:} The cathode is modeled as a lumped bulk concentration $c(t)$. Intragrain diffusion profiles, surface-to-bulk gradients, and localized hot spots require a 1D/3D reaction--diffusion PDE extension.
+  \item \textbf{Dimensionality and microstructure:} While the conservative 1D cylindrical radial FVM solver resolves surface-to-core concentration lags in polycrystalline rods, intragrain trapping anisotropy, crack networks, and 2D/3D axial hot spots remain outside the current scope.
   \item \textbf{Phenomenological closure of $Q_{\mathrm{anom}}$:} While Eq.~\eqref{eq:Q_anom} is strictly falsifiable in observable units (Watts), it does not derive a microscopic nuclear reaction rate from first principles and is not paired with a mandatory nuclear-ash channel (e.g., $^4\mathrm{He}$, tritium, or neutron spectroscopy). Any experimental claim of nuclear origin would require simultaneous, background-calibrated nuclear diagnostics \citep{chen2025electrochemical}.
   \item \textbf{Gas-phase chemistry and recombination drift:} Internal recombination $\eta_{\mathrm{rec}}$ is treated as constant, whereas ambient gas species strongly influence electrochemical loading and parasitic heat \citep{higashino2026electrochemical}.
   \item \textbf{Raw experimental time series:} While the \texttt{pdd\_model.empirical} engine now ingests arbitrary laboratory CSV/XLSX logs and has been audited against published archival summary tables, applying Stage~A/Stage~B to open-access, high-frequency raw time series from active multi-laboratory campaigns remains the immediate next empirical milestone.
 \end{enumerate}
 
 \section{Conclusions}
-We have evolved an exploratory phenomenological Pd--D prototype into a unified, SI-grounded, experimentally calibratable, and statistically falsifiable modeling framework. By closing the energy balance with hydride sorption enthalpy, anchoring thermodynamics and resistivity to published Pd--D/Pd--H benchmarks, separating mean-output sensitivity from noise-induced dispersion via Saltelli--Sobol analysis, enforcing blind $\mathcal{H}_0$ vs.\ $\mathcal{H}_1$ Bayes-factor testing, and providing a plug-and-play empirical calorimetry auditor tested against archival literature benchmarks, the framework establishes a concrete standard for evaluating operational-window claims in pulsed electrochemical calorimetry without overstating evidence.
+We have evolved an exploratory phenomenological Pd--D prototype into a unified, SI-grounded, experimentally calibratable, and statistically falsifiable modeling framework. By closing the energy balance with hydride sorption enthalpy, anchoring thermodynamics and resistivity to published Pd--D/Pd--H benchmarks, separating mean-output sensitivity from noise-induced dispersion via Saltelli--Sobol analysis, enforcing blind $\mathcal{H}_0$ vs.\ $\mathcal{H}_1$ Bayes-factor testing, auditing archival calorimetry data, resolving 1D radial diffusion gradients, and proving practical identifiability of $[k_{\mathrm{abs},0},\,k_{\mathrm{des},0},\,k_{\mathrm{pass,ox}}]$ under the $V+T+R/R_0$ sensor triad, the framework establishes a concrete standard for evaluating operational-window claims in pulsed electrochemical calorimetry without overstating evidence.
 
 \paragraph{Reproducibility Statement.}
-All source code, unit tests, curated benchmarks, empirical CSV/JSON templates, figure scripts, and LaTeX tables are available in the project repository (\url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}). Running \texttt{pytest -v}, \texttt{python3 run\_all.py}, \texttt{python3 scripts/run\_empirical.py --archival --export-templates}, and \texttt{python3 scripts/build\_paper.py} deterministically reproduces every number, table, figure, and compiled PDF page reported here.
+All source code, unit tests, curated benchmarks, empirical CSV/JSON templates, figure scripts, and LaTeX tables are available in the project repository (\url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}). Running \texttt{pytest -v}, \texttt{python3 run\_all.py}, \texttt{python3 scripts/run\_empirical.py --archival --export-templates}, \texttt{python3 scripts/run\_radial.py}, \texttt{python3 scripts/run\_identifiability.py}, and \texttt{python3 scripts/build\_paper.py} deterministically reproduces every number, table, figure, and compiled PDF page reported here.
 
 \appendix
 \section{Complete SI Parameter Specification}
