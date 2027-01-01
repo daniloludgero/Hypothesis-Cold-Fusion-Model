@@ -27,6 +27,11 @@ from .empirical import (
     run_archival_literature_audit,
 )
 from .model import ModelParams, PulseProtocol, simulate_batch, simulate_single
+from .radial_diffusion import (
+    DiffusivityParams,
+    build_cylindrical_grid,
+    simulate_radial_1d,
+)
 from .thermodynamics import (
     chemical_potential,
     critical_point,
@@ -38,7 +43,7 @@ from .thermodynamics import (
     resistance_ratio,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "R_GAS",
@@ -58,6 +63,9 @@ __all__ = [
     "PulseProtocol",
     "simulate_single",
     "simulate_batch",
+    "DiffusivityParams",
+    "build_cylindrical_grid",
+    "simulate_radial_1d",
     "free_energy_molar",
     "chemical_potential",
     "effective_chemical_potential",
