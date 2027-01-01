@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Frozen Stage~A $\rightarrow$ Stage~B calorimetric audit on raw physical laboratory time series (BYU TCLab hardware \cite{park2020tclab}, $\Delta t \approx 1\,\mathrm{s}$). Well-identified heating+cooling calibrations pass blind null controls despite strong colored noise ($\rho_1 \in [0.51, 0.75]$), whereas ramp-only or heat-only calibrations produce large systematic artifacts immediately flagged by the blank-control gate.}
+\label{tab:real_timeseries}
+\scriptsize
+\begin{tabular}{lccccccc}
+\toprule
+Real Hardware Benchmark & $C_{\mathrm{th}}$ [J/K] & $UA$ [mW/K] & $Q_{\mathrm{ex}}^{\mathrm{int}}$ [mW] & $\mathrm{SE}_{\mathrm{eff}}$ [mW] & $\rho_1$ ($N_{\mathrm{eff}}/N_b$) & $2\ln B_{10}$ & Verdict \\
+\midrule
+SISO Null (linear Stage A, 0-390 s) & 1.75 & 9.88 & $-38.7$ & 78.1 & 0.66 (1.83/9) & $-3.09$ & \texttt{CONTROL\_PASS} \\
+SISO Null (radiative Stage A, 0-390 s) & 1.75 & 6.43 & $-37.8$ & 80.4 & 0.67 (1.78/9) & $-3.00$ & \texttt{CONTROL\_PASS} \\
+MIMO Null (well-ID Stage A, 0-300 s) & 3.92 & 13.97 & $-49.7$ & 38.1 & 0.51 (6.13/19) & $-5.38$ & \texttt{CONTROL\_PASS} \\
+MIMO Ramp-only Trap (under-ID, 0-100 s) & 4.71 & 0.10 & $-379.8$ & 61.6 & 0.66 (6.87/33) & $-6.94$ & \texttt{CONTROL\_BIAS\_DETECTED} \\
+SISO 850 s Heat-only Trap (0-505 s) & 5.53 & 32.42 & $+170.2$ & 18.1 & -0.10 (17.00/17) & $+83.73$ & \texttt{CONTROL\_BIAS\_DETECTED} \\
+MIMO Steady $+$0 mW unrecorded (405-599 s) & 3.92 & 13.97 & $-28.6$ & 62.5 & 0.75 (1.68/12) & $-3.47$ & \texttt{CONTROL\_PASS} \\
+MIMO Steady $+$150 mW unrecorded (405-599 s) & 3.92 & 13.97 & $+121.4$ & 62.5 & 0.75 (1.68/12) & $+2.06$ & \texttt{INCONCLUSIVE} \\
+MIMO Steady $+$250 mW unrecorded (405-599 s) & 3.92 & 13.97 & $+221.4$ & 62.5 & 0.75 (1.68/12) & $+10.40$ & \texttt{H1\_SUPPORTED} \\
+MIMO Steady $+$350 mW unrecorded (405-599 s) & 3.92 & 13.97 & $+321.4$ & 62.5 & 0.75 (1.68/12) & $+23.50$ & \texttt{H1\_SUPPORTED} \\
+\bottomrule
+\end{tabular}
+\end{table*}

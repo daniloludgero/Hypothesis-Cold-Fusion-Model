@@ -111,3 +111,32 @@ def test_archival_literature_audit_benchmarks(tmp_path: Path):
     assert s["fph_1989_exceeding_full_recombination"] == 2
     assert (tmp_path / "archival_miskelly1989_audit.csv").exists()
     assert (tmp_path / "archival_fph1989_recombination_audit.csv").exists()
+
+
+def test_real_hardware_tclab_stage_a_and_b_audit():
+    import importlib.util
+
+    script_path = Path(__file__).resolve().parents[1] / "scripts" / "run_real_timeseries_audit.py"
+    spec = importlib.util.spec_from_file_location("run_real_timeseries_audit", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    res = mod.run_all_real_benchmarks()
+    by_name = {r["benchmark"]: r for r in res["summary_rows"]}
+
+    # Well-identified SISO & MIMO blind null controls must pass despite colored noise
+    assert by_name["SISO Null (linear Stage A, 0-390 s)"]["verdict"] == "CONTROL_PASS"
+    assert by_name["SISO Null (radiative Stage A, 0-390 s)"]["verdict"] == "CONTROL_PASS"
+    assert by_name["MIMO Null (well-ID Stage A, 0-300 s)"]["verdict"] == "CONTROL_PASS"
+
+    # Calibration-envelope traps must be flagged by the blank-control gate
+    assert by_name["MIMO Ramp-only Trap (under-ID, 0-100 s)"]["verdict"] == "CONTROL_BIAS_DETECTED"
+    assert by_name["SISO 850 s Heat-only Trap (0-505 s)"]["verdict"] == "CONTROL_BIAS_DETECTED"
+    assert by_name["SISO 850 s Heat-only Trap (0-505 s)"]["Q_ex_integral_mW"] > 100.0
+
+    # Real-noise positive-control curve transitions cleanly from CONTROL_PASS -> H1_SUPPORTED
+    assert by_name["MIMO Steady +0 mW unrecorded (405-599 s)"]["verdict"] == "CONTROL_PASS"
+    assert by_name["MIMO Steady +250 mW unrecorded (405-599 s)"]["verdict"] == "H1_SUPPORTED"
+    assert by_name["MIMO Steady +250 mW unrecorded (405-599 s)"]["two_ln_B10"] > 10.0
+

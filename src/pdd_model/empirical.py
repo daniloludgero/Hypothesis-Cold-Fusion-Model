@@ -436,7 +436,7 @@ def calibrate_stage_a_empirical(
     c_th0 = float(np.clip(ua0 * 600.0, 5.0, 2000.0))
 
     x0_list = [c_th0, ua0]
-    lo_list = [1.0, 1.0e-4]
+    lo_list = [0.1, 1.0e-4]
     hi_list = [5000.0, 20.0]
     if fit_radiation:
         x0_list.append(1.0e-10)
@@ -461,7 +461,7 @@ def calibrate_stage_a_empirical(
         )
         return T_mod - T_meas
 
-    sol = least_squares(_res, x0=np.array(x0_list, dtype=float), bounds=(lo_list, hi_list))
+    sol = least_squares(_res, x0=np.array(x0_list, dtype=float), bounds=(lo_list, hi_list), x_scale="jac")
     C_th_hat = float(sol.x[0])
     UA_hat = float(sol.x[1])
     idx = 2
