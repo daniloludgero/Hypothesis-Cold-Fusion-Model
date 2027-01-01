@@ -26,6 +26,11 @@ from .empirical import (
     load_empirical_run,
     run_archival_literature_audit,
 )
+from .identifiability import (
+    compute_fim_analysis,
+    compute_profile_likelihoods,
+    run_identifiability_suite,
+)
 from .model import ModelParams, PulseProtocol, simulate_batch, simulate_single
 from .radial_diffusion import (
     DiffusivityParams,
@@ -43,7 +48,7 @@ from .thermodynamics import (
     resistance_ratio,
 )
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 __all__ = [
     "R_GAS",
@@ -66,6 +71,9 @@ __all__ = [
     "DiffusivityParams",
     "build_cylindrical_grid",
     "simulate_radial_1d",
+    "compute_fim_analysis",
+    "compute_profile_likelihoods",
+    "run_identifiability_suite",
     "free_energy_molar",
     "chemical_potential",
     "effective_chemical_potential",
