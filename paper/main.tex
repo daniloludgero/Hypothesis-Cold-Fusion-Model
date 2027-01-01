@@ -1,0 +1,296 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+% Auto-generated quantitative metrics from scripts/run_pipeline.py
+\input{generated_metrics}
+
+\title{\textbf{A Physically Grounded and Falsifiable Dynamical Model for Pulsed Electrochemical Palladium--Deuterium Systems}\\[0.4em]
+\large Thermodynamics, Calorimetry, Stochastic Stability, and Hypothesis Discrimination}
+
+\author{Danilo Ludgero\\
+\small Independent Research \quad|\quad \href{mailto:danilo-ben10@hotmail.com}{danilo-ben10@hotmail.com}\\
+\small Code repository: \url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}}
+
+\date{January 2027 (Version 1.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Claims of anomalous thermal effects in pulsed electrochemical palladium--deuterium (Pd--D) systems have historically lacked a unified, SI-grounded mathematical formulation capable of making falsifiable, quantitative predictions in terms of directly measurable laboratory observables. Here we present a complete reformulation of the pulsed Pd--D hypothesis in consistent SI units. The model couples (i) a calibrated Redlich--Kister--Lacher thermodynamic free energy $G_m(c,T)$ with exact Maxwell $\alpha/\beta$ phase coexistence and an in-situ electrical resistance ratio observable $R/R_0(c,T)$, (ii) electrochemical loading/desorption kinetics moderated by surface passivation $\theta_{\mathrm{pass}}(t)$ and dual-role structural defects $D_f(t)$, (iii) pulsed galvanostatic driving with explicit edge-timing jitter $\sigma_t$, and (iv) a first-principles isoperibol calorimetric energy balance incorporating Joule heating, thermoneutral electrolysis, internal gas recombination, and exothermic/endothermic hydride sorption enthalpy.
+
+Crucially, the framework replaces unobservable phenomenological indices with a formal, competing-hypothesis test between a conventional null model ($\mathcal{H}_0$: $Q_{\mathrm{anom}} \equiv 0$) and an operational-window hypothesis ($\mathcal{H}_1$: $Q_{\mathrm{anom}} > 0$ only for $\mathrm{D_2O}$ when loading, flux, defect density, and active surface area co-align). Benchmarked against published Pd--D and Pd--H data, the thermodynamic model reproduces plateau pressures across 298--393~K within \MetricPctMaxErr\% (mean \MetricPctMeanErr\%), miscibility-gap and critical-point metrics within \MetricPhaseMaxErr\%, and resistance-ratio landmarks within \MetricRRMaxErr\%. In a blind synthetic study (\MetricFalsifNrep{} replicates per scenario) following control-only calibration from a blank Joule heater and an $\mathrm{H_2O}$ cell, Bayesian marginal-likelihood discrimination achieves a false positive rate of \MetricFPRclean\% on clean $\mathcal{H}_0$ runs and \MetricFPRhtwo\% on $\mathrm{H_2O}$ controls, a true positive rate of \MetricTPRstrong\% on strong $\mathcal{H}_1$ runs (median $2\ln B_{10}=\MetricBFstrong{}$, ROC-AUC $=\MetricROCStrong{}$), and demonstrates how omitting sorption enthalpy creates spurious apparent excess-heat bursts (\MetricSorpWithout{}~W vs.\ \MetricSorpWith{}~W when corrected). Finally, Saltelli--Sobol global variance decomposition resolves an apparent contradiction in earlier phenomenological analyses: timing jitter $\sigma_t$ exhibits negligible rank correlation with mean excess power ($\rho=\MetricSigmaTSpearman{}$) yet strongly governs trajectory dispersion ($S_T(\mathrm{SD}[\bar{Q}_{\mathrm{ex}}])=\MetricSigmaTSTsd{}$, rank \MetricSigmaTSDrank{}) and near-boundary crossing fragility. The framework does not claim proof of nuclear reactions; rather, it converts the Pd--D threshold hypothesis into an auditable, reproducible, and pre-registered experimental test.
+\end{abstract}
+
+\noindent\textbf{Keywords:} palladium--deuterium; pulsed electrochemistry; isoperibol calorimetry; Redlich--Kister--Lacher thermodynamics; falsifiability; Bayes factors; Saltelli--Sobol sensitivity; stochastic timing jitter.
+
+\section{Introduction}
+The palladium--deuterium (Pd--D) electrochemical system occupies an unusual intersection of condensed-matter physics, electrochemistry, and experimental methodology. Since the 1989 report of anomalous excess heat during $\mathrm{D_2O}$ electrolysis \citep{fleischmann1989electrochemically} and subsequent negative replications \citep{lewis1989searches}, the central scientific obstacle has remained reproducibility and testability \citep{berlinguette2019revisiting,storms2007science}. More recent peer-reviewed work has demonstrated how electrochemical loading modulates both metal-hydride phase stability \citep{benck2019producing,higashino2026electrochemical} and measurable beam-target deuterium--deuterium fusion rates at keV energies \citep{chen2025electrochemical}. These results do \emph{not} establish low-energy nuclear reactions (LENR) in purely electrochemical cells, but they underscore that surface state, interstitial loading, microstructure, and quantitative diagnostics jointly govern Pd--D experiments.
+
+In an earlier exploratory preprint, we attempted to frame the pulsed Pd--D hypothesis as a compact dynamical system. However, a strict audit of that v0 prototype revealed four structural deficiencies common to phenomenological models in this field:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Unobservable latent state:} A dimensionless critical index $x(t)$ was not mapped to a calibrated calorimetric or resistive observable, preventing formal falsification against a conventional baseline.
+  \item \textbf{Disconnected thermodynamics and inconsistent parameters:} A regular-solution free energy $G(c,T)$ was discussed conceptually but never coupled into the kinetic differential equations, while two incompatible parameter scales coexisted across sections.
+  \item \textbf{Missing thermal closure:} Temperature was modeled as an algebraic proxy rather than a conserved energy balance accounting for Joule dissipation, thermoneutral electrolysis, recombination, and hydride absorption/desorption enthalpy.
+  \item \textbf{Sensitivity paradox:} Temporal noise $\sigma_t$ was described as the dominant driver of behavior despite exhibiting the smallest linear and rank correlation with the final critical index.
+\end{enumerate}
+
+The present work (v1.0) resolves each deficiency through a single, fully reproducible Python package (\texttt{pdd\_model}) coupled directly to this manuscript. All numerical metrics, tables, and vector figures in this PDF are generated automatically from versioned simulation code. Epistemically, we maintain strict neutrality: this paper makes \emph{no} claim that cold fusion occurs. Its sole objective is to formulate the pulsed Pd--D operational-window hypothesis in rigorous SI equations so that any laboratory can calibrate the conventional baseline on control runs, compare $\mathcal{H}_0$ against $\mathcal{H}_1$ via formal statistical evidence, and decisively falsify the hypothesis if its predictions fail.
+
+\section{Physical and Thermodynamic Formulation}
+
+\subsection{State Variables and Default Apparatus}
+All equations are written in SI units for a benchtop isoperibol electrochemical cell featuring a cylindrical polycrystalline Pd cathode (radius $1.0\;\mathrm{mm}$, length $3.0\;\mathrm{cm}$, active area $A_{\mathrm{Pd}}=1.885\times 10^{-4}\;\mathrm{m^2}$, bulk molar inventory $n_{\mathrm{Pd}}=0.01065\;\mathrm{mol}$). The dynamical state vector is
+\begin{equation}
+  \mathbf{y}(t) = \bigl[\,c(t),\; \theta_{\mathrm{pass}}(t),\; D_f(t),\; T(t),\; E_{\mathrm{ex}}(t)\,\bigr]^\top,
+\end{equation}
+where $c(t)\in(0,1)$ is the bulk atomic loading fraction ($\mathrm{D/Pd}$ or $\mathrm{H/Pd}$), $\theta_{\mathrm{pass}}(t)\in[0,1]$ is the fraction of passivated/oxidized surface sites (so the active fraction is $\theta_{\mathrm{act}}=1-\theta_{\mathrm{pass}}$), $D_f(t)\in[0,1]$ is the normalized structural defect density (dislocations and vacancy complexes), $T(t)$ is the effective calorimeter temperature (K), and $E_{\mathrm{ex}}(t)$ is the cumulative anomalous thermal energy (J).
+
+\subsection{Redlich--Kister--Lacher Thermodynamics and Maxwell Coexistence}
+Following the classical lattice-gas theory of \citet{lacher1937theoretical} and the review of \citet{flanagan1991palladium}, the molar free energy of interstitial isotope $X\in\{\mathrm{D},\mathrm{H}\}$ per mole of Pd sites is written as a Redlich--Kister--Lacher expansion:
+\begin{equation}
+  G_m(c,T) = (\Delta H_X^\circ - T\Delta S_X^\circ)\,c
+  + R T \bigl[c\ln c + (1-c)\ln(1-c)\bigr]
+  + \tfrac{1}{2}W_2 c^2 + \tfrac{1}{3}W_3 c^3 + \tfrac{1}{4}W_4 c^4,
+  \label{eq:free_energy}
+\end{equation}
+yielding the chemical potential (relative to $\tfrac{1}{2}\mathrm{mol}\;X_2$ at 1~bar):
+\begin{equation}
+  \mu_X(c,T) = \frac{\partial G_m}{\partial c}
+  = \Delta H_X^\circ - T\Delta S_X^\circ
+  + R T \ln\!\left(\frac{c}{1-c}\right)
+  + W_2 c + W_3 c^2 + W_4 c^3,
+  \label{eq:chem_pot}
+\end{equation}
+and the corresponding equilibrium molecular pressure $p_{X_2}(c,T)=\exp\!\bigl[2\mu_X(c,T)/(RT)\bigr]$ (bar).
+
+Below the critical temperature $T_c$, Eq.~\eqref{eq:chem_pot} exhibits a non-monotonic spinodal loop separating the dilute $\alpha$ solid solution from the concentrated $\beta$ hydride phase. To ensure physically valid, monotone driving forces in the kinetic ODEs, we compute exact Maxwell equal-area coexistence boundaries $(c_\alpha(T),\,c_\beta(T),\,\mu_{\mathrm{plat}}(T))$ satisfying
+\begin{equation}
+  G_m(c_\beta,T) - G_m(c_\alpha,T) = \mu_{\mathrm{plat}}(T)\,(c_\beta - c_\alpha),
+  \label{eq:maxwell}
+\end{equation}
+and define the effective chemical potential $\mu_X^{\mathrm{eff}}(c,T)=\mu_{\mathrm{plat}}(T)$ inside the two-phase gap $c_\alpha(T) < c < c_\beta(T)$, and $\mu_X(c,T)$ elsewhere. Consistent with \citet{lasser1983solubility}, the calibrated parameters preserve a nearly isotope-independent entropy term ($\Delta S_{\mathrm{D}}^\circ=-57.14$ vs.\ $\Delta S_{\mathrm{H}}^\circ=-57.63\;\mathrm{J\,mol^{-1}\,K^{-1}}$) while placing the isotopic stability difference in the enthalpy term ($\Delta H_{\mathrm{D}}^\circ=-9.76$ vs.\ $\Delta H_{\mathrm{H}}^\circ=-11.52\;\mathrm{kJ\,mol^{-1}}$).
+
+\subsection{In-Situ Electrical Resistance Ratio Observable}
+Because bulk loading $c(t)$ is not directly observable with a thermocouple, we map $(c,T)$ to the standard four-probe resistance ratio $R/R_0$ using piecewise cubic Hermite interpolation (PCHIP) anchored to the published Pd--D and Pd--H calibration landmarks compiled by \citet{mckubre2006resistivity}:
+\begin{equation}
+  \frac{R}{R_0}(c,T) = \left.\frac{R}{R_0}\right|_{298.15\,\mathrm{K}}^{\!(X)}\!(c)\;
+  \bigl[1 + \alpha_R(c)\,(T - 298.15)\bigr],
+  \qquad \alpha_R(c)=3.8\times 10^{-3}\,(1 - 0.45c)\;\mathrm{K^{-1}}.
+\end{equation}
+Because $R/R_0$ peaks near $c\approx 0.74$--$0.75$ and decreases on the $\beta$-phase branch, the package provides explicit branch-aware inversion $\hat{c}=f^{-1}(R/R_0, T)$ for experimental analysis.
+
+\subsection{Pulsed Galvanostatic Drive with Explicit Edge-Timing Jitter}
+The cathode is driven by a periodic galvanostatic pulse train with on-phase current density $j_{\mathrm{on}}$, low-phase bias $j_{\mathrm{low}}$, period $\tau$, and duty cycle $d$. Unlike v0---which injected unscaled Gaussian noise into every state variable---temporal stochasticity enters explicitly as pulse-edge timing jitter $\sigma_t$ (in seconds) on each cycle $k$:
+\begin{equation}
+  t_{\mathrm{on},k} = k\tau + \varepsilon_{k}^{\mathrm{on}}, \qquad
+  t_{\mathrm{off},k} = (k+d)\tau + \varepsilon_{k}^{\mathrm{off}}, \qquad
+  \varepsilon_k^{\mathrm{on}},\varepsilon_k^{\mathrm{off}} \sim \mathcal{N}(0,\sigma_t^2),
+  \label{eq:pulse_jitter}
+\end{equation}
+subject to strict monotonicity $t_{\mathrm{on},k} < t_{\mathrm{off},k} < t_{\mathrm{on},k+1}$. An optional continuous It\^o diffusion term $\sigma_{\mathrm{proc}}\sqrt{\Delta t}\,\xi_i$ is supported separately to preserve proper SDE scaling.
+
+\subsection{Coupled Loading, Passivation, and Defect Kinetics}
+Interstitial uptake is driven by the imbalance between the effective surface electrochemical potential $\mu_{\mathrm{surf}}=\mu_{\mathrm{surf},0} + \alpha_{\mathrm{ec}} RT \ln(1 + j/j_0)\,\theta_{\mathrm{act}}$ and the bulk potential $\mu_X^{\mathrm{eff}}(c,T)$:
+\begin{equation}
+  \frac{dc}{dt}
+  = k_{\mathrm{abs}}(T)\,\theta_{\mathrm{act}}\,\phi_{\mathrm{trap}}(D_f)\,\frac{j}{j_{\mathrm{ref}}}\,(1-c)^2\,
+  \sigma\!\left(\frac{\mu_{\mathrm{surf}}-\mu_X^{\mathrm{eff}}}{RT}\right)
+  - k_{\mathrm{des}}(T)\,\psi_{\mathrm{degas}}(D_f)\,c\,
+  \exp\!\left(\frac{\mu_X^{\mathrm{eff}}-\mu_{\mathrm{ref}}}{2RT}\right),
+  \label{eq:dc_dt}
+\end{equation}
+where $\sigma(z)=(1+e^{-z})^{-1}$ and Arrhenius temperature dependencies govern $k_{\mathrm{abs}}(T)$, $k_{\mathrm{des}}(T)$, $k_{\mathrm{anneal}}(T)$, and $k_{\mathrm{pass}}(T)$ \citep{kataoka2024predictive}. Structural defects play a dual role \citep{fukai1994superabundant}: moderate densities aid trapping via $\phi_{\mathrm{trap}}(D_f)=(1+\beta_1 D_f)/(1+\beta_2 D_f^2)$, while excessive densities accelerate degassing via $\psi_{\mathrm{degas}}(D_f)=1+\gamma_{\mathrm{crack}} D_f^2$.
+
+Surface passivation evolves as a bounded balance between oxidative/blocking growth (enhanced during low-current off-phases by factor $\lambda_{\mathrm{off}}$) and cathodic reduction:
+\begin{equation}
+  \frac{d\theta_{\mathrm{pass}}}{dt}
+  = k_{\mathrm{pass}}(T)\,\bigl(1 + \lambda_{\mathrm{off}}\,\mathbf{1}_{j\le 1.05 j_{\mathrm{low}}}\bigr)\,(1-\theta_{\mathrm{pass}})
+  - k_{\mathrm{depass}}\,\frac{j}{j_{\mathrm{ref}}}\,\theta_{\mathrm{pass}}.
+  \label{eq:dtp_dt}
+\end{equation}
+Defect density tracks lattice-misfit strain generated when crossing the $\alpha/\beta$ miscibility gap (weighted by a Gaussian $w_{\alpha\beta}(c)=\exp[-\frac{1}{2}((c-0.31)/0.22)^2]$) plus slow loading damage, opposed by thermally activated annealing:
+\begin{equation}
+  \frac{dD_f}{dt}
+  = \bigl(k_{\mathrm{def,phase}}\,w_{\alpha\beta}(c)\,|\dot{c}| + k_{\mathrm{def,load}}\,c\bigr)(1-D_f)^2
+  - k_{\mathrm{anneal}}(T)\,D_f.
+  \label{eq:ddf_dt}
+\end{equation}
+
+\subsection{First-Principles Isoperibol Calorimetric Balance}
+Cell voltage follows Butler--Volmer activation plus ohmic resistance modulated by passivation and electrolyte temperature:
+\begin{equation}
+  V_{\mathrm{cell}} = E_{\mathrm{rev},X}
+  + \frac{RT}{\alpha_T F}\operatorname{arsinh}\!\left(\frac{j}{2j_{\mathrm{ex}}}\right)
+  + I R_{\mathrm{sol},0}(1 + 0.15\theta_{\mathrm{pass}})\bigl[1 - 0.012(T-298.15)\bigr],
+\end{equation}
+where $I=jA_{\mathrm{Pd}}$. The net conventional electrochemical heat rate is $P_{\mathrm{conv}}(t)=I\,[V_{\mathrm{cell}} - (1-\eta_{\mathrm{rec}})E_{\mathrm{th},X}]$, using NIST thermoneutral potentials ($E_{\mathrm{th,D}}=1.527\;\mathrm{V}$, $E_{\mathrm{th,H}}=1.481\;\mathrm{V}$) and internal recombination fraction $\eta_{\mathrm{rec}}$. Crucially, exothermic absorption and endothermic desorption contribute
+\begin{equation}
+  P_{\mathrm{sorp}}(t) = (-\Delta H_{\mathrm{abs},X})\,n_{\mathrm{Pd}}\,\frac{dc}{dt},
+\end{equation}
+with $\Delta H_{\mathrm{abs,D}}=-17.7\;\mathrm{kJ\,mol^{-1}\,D}$ and $\Delta H_{\mathrm{abs,H}}=-19.5\;\mathrm{kJ\,mol^{-1}\,H}$. The energy balance of the calorimeter is then
+\begin{equation}
+  C_{\mathrm{th}}\frac{dT}{dt} = P_{\mathrm{conv}}(t) + P_{\mathrm{sorp}}(t) - UA\,(T - T_{\mathrm{bath}}) + Q_{\mathrm{anom}}(t),
+  \label{eq:dT_dt}
+\end{equation}
+with safe liquid-electrolyte operating limit $T_{\max}\le 85\,^\circ\mathrm{C}$ (below the $101.4\,^\circ\mathrm{C}$ boiling point of $\mathrm{D_2O}$). Complete nominal parameters are listed in Appendix~\ref{app:params} (Table~\ref{tab:si_params}).
+
+\section{Falsifiable Hypothesis Structure and Statistical Protocol}
+To prevent circular fitting, we compare two explicitly nested hypotheses directly on measured calorimeter power residuals and temperature traces:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Null hypothesis ($\mathcal{H}_0$):} Conventional electrochemistry, thermodynamics, and calorimetry only; $Q_{\mathrm{anom}}(t)\equiv 0$ for all $(c,\dot{c},D_f,\theta_{\mathrm{pass}},X)$.
+  \item \textbf{Operational-window hypothesis ($\mathcal{H}_1$):} An additional thermal source $Q_{\mathrm{anom}}(t)$ (in Watts) activates exclusively in $\mathrm{D_2O}$ ($\delta_{\mathrm{D}}=1$; $\delta_{\mathrm{H}}=0$) when loading, dynamic flux, moderate defect density, and unpassivated surface co-align:
+  \begin{equation}
+    Q_{\mathrm{anom}}(t) = \delta_X\,Q_0\,
+    \sigma\!\left(\frac{c-c_{\mathrm{crit}}}{\Delta c}\right)\,
+    \sigma\!\left(\frac{|\dot{c}|-J_{\mathrm{crit}}}{\Delta J}\right)\,
+    \left[\frac{D_f}{D_f^*}\exp\!\left(1-\frac{D_f}{D_f^*}\right)\right]\,
+    \theta_{\mathrm{act}}.
+    \label{eq:Q_anom}
+  \end{equation}
+\end{itemize}
+Because $\dot{c}\to 0$ under steady-state DC operation, the flux gate $|\dot{c}|>J_{\mathrm{crit}}$ encodes the physical hypothesis that \emph{pulsed} driving is required to sustain window occupancy, while also exposing the system to pulse-edge timing jitter $\sigma_t$. An operational detection threshold is fixed \emph{a priori} at $Q_{\mathrm{det}}=3\sigma_Q=0.15\;\mathrm{W}$ (for a $50\;\mathrm{mW}$ calorimeter noise floor) sustained for at least $120\;\mathrm{s}$.
+
+\subsection{Control-Only Calibration and Blind Inference}
+Following computer-model calibration best practices \citep{kennedy2001bayesian,sung2024review}, calibration and testing are strictly separated:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Stage A (Controls only):} $(C_{\mathrm{th}},UA)$ are estimated via nonlinear least squares from a blank Joule heater step-response run ($3.0\;\mathrm{W}$ pulse, $I=0$). Next, $(k_{\mathrm{abs},0},k_{\mathrm{des},0})$ are recovered from a matched $\mathrm{H_2O}$ pulsed loading run using noisy $R/R_0(t)$ and $T(t)$ channels.
+  \item \textbf{Stage B (Blind evaluation):} With Layer-1 parameters frozen, noisy trajectories are averaged into $60\;\mathrm{s}$ non-overlapping blocks to eliminate serial autocorrelation before computing Gaussian log-likelihoods $\ell_0$ and $\ell_1$, $\Delta\mathrm{AIC}$, $\Delta\mathrm{BIC}$, and the exact prior-averaged marginal-likelihood Bayes factor $2\ln B_{10}$ over $Q_0\sim\mathrm{HalfNormal}(0,1.0\;\mathrm{W})$ and $c_{\mathrm{crit}}\sim\mathrm{Uniform}(0.81,0.89)$. Following \citet{kass1995bayes}, $\mathcal{H}_1$ is declared only if $2\ln B_{10} > 6.0$ (strong evidence) \emph{and} $\hat{Q}_0 > Q_{\mathrm{det}}$.
+\end{enumerate}
+
+\section{Validation Against Published Pd--H / Pd--D Benchmarks}
+Table~\ref{tab:benchmarks} and Fig.~\ref{fig:thermo} compare the calibrated Redlich--Kister--Lacher model and $R/R_0$ observable against peer-reviewed measurements \citep{lasser1983solubility,flanagan1991palladium,sharpe2025simultaneous,mckubre2006resistivity}. Across the 298--393~K range, equilibrium plateau pressures match literature values with a maximum relative error of \MetricPctMaxErr\% (mean \MetricPctMeanErr\%). The predicted isotope ratio at 298.15~K is $p_{\mathrm{plat,D}}/p_{\mathrm{plat,H}}=\MetricIsoRatio{}$ (\MetricPplatD{} vs.\ \MetricPplatH{}~bar), phase-boundary and critical-temperature benchmarks agree within \MetricPhaseMaxErr\%, and resistance-ratio landmarks agree within \MetricRRMaxErr\%.
+
+\input{tables/table_benchmarks}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_thermodynamics_benchmarks.pdf}
+  \caption{Thermodynamic and observable benchmarking. (a) 298.15~K equilibrium isotherms showing the raw van der Waals spinodal loop (dotted) and Maxwell equal-area tie-line (solid). (b) Van 't Hoff plateau pressures compared with published Pd--D and Pd--H data across 298--393~K. (c) Four-probe resistance ratio $R/R_0(c)$ anchored to reference landmarks with $c_{\mathrm{crit}}=0.85$ indicated.}
+  \label{fig:thermo}
+\end{figure}
+
+\section{Coupled Dynamics and Blind Falsification Performance}
+Under nominal pulsed operation ($j_{\mathrm{on}}=3500\;\mathrm{A\,m^{-2}}$, $d=0.65$, $\tau=240\;\mathrm{s}$, $\sigma_t=0$), the $\mathrm{D_2O}$ trajectory under $\mathcal{H}_1$ loads to $c_{\max}=\MetricBaseCmaxD{}$ (crossing $Q_{\mathrm{det}}$ at $t_{\mathrm{crit}}=\MetricBaseTcrit{}\;\mathrm{s}$), reaches a thermally safe peak temperature $T_{\max}=\MetricBaseTmaxD{}\,^\circ\mathrm{C}$ (vs.\ \MetricBaseTmaxDzero{}$\,^\circ\mathrm{C}$ under $\mathcal{H}_0$), and stabilizes at $D_f=\MetricBaseDfEnd{}$ and $\theta_{\mathrm{pass}}=\MetricBaseTpEnd{}$, producing $Q_{\mathrm{ex},\max}=\MetricBaseQmax{}\;\mathrm{W}$ and post-loading mean $\bar{Q}_{\mathrm{ex}}=\MetricBaseQmean{}\;\mathrm{W}$ (Fig.~\ref{fig:dynamics}). Consistent with thermodynamics, the matched $\mathrm{H_2O}$ control loads slightly higher ($c_{\max}=\MetricBaseCmaxH{}$) while producing identically zero anomalous heat. Under $\mathcal{H}_0$, the integral energy balance closes to relative error \MetricBaseEnergyErr{}.
+
+Figure~\ref{fig:dynamics}(d) highlights a classic calorimetric pitfall: when the hydride sorption enthalpy $P_{\mathrm{sorp}}(t)$ is omitted from the conventional baseline of a pure $\mathcal{H}_0$ run, rapid initial deuterium uptake creates a transient apparent excess-power peak of \MetricSorpWithout{}~W---exceeding $Q_{\mathrm{det}}$---which drops to \MetricSorpWith{}~W once sorption enthalpy is properly subtracted.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_coupled_dynamics_control.pdf}
+  \caption{Nominal coupled trajectories over a 2~h pulsed protocol. (a) Loading $c(t)$ for $\mathrm{D_2O}$ ($\mathcal{H}_1$, $\mathcal{H}_0$) and matched $\mathrm{H_2O}$ control. (b) Calorimeter temperature remaining well below the $85\,^\circ\mathrm{C}$ boiling safety limit. (c) Defect density $D_f(t)$ and passivation coverage $\theta_{\mathrm{pass}}(t)$. (d) True anomalous power under $\mathcal{H}_1$ compared with naive (no $P_{\mathrm{sorp}}$) and corrected (with $P_{\mathrm{sorp}}$) calorimetric residuals on a null $\mathcal{H}_0$ run.}
+  \label{fig:dynamics}
+\end{figure}
+
+In Stage~A control-only calibration (Fig.~\ref{fig:falsif}(a)), the blind Joule heater step-response recovers $C_{\mathrm{th}}$ to \MetricCalCthErr\% and $UA$ to \MetricCalUAErr\%, while the $\mathrm{H_2O}$ control recovers $k_{\mathrm{abs},0}$ to \MetricCalKabsErr\% and $k_{\mathrm{des},0}$ to \MetricCalKdesErr\%. Freezing these estimates in Stage~B across \MetricFalsifNrep{} blind replicates per scenario (Table~\ref{tab:falsification}, Fig.~\ref{fig:falsif}(b--c)) yields a clean $\mathcal{H}_0$ false positive rate of \MetricFPRclean\% (median $2\ln B_{10}=\MetricBFclean{}$), an $\mathrm{H_2O}$ control false positive rate of \MetricFPRhtwo\% (median $2\ln B_{10}=\MetricBFhtwo{}$), a near-threshold $\mathcal{H}_1$ detection rate of \MetricTPRweak\% (median $2\ln B_{10}=\MetricBFweak{}$), and a strong $\mathcal{H}_1$ detection rate of \MetricTPRstrong\% (median $2\ln B_{10}=\MetricBFstrong{}$, recovery RMSE $=\MetricQzeroRMSE{}\;\mathrm{W}$, ROC-AUC $=\MetricROCStrong{}$).
+
+\input{tables/table_falsification}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_blind_falsification.pdf}
+  \caption{Control calibration and blind hypothesis discrimination. (a) Stage~A blank Joule heater fit recovering $(C_{\mathrm{th}},UA)$ from noisy temperature measurements. (b) Distribution of marginal-likelihood evidence $2\ln B_{10}$ across all five blind scenarios relative to the strong-evidence threshold ($2\ln B_{10}=6$). (c) Blind parameter recovery $\hat{Q}_0$ vs.\ true $Q_0$.}
+  \label{fig:falsif}
+\end{figure}
+
+\section{Global Sensitivity Structure and the Timing-Noise Paradox}
+To separate mean-level parameter control from noise-induced fragility, we perform a \MetricNmc{}-sample quasi-random Monte Carlo correlation study together with Saltelli--Sobol global variance decomposition \citep{sobol2001global,saltelli2010variance} ($N=\MetricNsobol{}$ base design points, $M=\MetricMinner{}$ inner stochastic realizations per point) across eight uncertain parameters.
+
+Table~\ref{tab:sobol} and Fig.~\ref{fig:sobol} directly resolve the paradox present in earlier phenomenological work. On the \emph{mean} excess-power output $\bar{Q}_{\mathrm{ex}}$, pulse-edge timing jitter $\sigma_t$ has negligible rank correlation ($\rho=\MetricSigmaTSpearman{}$) and a small total-order Sobol index ($S_T=\MetricSigmaTSTmean{}$), while current density ($S_T(j_{\mathrm{on}})=\MetricJonSTQmean{}$) and loading/threshold parameters dominate. Peak temperature is governed primarily by thermal conductance ($S_T(UA)=\MetricUASTTmax{}$) and driving current. However, when the same Sobol decomposition is applied to \emph{trajectory dispersion} $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$, timing jitter $\sigma_t$ rises to rank~\MetricSigmaTSDrank{} ($S_T=\MetricSigmaTSTsd{}$). In the controlled stress test (Fig.~\ref{fig:sobol}(c)), setting a near-boundary protocol just below $Q_{\mathrm{det}}$ ($j_{\mathrm{on}}=2400\;\mathrm{A\,m^{-2}}$, $d=0.25$, $\tau=240\;\mathrm{s}$) and increasing $\sigma_t$ from 0 to 30~s drives $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$ from \MetricJitterSDzero{}~mW to \MetricJitterSDthirty{}~mW and shifts $P_{\mathrm{cross}}$ across nearly the full probability range, from \MetricJitterPzero{}\% to \MetricJitterPthirty{}\%, whereas a robust interior regime remains insensitive.
+
+\input{tables/table_sobol}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_sobol_sensitivity_paradox.pdf}
+  \caption{Resolution of the timing-noise paradox. (a) Pearson and Spearman correlations with mean excess power $\bar{Q}_{\mathrm{ex}}$ place $\sigma_t$ near zero. (b) Saltelli--Sobol total indices $S_T$ reveal that structural/electrochemical parameters control $\mathbb{E}[\bar{Q}_{\mathrm{ex}}]$, whereas $\sigma_t$ strongly drives dispersion $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$. (c) Controlled $\sigma_t$ stress test contrasting a fragile near-boundary protocol with a robust interior protocol.}
+  \label{fig:sobol}
+\end{figure}
+
+Figure~\ref{fig:corr} summarizes the full parameter-to-observable Spearman correlation matrix, confirming the clean physical separation between the thermal channel ($UA \leftrightarrow T_{\max}$), the electrochemical loading channel ($k_{\mathrm{abs},0}, k_{\mathrm{des},0}, j_{\mathrm{on}} \leftrightarrow c_{\max}, \bar{Q}_{\mathrm{ex}}$), and the surface/defect channels ($k_{\mathrm{pass,ox}}, k_{\mathrm{def,phase}}$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/fig6_correlation_matrix.pdf}
+  \caption{Spearman rank correlation matrix between uncertain SI model parameters and observable system outputs across \MetricNmc{} quasi-random Monte Carlo samples.}
+  \label{fig:corr}
+\end{figure}
+
+\section{Cooling Response, Operational Window, and Robust Optimization}
+Figure~\ref{fig:opt}(a) isolates the cooling channel via a controlled ceteris-paribus sweep of $UA\in[0.12,0.50]\;\mathrm{W\,K^{-1}}$ overlaid on the full Monte Carlo scatter. Peak temperature decreases monotonically from \MetricCoolTminUA{}$\,^\circ\mathrm{C}$ to \MetricCoolTmaxUA{}$\,^\circ\mathrm{C}$, demonstrating why cooling acts as a thermal-safety boundary rather than the sole driver of the critical regime.
+
+Mapping the controllable pulse plane $(d,\tau)$ under $\sigma_t=10\;\mathrm{s}$ jitter (Fig.~\ref{fig:opt}(b)) reveals the operational window bounded at low duty cycle by under-loading and off-phase passivation, and at high duty cycle by excessive heating approaching the $85\,^\circ\mathrm{C}$ electrolyte margin. Using differential evolution followed by \MetricAuditMC{}-run Monte Carlo audits ($\sigma_t=12\;\mathrm{s}$, $\pm 8\%$ parametric uncertainty), Table~\ref{tab:optimization} compares three regimes: a sub-threshold boundary state (non-crossing deterministically, MC $\bar{Q}_{\mathrm{ex}}=\MetricBndQmean{}\;\mathrm{W}$, $P_{\mathrm{cross}}=\MetricBndPcross{}\%$, confirming that proximity alone is insufficient for reliable detection), a deterministic optimum (MC $\bar{Q}_{\mathrm{ex}}=\MetricDetQmean{}\;\mathrm{W}$, $T_{\max,95}=\MetricDetTpf{}\,^\circ\mathrm{C}$, $P_{\mathrm{cross}}=\MetricDetPcross{}\%$), and a stochastically robust optimum (MC $\bar{Q}_{\mathrm{ex}}=\MetricRobQmean{}\;\mathrm{W}$, $T_{\max,95}=\MetricRobTpf{}\,^\circ\mathrm{C}$, $P_{\mathrm{cross}}=\MetricRobPcross{}\%$, thermal safety rate \MetricRobPsafe{}\%).
+
+\input{tables/table_optimization}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_cooling_and_operational_window.pdf}
+  \caption{(a) Controlled ceteris-paribus cooling conductance ($UA$) sweep overlaid on the multi-parameter Monte Carlo cloud. (b) Controllable 2D pulse operational window $(d,\tau)$ at $\sigma_t=10\;\mathrm{s}$ showing crossing probability $P_{\mathrm{cross}}$, the $85\,^\circ\mathrm{C}$ safety contour (if crossed), and the three optimization stages.}
+  \label{fig:opt}
+\end{figure}
+
+\section{Pre-Registered Experimental Falsification Protocol}
+To translate this computational framework into actionable benchtop experiments, Table~\ref{tab:prereg} defines five orthogonal falsification tests. Crucially, failure of \emph{any single} primary prediction (such as comparable excess heat in matched $\mathrm{H_2O}$, excess heat occurring below the loading threshold without an alternative mechanism, or insensitivity to deliberate active-area passivation) directly refutes $\mathcal{H}_1$ as formulated here.
+
+\input{tables/table_preregistered}
+
+\section{Limitations and Scope Boundaries}
+Explicit boundaries define the scientific value of this framework:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Spatial homogeneity:} The cathode is modeled as a lumped bulk concentration $c(t)$. Intragrain diffusion profiles, surface-to-bulk gradients, and localized hot spots require a 1D/3D reaction--diffusion PDE extension.
+  \item \textbf{Phenomenological closure of $Q_{\mathrm{anom}}$:} While Eq.~\eqref{eq:Q_anom} is strictly falsifiable in observable units (Watts), it does not derive a microscopic nuclear reaction rate from first principles and is not paired with a mandatory nuclear-ash channel (e.g., $^4\mathrm{He}$, tritium, or neutron spectroscopy). Any experimental claim of nuclear origin would require simultaneous, background-calibrated nuclear diagnostics \citep{chen2025electrochemical}.
+  \item \textbf{Gas-phase chemistry and recombination drift:} Internal recombination $\eta_{\mathrm{rec}}$ is treated as constant, whereas ambient gas species strongly influence electrochemical loading and parasitic heat \citep{higashino2026electrochemical}.
+  \item \textbf{Synthetic validation:} Calibration and blind discrimination tests herein use noisy synthetic trajectories rather than raw archival calorimetry logs; applying the identical Stage~A/Stage~B pipeline to open-access experimental datasets is the immediate next milestone.
+\end{enumerate}
+
+\section{Conclusions}
+We have evolved an exploratory phenomenological Pd--D prototype into a unified, SI-grounded, experimentally calibratable, and statistically falsifiable modeling framework. By closing the energy balance with hydride sorption enthalpy, anchoring thermodynamics and resistivity to published Pd--D/Pd--H benchmarks, separating mean-output sensitivity from noise-induced dispersion via Saltelli--Sobol analysis, and enforcing blind $\mathcal{H}_0$ vs.\ $\mathcal{H}_1$ Bayes-factor testing, the framework establishes a concrete standard for testing operational-window claims in pulsed electrochemical calorimetry without overstating evidence.
+
+\paragraph{Reproducibility Statement.}
+All source code, unit tests, curated benchmarks, figure scripts, and LaTeX tables are available in the project repository (\url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}). Running \texttt{pytest -v}, \texttt{python3 run\_all.py}, and \texttt{python3 scripts/build\_paper.py} deterministically reproduces every number, table, figure, and compiled PDF page reported here.
+
+\appendix
+\section{Complete SI Parameter Specification}
+\label{app:params}
+\input{tables/table_parameters}
+\clearpage
+
+\section{Numerical Integration and Verification}
+All trajectories are integrated with a second-order Runge--Kutta (Heun) scheme at fixed step $\Delta t = 2.0\;\mathrm{s}$ over $t_{\mathrm{end}}=7200\;\mathrm{s}$. Deterministic and vectorized batch solvers share an identical right-hand-side implementation verified via automated unit tests to agree to $<10^{-11}$ on identical seeds. Under $\mathcal{H}_0$, trapezoidal integration of all energy channels closes to relative error \MetricBaseEnergyErr{}.
+
+\section{Calorimetric Residual Estimator}
+Given noisy sensor streams $(T_{\mathrm{meas}}, I_{\mathrm{meas}}, V_{\mathrm{meas}}, (R/R_0)_{\mathrm{meas}})$, temperature is smoothed and differentiated using a third-order Savitzky--Golay filter with a $\approx 50\;\mathrm{s}$ odd window. The instantaneous calorimetric residual estimator is
+\begin{equation}
+  \hat{Q}_{\mathrm{ex}}(t)
+  = \hat{C}_{\mathrm{th}}\frac{d\hat{T}}{dt}
+  + \widehat{UA}\,(\hat{T}-T_{\mathrm{bath}})
+  - I_{\mathrm{meas}}\bigl[V_{\mathrm{meas}} - (1-\eta_{\mathrm{rec}})E_{\mathrm{th},X}\bigr]
+  - (-\Delta H_{\mathrm{abs},X})n_{\mathrm{Pd}}\dot{\hat{c}},
+\end{equation}
+where omitting the final term yields the biased transient estimator shown in Fig.~\ref{fig:dynamics}(d).
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

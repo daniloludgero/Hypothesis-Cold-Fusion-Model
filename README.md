@@ -1,58 +1,57 @@
-# Hypothesis Cold Fusion
+# Hypothesis Cold Fusion Model (v1.0)
 
-Welcome to the **Hypothesis Cold Fusion** repository, a simulation-driven Python framework for exploratory research on thermal dynamics and kinetics.
+A **physically grounded, SI-unit, and statistically falsifiable** dynamical modeling framework for pulsed electrochemical palladium–deuterium (Pd–D) systems, paired with a reproducible LaTeX manuscript (`paper/main.tex` → `paper/main.pdf`).
 
-This repository offers:
-1. Tools for **graph creation and simulation visualizations**.
-2. Integrated analysis workflows for **model summaries**.
-3. Restricted, exploratory code modules under a **CC-BY-4.0 No Derivatives License**.
+> **Epistemic scope:** This repository makes **no** claim of proof for cold fusion / LENR. It formulates the operational-window hypothesis in explicit SI equations so that any laboratory can calibrate the conventional baseline on control runs, compare $\mathcal{H}_0$ against $\mathcal{H}_1$ via formal statistical evidence (AIC, BIC, and marginal-likelihood Bayes factors), and decisively falsify the hypothesis if its predictions fail.
 
-## Overview
-The `Hypothesis Cold Fusion` framework models thermal and structural reactions through:
-- **Graphical Representations**: Visualizations of thermal heat maps, critical indices, temperature variations, and model dynamics.
-- **Model Summaries**: Summarized outputs showcasing results like maximum temperatures, stability indices, and final system states after simulations.
+## What Changed from v0 to v1
 
-> ⚠ **Note**: Certain scripts, especially model-testing scripts, are only provided for exploratory purposes. The repository remains under a strict **CC-BY-ND 4.0 License** restricting derivatives and modifications.
+- **Unified SI physics (`src/pdd_model/`):** Replaced the broken v0 prototype (`legacy/`) with a coupled Redlich–Kister–Lacher thermodynamic model (exact Maxwell $\alpha/\beta$ coexistence), calibrated $R/R_0(c,T)$ observable mapping, explicit pulse-edge timing jitter ($\sigma_t$), passivation and dual-role defect ODEs, and a first-principles isoperibol calorimetric energy balance (including hydride sorption enthalpy $P_{\text{sorp}}$).
+- **Real falsifiability:** Stage A control-only calibration (blank Joule heater + $\mathrm{H_2O}$ control) followed by Stage B blind $\mathcal{H}_0$ vs. $\mathcal{H}_1$ discrimination using block-averaged residuals and exact prior-averaged Bayes factors ($2\ln B_{10}$).
+- **Resolved sensitivity paradox:** Saltelli–Sobol global variance decomposition separates mean-output sensitivity from trajectory dispersion ($\mathrm{SD}[\bar{Q}_{\text{ex}}]$) and crossing fragility ($P_{\text{cross}}$).
+- **100% reproducible manuscript:** Every number, table, and vector figure in `paper/main.pdf` is auto-generated directly from `python3 run_all.py`.
 
----
+## Repository Layout
 
-## Repository Structure
-```
+```text
 Hypothesis-Cold-Fusion-Model/
-├── scripts/                # Python scripts for simulations and visuals.
-├── graphics/               # Custom plots and high-resolution visual content.
-├── data/                   # Data files for simulations (placeholder).
-├── results/                # Saved outputs such as CSVs/heatmaps.
-├── README.md               # Usage instructions and details.
-├── LICENSE                 # Addendum: Rights reserved.
+├── src/pdd_model/           # Core SI physics, thermodynamics, falsification, sensitivity, optimization, plotting
+├── scripts/
+│   ├── run_pipeline.py      # Master reproducible pipeline (results, figures, LaTeX tables & metrics)
+│   └── build_paper.py       # Compiles paper/main.tex -> paper/main.pdf with strict log audit
+├── tests/                   # Automated pytest verification suite
+├── results/                 # Generated CSV/JSON outputs from run_all.py
+├── paper/                   # LaTeX manuscript (main.tex, references.bib, generated_metrics.tex, figures/, tables/)
+├── legacy/                  # Archived v0 exploratory prototypes (including artistic JWST/NASA helpers)
+├── run_all.py               # Convenience root entry point invoking scripts/run_pipeline.py
+├── pyproject.toml           # Package configuration & pytest settings
+├── requirements.txt         # Python dependency pins
+└── LICENSE                  # MIT License (code)
 ```
----
 
-## Graphical Scripts
-### Example: Thermal Reaction Heatmap
-- **File**: `scripts/thermal_heatmap.py`
-- **Functionality**: Generates the heatmap of thermal evolutions over time, showcasing:
-  - Temperature distributions.
-  - Evolution of nucleation processes.
+## Quickstart
 
-```python
-# Entry point: Run to generate thermal heatmap
-python scripts/thermal_heatmap.py
-```  
+```bash
+# 1. Install dependencies and package (editable)
+pip install -r requirements.txt
+pip install --no-build-isolation --no-deps -e .
 
-Output files saved into `results/thermal_evolution_heatmap.png`
+# 2. Run the automated verification suite
+pytest -v
 
----
-### Summary Modules
-- Export model data simulation tables for extended understanding.
+# 3. Reproduce all benchmarks, simulations, figures, LaTeX tables & metrics
+python3 run_all.py
 
-#### Example: Generating Reaction Summary
-```python
-python scripts/simulation_summary.py
+# 4. Compile the LaTeX manuscript and audit for zero errors / undefined refs
+python3 scripts/build_paper.py
 ```
-**Exports**:
-- Summary CSVs in `/results`(*x_final*, *t-critical*).
 
----
-## License
-This project uses **CC-BY-4.0 No Derivatives**. You may explore/redistribute without modifications. See [LICENSE](LICENSE) for explicit terms.
+For a quicker smoke run of the pipeline with reduced Monte Carlo / Sobol sample sizes, run:
+```bash
+python3 scripts/run_pipeline.py --fast
+```
+
+## Licensing
+
+- **Software & scripts** (`src/`, `scripts/`, `tests/`, `run_all.py`): **MIT License** (see [LICENSE](LICENSE)).
+- **Manuscript prose & generated figures** (`paper/`): **CC-BY 4.0**.
