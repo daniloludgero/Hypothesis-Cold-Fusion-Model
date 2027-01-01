@@ -1,13 +1,14 @@
-# Hypothesis Cold Fusion Model (v1.0)
+# Hypothesis Cold Fusion Model (v1.1)
 
-A **physically grounded, SI-unit, and statistically falsifiable** dynamical modeling framework for pulsed electrochemical palladium–deuterium (Pd–D) systems, paired with a reproducible LaTeX manuscript (`paper/main.tex` → `paper/main.pdf`).
+A **physically grounded, SI-unit, and statistically falsifiable** dynamical modeling framework for pulsed electrochemical palladium–deuterium (Pd–D) systems, paired with a reproducible LaTeX manuscript (`paper/main.tex` → `paper/main.pdf`) and a plug-and-play **empirical calorimetry audit engine** (`src/pdd_model/empirical.py`).
 
 > **Epistemic scope:** This repository makes **no** claim of proof for cold fusion / LENR. It formulates the operational-window hypothesis in explicit SI equations so that any laboratory can calibrate the conventional baseline on control runs, compare $\mathcal{H}_0$ against $\mathcal{H}_1$ via formal statistical evidence (AIC, BIC, and marginal-likelihood Bayes factors), and decisively falsify the hypothesis if its predictions fail.
 
-## What Changed from v0 to v1
+## What Changed from v0 to v1.1
 
 - **Unified SI physics (`src/pdd_model/`):** Replaced the broken v0 prototype (`legacy/`) with a coupled Redlich–Kister–Lacher thermodynamic model (exact Maxwell $\alpha/\beta$ coexistence), calibrated $R/R_0(c,T)$ observable mapping, explicit pulse-edge timing jitter ($\sigma_t$), passivation and dual-role defect ODEs, and a first-principles isoperibol calorimetric energy balance (including hydride sorption enthalpy $P_{\text{sorp}}$).
 - **Real falsifiability:** Stage A control-only calibration (blank Joule heater + $\mathrm{H_2O}$ control) followed by Stage B blind $\mathcal{H}_0$ vs. $\mathcal{H}_1$ discrimination using block-averaged residuals and exact prior-averaged Bayes factors ($2\ln B_{10}$).
+- **Empirical validation engine (`v1.1`):** Standardized CSV/TSV/XLSX ingestion (`load_empirical_run`), Stage A thermal calibration (including optional radiative loss and electrolyte-level drift), autocorrelation-adjusted Stage B blind audits with recombination upper-bound checks, and curated archival literature audits (Miskelly et al. 1989 *Science*, Fleischmann–Pons–Hawkins 1989, Berlinguette et al. 2019 *Nature*).
 - **Resolved sensitivity paradox:** Saltelli–Sobol global variance decomposition separates mean-output sensitivity from trajectory dispersion ($\mathrm{SD}[\bar{Q}_{\text{ex}}]$) and crossing fragility ($P_{\text{cross}}$).
 - **100% reproducible manuscript:** Every number, table, and vector figure in `paper/main.pdf` is auto-generated directly from `python3 run_all.py`.
 
@@ -15,12 +16,14 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 
 ```text
 Hypothesis-Cold-Fusion-Model/
-├── src/pdd_model/           # Core SI physics, thermodynamics, falsification, sensitivity, optimization, plotting
+├── src/pdd_model/           # Core SI physics, thermodynamics, falsification, empirical, sensitivity, optimization, plotting
 ├── scripts/
 │   ├── run_pipeline.py      # Master reproducible pipeline (results, figures, LaTeX tables & metrics)
+│   ├── run_empirical.py     # Empirical Stage A -> Stage B calorimetry audit CLI & archival literature benchmarks
 │   └── build_paper.py       # Compiles paper/main.tex -> paper/main.pdf with strict log audit
+├── data/empirical/          # Standardized CSV/JSON schema and laboratory templates
 ├── tests/                   # Automated pytest verification suite
-├── results/                 # Generated CSV/JSON outputs from run_all.py
+├── results/                 # Generated CSV/JSON outputs from run_all.py and run_empirical.py
 ├── paper/                   # LaTeX manuscript (main.tex, references.bib, generated_metrics.tex, figures/, tables/)
 ├── legacy/                  # Archived v0 exploratory prototypes (including artistic JWST/NASA helpers)
 ├── run_all.py               # Convenience root entry point invoking scripts/run_pipeline.py
@@ -46,7 +49,21 @@ python3 run_all.py
 python3 scripts/build_paper.py
 ```
 
-For a quicker smoke run of the pipeline with reduced Monte Carlo / Sobol sample sizes, run:
+### Empirical Calorimetry Audit (Laboratory CSV/XLSX & Archival Benchmarks)
+
+```bash
+# Run curated archival literature audit + export laboratory CSV/JSON templates
+python3 scripts/run_empirical.py --archival --export-templates
+
+# Run a frozen Stage A -> Stage B blind audit on laboratory logs (see data/empirical/README.md)
+python3 scripts/run_empirical.py \
+  --heater data/empirical/template_stage_a_heater.csv \
+  --h2o data/empirical/template_stage_a_h2o_control.csv \
+  --test data/empirical/template_stage_b_d2o_null.csv \
+  --meta data/empirical/template_metadata.json
+```
+
+For a quicker smoke run of the full simulation pipeline with reduced Monte Carlo / Sobol sample sizes, run:
 ```bash
 python3 scripts/run_pipeline.py --fast
 ```

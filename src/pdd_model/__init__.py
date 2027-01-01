@@ -15,6 +15,17 @@ from .constants import (
     T_SAFE_MAX_C,
     T_SAFE_MAX_K,
 )
+from .empirical import (
+    EmpiricalMetadata,
+    EmpiricalRun,
+    StageACalibration,
+    StageBAuditResult,
+    audit_stage_b_empirical,
+    calibrate_stage_a_empirical,
+    export_empirical_templates,
+    load_empirical_run,
+    run_archival_literature_audit,
+)
 from .model import ModelParams, PulseProtocol, simulate_batch, simulate_single
 from .thermodynamics import (
     chemical_potential,
@@ -27,7 +38,7 @@ from .thermodynamics import (
     resistance_ratio,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "R_GAS",
@@ -55,4 +66,13 @@ __all__ = [
     "plateau_pressure_bar",
     "resistance_ratio",
     "invert_resistance_ratio",
+    "EmpiricalMetadata",
+    "EmpiricalRun",
+    "StageACalibration",
+    "StageBAuditResult",
+    "load_empirical_run",
+    "calibrate_stage_a_empirical",
+    "audit_stage_b_empirical",
+    "run_archival_literature_audit",
+    "export_empirical_templates",
 ]

@@ -31,7 +31,7 @@
 \small Independent Research \quad|\quad \href{mailto:danilo-ben10@hotmail.com}{danilo-ben10@hotmail.com}\\
 \small Code repository: \url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}}
 
-\date{January 2027 (Version 1.0)}
+\date{January 2027 (Version 1.1)}
 
 \begin{document}
 \maketitle
@@ -255,20 +255,40 @@ To translate this computational framework into actionable benchtop experiments, 
 
 \input{tables/table_preregistered}
 
+\section{Empirical Calorimetry Protocol and Archival Audit}
+To bridge the computational framework directly to benchtop calorimetry logs, version~1.1 introduces the \texttt{pdd\_model.empirical} ingestion and auditing module together with the command-line tool \texttt{scripts/run\_empirical.py}. The pipeline accepts raw CSV, TSV, or Excel time series (\texttt{t\_s}, \texttt{I\_A}, \texttt{V\_V}, \texttt{T\_cell\_C}, optional \texttt{T\_bath\_C}, \texttt{P\_heater\_W}, \texttt{R\_R0}, and \texttt{V\_electrolyte\_mL}), performs timestamp deduplication and irregular-step quality control, calibrates $(C_{\mathrm{th}}, UA)$ (plus optional radiative loss and linear $dUA/dmL$ volume drift) strictly from control runs (Stage~A), and evaluates blind test logs (Stage~B) using exact integral energy conservation, autocorrelation-adjusted effective sample size $N_{\mathrm{eff}}$, prior-averaged marginal-likelihood Bayes factors $2\ln B_{10}$, and a full-recombination upper-bound check ($\eta_{\mathrm{rec}}=1$).
+
+Table~\ref{tab:empirical_archival} summarizes the audit applied to published archival calorimetry tables and to the standardized end-to-end template log (Fig.~\ref{fig:empirical}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Caltech archival cells \citep{miskelly1989analysis}:} When $UA$ is matched within each calibration epoch, both $\mathrm{D_2O}$ and $\mathrm{H_2O}$ cells close within 2\% of total input power ($\max|\hat{Q}_{\mathrm{ex}}|=\MetricArchMiskellyD{}\;\mathrm{mW}$ and $\MetricArchMiskellyH{}\;\mathrm{mW}$, respectively). Conversely, freezing the epoch-1 $UA$ across later epochs produces an apparent drift artifact of $\MetricArchMiskellyDrift{}\;\mathrm{mW}$ in $\mathrm{D_2O}$ (and similar drift in $\mathrm{H_2O}$), directly illustrating why continuous recalibration or explicit $dUA/dmL$ tracking is mandatory.
+  \item \textbf{Recombination upper bound \citep{fleischmann1989electrochemically,miskelly1989analysis}:} Across the nine reconstructed Fleischmann--Pons--Hawkins (1989) Table~1 operating points, \MetricArchFphExplain{}/\MetricArchFphTotal{} satisfy $P_{\mathrm{meas}} \le P_{\mathrm{app}}$ and could in principle be accounted for by internal recombination alone; only \MetricArchFphExceed{}/\MetricArchFphTotal{} (both on the $0.4\times 10\;\mathrm{cm}$ rod at high current) exceed the full-recombination bound.
+  \item \textbf{Modern multi-variable null campaign \citep{berlinguette2019revisiting}:} The 420-run high-temperature calorimetry campaign yielded 0/\MetricArchBerlRuns{} detections above its $3\sigma$ COP limit of detection ($\MetricArchBerlLOD{}$).
+  \item \textbf{End-to-end template verification:} Running the frozen Stage~A $\to$ Stage~B CLI on the documented null $\mathrm{D_2O}$ template (\texttt{template\_d2o\_null}) recovers $\hat{Q}_{\mathrm{ex,int}}=\MetricEmpDemoQ{}\;\mathrm{W}$ with $2\ln B_{10}=\MetricEmpDemoBF{}$ ($N_{\mathrm{eff}}=\MetricEmpDemoNeff{}$), correctly returning \texttt{CONSISTENT\_WITH\_H0} (Fig.~\ref{fig:empirical}).
+\end{itemize}
+
+\input{tables/table_empirical_archival}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig7_empirical_audit.pdf}
+  \caption{Diagnostic output of \texttt{scripts/run\_empirical.py} on the standardized Stage~A $\to$ Stage~B null $\mathrm{D_2O}$ template log. (a) Raw and Savitzky--Golay-smoothed cell temperature. (b) Conventional input power, frozen Stage~A heat loss, and sorption enthalpy inferred from $R/R_0$. (c) Instantaneous excess power with and without sorption-enthalpy subtraction (integral residual $\MetricEmpDemoQ{}\;\mathrm{W}$). (d) Block-averaged residual histogram and autocorrelation-adjusted Bayesian verdict ($2\ln B_{10}=\MetricEmpDemoBF{}$, \texttt{CONSISTENT\_WITH\_H0}).}
+  \label{fig:empirical}
+\end{figure}
+
 \section{Limitations and Scope Boundaries}
 Explicit boundaries define the scientific value of this framework:
 \begin{enumerate}[leftmargin=1.8em]
   \item \textbf{Spatial homogeneity:} The cathode is modeled as a lumped bulk concentration $c(t)$. Intragrain diffusion profiles, surface-to-bulk gradients, and localized hot spots require a 1D/3D reaction--diffusion PDE extension.
   \item \textbf{Phenomenological closure of $Q_{\mathrm{anom}}$:} While Eq.~\eqref{eq:Q_anom} is strictly falsifiable in observable units (Watts), it does not derive a microscopic nuclear reaction rate from first principles and is not paired with a mandatory nuclear-ash channel (e.g., $^4\mathrm{He}$, tritium, or neutron spectroscopy). Any experimental claim of nuclear origin would require simultaneous, background-calibrated nuclear diagnostics \citep{chen2025electrochemical}.
   \item \textbf{Gas-phase chemistry and recombination drift:} Internal recombination $\eta_{\mathrm{rec}}$ is treated as constant, whereas ambient gas species strongly influence electrochemical loading and parasitic heat \citep{higashino2026electrochemical}.
-  \item \textbf{Synthetic validation:} Calibration and blind discrimination tests herein use noisy synthetic trajectories rather than raw archival calorimetry logs; applying the identical Stage~A/Stage~B pipeline to open-access experimental datasets is the immediate next milestone.
+  \item \textbf{Raw experimental time series:} While the \texttt{pdd\_model.empirical} engine now ingests arbitrary laboratory CSV/XLSX logs and has been audited against published archival summary tables, applying Stage~A/Stage~B to open-access, high-frequency raw time series from active multi-laboratory campaigns remains the immediate next empirical milestone.
 \end{enumerate}
 
 \section{Conclusions}
-We have evolved an exploratory phenomenological Pd--D prototype into a unified, SI-grounded, experimentally calibratable, and statistically falsifiable modeling framework. By closing the energy balance with hydride sorption enthalpy, anchoring thermodynamics and resistivity to published Pd--D/Pd--H benchmarks, separating mean-output sensitivity from noise-induced dispersion via Saltelli--Sobol analysis, and enforcing blind $\mathcal{H}_0$ vs.\ $\mathcal{H}_1$ Bayes-factor testing, the framework establishes a concrete standard for testing operational-window claims in pulsed electrochemical calorimetry without overstating evidence.
+We have evolved an exploratory phenomenological Pd--D prototype into a unified, SI-grounded, experimentally calibratable, and statistically falsifiable modeling framework. By closing the energy balance with hydride sorption enthalpy, anchoring thermodynamics and resistivity to published Pd--D/Pd--H benchmarks, separating mean-output sensitivity from noise-induced dispersion via Saltelli--Sobol analysis, enforcing blind $\mathcal{H}_0$ vs.\ $\mathcal{H}_1$ Bayes-factor testing, and providing a plug-and-play empirical calorimetry auditor tested against archival literature benchmarks, the framework establishes a concrete standard for evaluating operational-window claims in pulsed electrochemical calorimetry without overstating evidence.
 
 \paragraph{Reproducibility Statement.}
-All source code, unit tests, curated benchmarks, figure scripts, and LaTeX tables are available in the project repository (\url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}). Running \texttt{pytest -v}, \texttt{python3 run\_all.py}, and \texttt{python3 scripts/build\_paper.py} deterministically reproduces every number, table, figure, and compiled PDF page reported here.
+All source code, unit tests, curated benchmarks, empirical CSV/JSON templates, figure scripts, and LaTeX tables are available in the project repository (\url{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}). Running \texttt{pytest -v}, \texttt{python3 run\_all.py}, \texttt{python3 scripts/run\_empirical.py --archival --export-templates}, and \texttt{python3 scripts/build\_paper.py} deterministically reproduces every number, table, figure, and compiled PDF page reported here.
 
 \appendix
 \section{Complete SI Parameter Specification}

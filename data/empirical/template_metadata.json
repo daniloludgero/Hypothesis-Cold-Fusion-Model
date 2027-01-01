@@ -1,0 +1,12 @@
+{
+  "run_id": "template_d2o_null",
+  "isotope": "D",
+  "A_pd": 0.0001884955592153876,
+  "n_pd": 0.010647820468176116,
+  "eta_rec": 0.12,
+  "T_bath_default_K": 298.15,
+  "T_cell_offset_K": 0.0,
+  "T_bath_offset_K": 0.0,
+  "V_electrolyte_ref_mL": 50.0,
+  "notes": "Template schema for real laboratory isoperibol calorimetry logs."
+}

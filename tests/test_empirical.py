@@ -1,0 +1,113 @@
+"""Unit tests for empirical calorimetry ingestion, Stage A/B blind audit, and archival benchmarks."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from pdd_model.constants import T_ZERO_C_K
+from pdd_model.empirical import (
+    EmpiricalMetadata,
+    audit_stage_b_empirical,
+    calibrate_stage_a_empirical,
+    export_empirical_templates,
+    load_empirical_run,
+    run_archival_literature_audit,
+)
+from pdd_model.falsification import generate_noisy_observations
+from pdd_model.model import ModelParams, PulseProtocol, simulate_single
+
+
+def test_empirical_csv_ingestion_aliases_and_qc(tmp_path: Path):
+    # Deliberately unsorted, with duplicate timestamp, NaN row, time in hours, current in mA
+    df = pd.DataFrame({
+        "time_h": [0.0, 0.02, 0.01, 0.01, 0.03, 0.05],
+        "I_mA": [100.0, 100.0, 100.0, 100.0, np.nan, 100.0],
+        "voltage_v": [3.5, 3.5, 3.5, 3.5, 3.5, 3.5],
+        "T_cell_C": [25.0, 26.0, 25.5, 25.6, 26.5, 27.0],
+        "T_bath_C": [25.0, 25.0, 25.0, 25.0, 25.0, 25.0],
+    })
+    csv_path = tmp_path / "messy_log.csv"
+    df.to_csv(csv_path, index=False)
+
+    run = load_empirical_run(csv_path, metadata=EmpiricalMetadata(run_id="messy", isotope="D", T_cell_offset_K=-0.25))
+    assert run.qc["n_dropped_nan"] == 1
+    assert run.qc["n_dropped_dup"] == 1
+    assert run.qc["n_valid"] == 4
+    assert np.all(np.diff(run.t_s) > 0.0)
+    assert np.isclose(run.t_s[-1], 0.05 * 3600.0)
+    assert np.allclose(run.I_A, 0.1)
+    assert np.isclose(run.T_cell_K[0], 25.0 + T_ZERO_C_K - 0.25)
+    assert not run.qc["is_uniform_dt"]
+
+
+def test_empirical_stage_a_and_b_blind_discrimination(tmp_path: Path):
+    tpl = export_empirical_templates(tmp_path, seed=2026)
+
+    heater_run = load_empirical_run(tpl["heater"], metadata=EmpiricalMetadata(run_id="heater", isotope="blank"))
+    h2o_run = load_empirical_run(
+        tpl["h2o"],
+        metadata=EmpiricalMetadata(run_id="h2o_ctrl", isotope="H", eta_rec=0.12),
+    )
+    d2o_null_run = load_empirical_run(
+        tpl["d2o"],
+        metadata=EmpiricalMetadata(run_id="d2o_null", isotope="D", eta_rec=0.12),
+    )
+
+    cal = calibrate_stage_a_empirical(heater_run, h2o_run=h2o_run)
+    assert abs(cal.C_th_hat - 150.0) / 150.0 < 0.02
+    assert abs(cal.UA_hat - 0.25) / 0.25 < 0.02
+    assert abs(cal.h2o_integral_Q_W) < 0.05
+
+    # H2O control must pass and never declare H1
+    audit_h2o = audit_stage_b_empirical(h2o_run, cal)
+    assert audit_h2o.verdict == "CONTROL_PASS"
+
+    # D2O null run must be consistent with H0
+    audit_null = audit_stage_b_empirical(d2o_null_run, cal)
+    assert audit_null.verdict == "CONSISTENT_WITH_H0"
+    assert audit_null.two_ln_B10 < 0.0
+    assert abs(audit_null.Q_ex_integral_W) < 0.05
+
+    # D2O strong H1 run (Q0 = 2.0 W so it exceeds even full recombination bound)
+    p = ModelParams(Q0=2.0)
+    u = PulseProtocol(sigma_t=4.0)
+    sim_pos = simulate_single(p, u, isotope="D", hypothesis="H1", seed=2035)
+    obs_pos = generate_noisy_observations(sim_pos, seed=2036)
+    pos_csv = tmp_path / "d2o_h1.csv"
+    pd.DataFrame({
+        "t_s": obs_pos["t"],
+        "I_A": obs_pos["I_meas"],
+        "V_V": obs_pos["V_meas"],
+        "P_heater_W": np.zeros_like(obs_pos["t"]),
+        "T_cell_C": obs_pos["T_meas_C"],
+        "T_bath_C": np.full_like(obs_pos["t"], p.T_bath - T_ZERO_C_K),
+        "R_R0": obs_pos["RR_meas"],
+    }).to_csv(pos_csv, index=False)
+
+    d2o_pos_run = load_empirical_run(
+        pos_csv,
+        metadata=EmpiricalMetadata(run_id="d2o_h1", isotope="D", eta_rec=p.eta_rec),
+    )
+    audit_pos = audit_stage_b_empirical(d2o_pos_run, cal)
+    assert audit_pos.verdict in ("H1_SUPPORTED", "H1_SUPPORTED_CHECK_RECOMBINATION")
+    assert audit_pos.two_ln_B10 > 6.0
+    assert audit_pos.Q_ex_integral_W > 0.5
+
+
+def test_archival_literature_audit_benchmarks(tmp_path: Path):
+    res = run_archival_literature_audit(output_dir=tmp_path)
+    s = res["summary"]
+    # Miskelly 1989: epoch-matched power balance is within 2% for both H2O and D2O
+    assert s["miskelly_all_matched_within_2pct"] is True
+    assert s["miskelly_D2O_max_abs_Q_ex_matched_mW"] < 10.0
+    # Uncalibrated cross-epoch UA drift produces a large >40 mW artifact
+    assert s["miskelly_D2O_max_abs_drift_artifact_mW"] > 40.0
+    # FPH 1989 Table 1: 7 of 9 points have P_meas <= P_app; only 2 exceed full recombination
+    assert s["fph_1989_total_points"] == 9
+    assert s["fph_1989_explainable_by_recombination"] == 7
+    assert s["fph_1989_exceeding_full_recombination"] == 2
+    assert (tmp_path / "archival_miskelly1989_audit.csv").exists()
+    assert (tmp_path / "archival_fph1989_recombination_audit.csv").exists()
