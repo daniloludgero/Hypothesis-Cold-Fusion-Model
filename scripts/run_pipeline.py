@@ -26,7 +26,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from pdd_model.benchmarks import run_literature_benchmarks
-from pdd_model.calibration import MEASURED
+from pdd_model.calibration import BOUNDARY_DUTY, MEASURED
 from pdd_model.transport import DiffusivityParams
 from pdd_model.constants import (
     DELTA_H_ABS_D,
@@ -113,7 +113,7 @@ def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) ->
     ]
     for sym, val, unit, desc in rows:
         lines.append(f"{sym} & {val} & {unit} & {desc} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", (r"\par\smallskip\footnotesize $^{\dagger}$ Fitted to the data of V\"olkl et al.\ (1971)." if MEASURED else r"\par\smallskip\footnotesize $^{\dagger}$ Within 1\% (H) and 12\% (D) of measured values; see Section~\ref{sec:transport_check}."), r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", (r"\par\smallskip\footnotesize $^{\dagger}$ Fitted to the data of V\"olkl et al.\ (1971)." if MEASURED else r"\par\smallskip\footnotesize $^{\dagger}$ Not checked against measurements."), r"\end{table}"]
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -341,6 +341,8 @@ def _write_generated_metrics(
         "MetricCcritSTQmean": f"{sm['c_crit_ST_Q_ex_mean_E']:.3f}",
         "MetricPassSTQmean": f"{sm['k_pass_ox_ST_Q_ex_mean_E']:.3f}",
         "MetricJonSTTmax": f"{sm['j_on_ST_T_max_C']:.3f}",
+        "MetricJitterDutyBelow": f"{BOUNDARY_DUTY[0]:.2f}",
+        "MetricJitterDutyAbove": f"{BOUNDARY_DUTY[1]:.2f}",
         "MetricJitterMeanZero": f"{1000.0 * sm['jitter_nb_mean_at_0']:.1f}",
         "MetricJitterMeanThirty": f"{1000.0 * sm['jitter_nb_mean_at_30']:.1f}",
         "MetricJitterPeakZero": f"{1000.0 * sm['jitter_nb_peak_at_0']:.0f}",

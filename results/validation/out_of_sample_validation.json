@@ -32,11 +32,11 @@
       "supercritical_rel_err_pct": 46.268629429300766
     },
     "diffusivity_isotope_effect": {
-      "D_H_298K_m2_s": 3.7421937281251714e-11,
-      "D_D_298K_m2_s": 4.1829730119308194e-11,
-      "inverse_isotope_ratio_DD_over_DH_298K": 1.1177863349224513,
+      "D_H_298K_m2_s": 3.804884880387041e-11,
+      "D_D_298K_m2_s": 4.757065987905386e-11,
+      "inverse_isotope_ratio_DD_over_DH_298K": 1.2502522776514298,
       "inverse_isotope_effect_verified": true,
-      "crossover_temperature_K": 360.3109503520346
+      "crossover_temperature_K": 444.70903205464464
     }
   },
   "point_checks": [
@@ -177,9 +177,9 @@
       "observable": "E_D_eV",
       "exp_value": 0.225,
       "exp_sigma": NaN,
-      "model_value": 0.23008678637691357,
-      "abs_err": 0.005086786376913566,
-      "rel_err_pct": 2.260793945294918,
+      "model_value": 0.22490465154860473,
+      "abs_err": -9.534845139527737e-05,
+      "rel_err_pct": -0.042377089509012165,
       "z_score": NaN,
       "unit": "eV",
       "status": "WITHIN_5PCT"
@@ -193,9 +193,9 @@
       "observable": "E_D_eV",
       "exp_value": 0.207,
       "exp_sigma": NaN,
-      "model_value": 0.2135039549263252,
-      "abs_err": 0.006503954926325217,
-      "rel_err_pct": 3.1420072107851293,
+      "model_value": 0.20749267852548695,
+      "abs_err": 0.0004926785254869559,
+      "rel_err_pct": 0.23800894951060672,
       "z_score": NaN,
       "unit": "eV",
       "status": "WITHIN_5PCT"

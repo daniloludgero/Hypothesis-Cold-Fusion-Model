@@ -64,10 +64,10 @@ def test_effective_chemical_potential_monotone_in_gap():
 def test_resistance_ratio_landmarks_and_inversion():
     # Pd-D landmarks
     assert pytest.approx(1.00, rel=0.02) == resistance_ratio(0.0, 298.15, "D")
-    assert pytest.approx(2.00, rel=0.02) == resistance_ratio(0.75, 298.15, "D")
+    assert pytest.approx(1.96, rel=0.02) == resistance_ratio(0.76, 298.15, "D")
     assert pytest.approx(1.24, rel=0.02) == resistance_ratio(1.00, 298.15, "D")
     # Pd-H landmarks
-    assert pytest.approx(1.81, rel=0.02) == resistance_ratio(0.74, 298.15, "H")
+    assert pytest.approx(1.809, rel=0.02) == resistance_ratio(0.76, 298.15, "H")
     assert pytest.approx(1.05, rel=0.02) == resistance_ratio(1.00, 298.15, "H")
     # High-branch inversion round-trip
     for c_true in (0.78, 0.85, 0.90, 0.96):

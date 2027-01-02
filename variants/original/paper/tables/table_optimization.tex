@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Constrained three-stage optimization landscape evaluated under both deterministic conditions ($\sigma_t=0$) and Monte Carlo robustness audits ($N_{\mathrm{MC}}$ runs, $\sigma_t=12$ s, $\pm 8\%$ parametric uncertainty).}
+\label{tab:optimization}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Stage & $j_{\mathrm{on}}$ & $d$ & $\tau$ (s) & $UA$ & Det.\ $\bar{Q}_{\mathrm{ex}}$ (W) & MC $\bar{Q}_{\mathrm{ex}}$ (W) & MC $T_{\max,95}$ ($^\circ$C) & MC $P_{\mathrm{cross}}$ \\
+\midrule
+Sub-threshold boundary & 3500 & 0.44 & 240 & 0.25 & 0.088 & 0.085 & 50.7 & 35.7\% \\
+Deterministic optimum & 4800 & 0.70 & 145 & 0.23 & 0.244 & 0.235 & 72.7 & 100.0\% \\
+Robust optimum & 4800 & 0.72 & 170 & 0.18 & 0.239 & 0.232 & 78.7 & 100.0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

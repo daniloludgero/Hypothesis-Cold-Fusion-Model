@@ -1,7 +1,7 @@
-"""Rerun every calibration-dependent analysis with PDD_CALIBRATION=measured, without touching the paper.
+"""Rerun every calibration-dependent analysis with PDD_CALIBRATION=original, without touching the paper.
 
 The repository is copied to a temporary directory, the analyses run there, and only the files they
-rewrite are copied to variants/measured/. The heater audit is skipped: it uses neither diffusivity
+rewrite are copied to variants/original/. The heater audit is skipped: it uses neither diffusivity
 nor resistance.
 
 Usage:
@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "variants" / "measured"
+OUT = ROOT / "variants" / "original"
 EMPIRICAL = "data/empirical/template_"
 
 
@@ -32,7 +32,7 @@ def _steps(work: Path, env: dict[str, str], logs: Path, name: str, commands: lis
 
 
 def main() -> None:
-    env = dict(os.environ, PDD_CALIBRATION="measured", OMP_NUM_THREADS="1", MPLBACKEND="Agg")
+    env = dict(os.environ, PDD_CALIBRATION="original", OMP_NUM_THREADS="1", MPLBACKEND="Agg")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
         shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", "variants", "__pycache__", "*.egg-info"))

@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from pdd_model.calibration import MEASURED
 from pdd_model.out_of_sample import run_out_of_sample_validation
 from pdd_model.thermodynamics import (
     critical_point,
@@ -126,6 +127,8 @@ def _make_figure(res: dict) -> None:
         float(df_pts.loc["gillespie1936_pc_pdh", "rel_err_pct"]),
     ]
     colors = ["#2ca02c" if abs(v) <= 15.0 else "#d62728" for v in vals]
+    if MEASURED:  # diffusivities were fitted to these data
+        labels, vals = zip(*[(l, v) for l, v in zip(labels, vals) if "E_D" not in l])
     y_pos = np.arange(len(labels))
     ax.barh(y_pos, vals, color=colors, alpha=0.85, height=0.62)
     ax.axvline(0.0, color="black", lw=0.9)
@@ -162,7 +165,7 @@ def _write_latex_table(res: dict) -> None:
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
-        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{transport.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$). $^{\\dagger}$~Reference values not checked against the original publication. $^{\\ddagger}$~Read from Fig.~5(b) of \\citet{kimizuka2019unraveling}.}",
+        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$). $^{\\dagger}$~Reference values not checked against the original publication.}",
         "  \\label{tab:out_of_sample}",
         "  \\footnotesize",
         "  \\resizebox{\\linewidth}{!}{\\begin{tabular}{@{}lcccccc@{}}",
@@ -241,7 +244,7 @@ def _write_latex_table(res: dict) -> None:
             f"${float(df_pts.loc['pmc6160979_supercritical_613K_7bar', 'rel_err_pct']):+.1f}\\%$",
             "Discrepancy",
         ),
-        _row(
+        *([] if MEASURED else [_row(
             "Diff.\\ barrier $E_D$ (V\\\"olkl 1971)$^{\\ddagger}$",
             "H / D",
             "298.15~K",
@@ -249,7 +252,7 @@ def _write_latex_table(res: dict) -> None:
             f"${float(df_pts.loc['exp_Ea_H_in_Pd', 'model_value']):.4f}$ / ${float(df_pts.loc['exp_Ea_D_in_Pd', 'model_value']):.4f}$~eV",
             f"${float(df_pts.loc['exp_Ea_H_in_Pd', 'rel_err_pct']):+.1f}\\%$ / ${float(df_pts.loc['exp_Ea_D_in_Pd', 'rel_err_pct']):+.1f}\\%$",
             "Within 5\\%",
-        ),
+        )]),
         "    \\bottomrule",
         "  \\end{tabular}}",
         "\\end{table}",

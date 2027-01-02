@@ -19,7 +19,7 @@ plateau_pressure,H,p_plat,323.15 K,0.068,0.06767298980087544,-0.4808973516537744
 plateau_pressure,H,p_plat,353.15 K,0.232,0.23226676235061222,0.1149837718156076,bar,Lasser & Klatt (1983) / Sharpe (2025)
 plateau_pressure,H,p_plat,373.15 K,0.471,0.47297788345766306,0.419932793559042,bar,Lasser & Klatt (1983)
 plateau_pressure,H,p_plat,393.15 K,0.896,0.8954758043786671,-0.0585039755951874,bar,Lasser & Klatt (1983) / Sharpe (2025)
-resistivity,D,RR_max,"c=0.76, 298.15 K",1.96,1.997111111111111,1.8934240362811783,ratio,"McKubre & Tanzella (2006), Table 1"
-resistivity,D,RR_c1,"c=1.00, 298.15 K",1.245,1.24,-0.40160642570282046,ratio,"McKubre & Tanzella (2006), Table 1"
-resistivity,H,RR_max,"c=0.76, 298.15 K",1.809,1.7973752012882447,-0.6426091051274327,ratio,"McKubre & Tanzella (2006), Table 1"
-resistivity,H,RR_c1,"c=1.00, 298.15 K",1.067,1.05,-1.5932521087160174,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,D,RR_max,"c=0.76, 298.15 K",1.96,1.96,0.0,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,D,RR_c1,"c=1.00, 298.15 K",1.245,1.244,-0.08032128514057123,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,H,RR_max,"c=0.76, 298.15 K",1.809,1.809,0.0,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,H,RR_c1,"c=1.00, 298.15 K",1.067,1.067,0.0,ratio,"McKubre & Tanzella (2006), Table 1"

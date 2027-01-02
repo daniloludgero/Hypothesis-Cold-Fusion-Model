@@ -37,6 +37,8 @@ Lidos e citados na discussão da fronteira móvel: Dyck et al. 2024, Souza et al
 | McKubre & Tanzella 2006 | Nossos pontos de resistência não seguem nenhuma calibração publicada. Os valores de referência passaram a ser os da calibração SRI de 1998 (Tabela 1). Entre 0,85 e 0,95 nossa curva fica abaixo da SRI em até 0,10 (D) e 0,18 (H), o que subestimaria a carga em até 0,03 D/Pd e 0,06 H/Pd em dados reais. |
 | Kimizuka et al. **2019** (PRB 100, 024104) | Não é o artigo de 2018 que citávamos. A Fig. 5(b) traz os dados de Völkl et al. 1971, que digitalizamos. A 298 K: H 3,8 × 10⁻¹¹ e D 4,8 × 10⁻¹¹ m²/s (modelo: −1% e −12%). Barreiras: 0,225 e 0,207 eV. O cruzamento H/D medido fica em 470 K; no modelo, perto de 360 K. |
 
+**Atualização:** as difusividades medidas e a curva SRI passaram a ser a calibração do artigo. Os resultados anteriores estão em `variants/original/`.
+
 Dados digitalizados: `data/validation/volkl1971_pd_diffusivity_digitised.csv` e `data/validation/mckubre2006_resistance_digitised.csv`.
 
 Völkl & Alefeld 1978: lidas só as duas primeiras páginas do capítulo 12 (321–322). Elas confirmam a referência e a relação D* = Mρ ∂μ/∂ρ (eqs. 12.1–12.4), que fundamenta o fator termodinâmico da fronteira móvel. Os valores para o paládio não estão nessas páginas. Segundo o sumário, estão em:

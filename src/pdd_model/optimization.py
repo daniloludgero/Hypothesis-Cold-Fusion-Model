@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .calibration import BOUNDARY_DUTY
 from .constants import T_SAFE_MAX_C
 from .model import ModelParams, PulseProtocol, simulate_batch
 
@@ -148,7 +149,7 @@ def run_operational_window_and_optimization(
     ]
 
     # Stage 1: Sub-threshold boundary state (explicitly near threshold: det_crossed=False, intermediate MC P_cross)
-    stage1_x = (3500.0, 0.44, 240.0, 0.25)
+    stage1_x = (3500.0, BOUNDARY_DUTY[0], 240.0, 0.25)
 
     lows = np.array([b[0] for b in bounds], dtype=float)
     highs = np.array([b[1] for b in bounds], dtype=float)

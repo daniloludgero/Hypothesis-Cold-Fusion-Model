@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+\centering
+\caption{Nominal SI parameter set for the unified Pd--D / Pd--H dynamical model.}
+\label{tab:si_params}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+Symbol & Value & Unit & Physical meaning \\
+\midrule
+$A_{\mathrm{Pd}}$ & 1.8850e-04 & $\mathrm{m^2}$ & Cathode active area (1 mm radius, 3 cm length) \\
+$D_{\mathrm{D}}(298\,\mathrm{K}),\,D_{\mathrm{H}}(298\,\mathrm{K})$ & $4.18\times 10^{-11},\,3.74\times 10^{-11}$ & $\mathrm{m^2\,s^{-1}}$ & Bulk diffusivities$^{\dagger}$ \\
+$n_r$ & 32 & -- & Radial shells, graded towards the surface \\
+$n_{\mathrm{Pd}}$ & 0.0106 & $\mathrm{mol}$ & Moles of Pd in reference cathode \\
+$C_{\mathrm{th}}$ & 150.0 & $\mathrm{J\,K^{-1}}$ & Effective calorimeter thermal capacitance \\
+$UA$ & 0.25 & $\mathrm{W\,K^{-1}}$ & Overall heat-transfer conductance \\
+$T_{\mathrm{bath}}$ & 298.15 & $\mathrm{K}$ & Thermostat bath temperature ($25.0\,^\circ$C) \\
+$R_{\mathrm{sol},0}$ & 32.0 & $\Omega$ & Solution resistance at 298.15 K \\
+$\eta_{\mathrm{rec}}$ & 0.12 & -- & Internal gas recombination fraction \\
+$k_{\mathrm{abs},0}$ & 0.012 & $\mathrm{s^{-1}}$ & Base absorption rate constant at 298.15 K \\
+$k_{\mathrm{des},0}$ & $1.00\times 10^{-5}$ & $\mathrm{s^{-1}}$ & Base desorption rate constant at 298.15 K \\
+$E_{a,\mathrm{abs}},\,E_{a,\mathrm{des}}$ & 22.0, 32.0 & $\mathrm{kJ\,mol^{-1}}$ & Absorption / desorption activation energies \\
+$k_{\mathrm{pass,ox}}$ & $8.50\times 10^{-5}$ & $\mathrm{s^{-1}}$ & Surface oxidation passivation rate \\
+$k_{\mathrm{depass}}$ & 0.002 & $\mathrm{s^{-1}}$ & Cathodic reduction / depassivation rate \\
+$\lambda_{\mathrm{off}}$ & 2.8 & -- & Off-phase oxidation enhancement factor \\
+$k_{\mathrm{def,phase}}$ & 3.00 & -- & Defect generation per $|\dot{c}|$ misfit strain \\
+$k_{\mathrm{def,load}},\,k_{\mathrm{anneal},0}$ & $9.5\times 10^{-5},\,1.1\times 10^{-4}$ & $\mathrm{s^{-1}}$ & Slow defect growth / annealing rates \\
+$j_{\mathrm{on}},\,j_{\mathrm{low}}$ & 3500, 350 & $\mathrm{A\,m^{-2}}$ & Nominal pulsed current densities \\
+$\tau,\,d$ & 240 s, 0.65 & -- & Nominal pulse period and duty cycle \\
+$Q_0$ & 1.20 & $\mathrm{W}$ & $\mathcal{H}_1$ anomalous power scale (0 in $\mathcal{H}_0$) \\
+$c_{\mathrm{crit}},\,\Delta c$ & 0.85, 0.015 & $\mathrm{D/Pd}$ & $\mathcal{H}_1$ loading threshold center and width \\
+$J_{\mathrm{crit}},\,\Delta J$ & $6.0\times 10^{-5},\,2.0\times 10^{-5}$ & $\mathrm{s^{-1}}$ & $\mathcal{H}_1$ flux threshold center and width \\
+$D_f^*$ & 0.35 & -- & Optimal normalized defect density \\
+$Q_{\mathrm{det}}$ & 0.15 & $\mathrm{W}$ & Operational detection threshold ($3\sigma_Q$) \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{\dagger}$ Within 1\% (H) and 12\% (D) of measured values; see Section~\ref{sec:transport_check}.
+\end{table}

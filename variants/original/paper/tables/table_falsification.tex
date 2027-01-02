@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Synthetic recovery across \MetricFalsifNrep{} runs per scenario. In light water the isotope factor cancels the specified amplitude, so the reported difference from the input is not an estimation error for an observable signal.}
+\label{tab:falsification}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Scenario & Input $Q_0$ (W) & Det.\ rate & Median $2\ln B_{10}$ & Mean $\hat{Q}_0$ (W) & RMSE $\hat{Q}_0$ (W) \\
+\midrule
+$\mathcal{H}_0$ clean ($\mathrm{D_2O}$, $P_{\mathrm{sorp}}$ included) & 0.00 & 0.0\% & -4.17 & 0.014 & 0.023 \\
+$\mathcal{H}_0$ naive ($\mathrm{D_2O}$, $P_{\mathrm{sorp}}$ omitted) & 0.00 & 0.0\% & -3.71 & 0.079 & 0.091 \\
+$\mathcal{H}_1$ weak ($\mathrm{D_2O}$, $Q_0=0.45$ W) & 0.45 & 100.0\% & 9.97 & 0.442 & 0.025 \\
+$\mathcal{H}_1$ strong ($\mathrm{D_2O}$, $Q_0=1.20$ W) & 1.20 & 100.0\% & 112.47 & 1.205 & 0.031 \\
+$\mathrm{H_2O}$ isotope control & 1.20 & 0.0\% & -4.19 & 0.022 & 1.179 \\
+\bottomrule
+\end{tabular}
+\end{table}

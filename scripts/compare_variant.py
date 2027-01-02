@@ -1,6 +1,6 @@
-"""Side-by-side comparison of the reported results with variants/measured/.
+"""Side-by-side comparison of the reported results with variants/original/.
 
-Writes variants/measured/COMPARISON.md (Portuguese). Run after scripts/run_variant.py.
+Writes variants/original/COMPARISON.md (Portuguese). Run after scripts/run_variant.py.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NEW = ROOT / "variants" / "measured"
+OLD = ROOT / "variants" / "original"
 
 
 def metrics(path: Path) -> dict[str, str]:
@@ -24,32 +24,32 @@ def rows(path: Path) -> list[str]:
 
 
 def main() -> None:
-    old, new = metrics(ROOT / "paper/generated_metrics.tex"), metrics(NEW / "paper/generated_metrics.tex")
+    old, new = metrics(OLD / "paper/generated_metrics.tex"), metrics(ROOT / "paper/generated_metrics.tex")
     out = [
-        "# Calibração atual × calibração medida",
+        "# Calibração original × calibração medida",
         "",
-        "Atual: parâmetros usados no artigo. Medida: difusividades de Völkl et al. (1971) e curva de",
-        "resistência SRI de McKubre & Tanzella (2006) a partir de 0,70 de carga. O artigo não foi alterado.",
+        "Original: resultados anteriores (variants/original/). Medida: difusividades de Völkl et al. (1971) e curva de",
+        "resistência SRI de McKubre & Tanzella (2006) a partir de 0,70 de carga; é a calibração do artigo atual.",
         "",
         "## Métricas do artigo que mudaram",
         "",
-        "| Métrica | Atual | Medida |",
+        "| Métrica | Original | Medida |",
         "|---|---|---|",
     ]
     changed = [k for k in old if k in new and old[k] != new[k]]
     out += [f"| {k} | {old[k]} | {new[k]} |" for k in changed]
     out += ["", f"{len(changed)} de {len(old)} métricas mudaram.", "", "## Tabelas", ""]
-    for table in sorted((NEW / "paper/tables").glob("*.tex")):
-        a, b = rows(ROOT / "paper/tables" / table.name), rows(table)
+    for table in sorted((OLD / "paper/tables").glob("*.tex")):
+        a, b = rows(table), rows(ROOT / "paper/tables" / table.name)
         diff = [(x, y) for x, y in zip(a, b) if x != y]
         if not diff and len(a) == len(b):
             out.append(f"### {table.name}: sem mudança")
             continue
         out += [f"### {table.name}: {len(diff)} de {len(a)} linhas mudaram", "", "```"]
         for x, y in diff:
-            out += [f"atual : {x}", f"medida: {y}"]
+            out += [f"original: {x}", f"medida  : {y}"]
         out += ["```", ""]
-    (NEW / "COMPARISON.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (OLD / "COMPARISON.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(out))
 
 

@@ -61,9 +61,8 @@ THERMO_PARAMS: dict[str, ThermoParams] = {
     ),
 }
 
-# R/R0(c) anchor points at 298.15 K. They follow no single published calibration. Against the SRI curve in
-# McKubre & Tanzella (2006, Fig. 5) they are low by up to 0.10 (D) and 0.18 (H) at loadings of 0.85-0.95
-# (data/validation/mckubre2006_resistance_digitised.csv).
+# R/R0(c) anchor points at 298.15 K. The values below follow no single published calibration; by default
+# those at loadings of 0.70 and above are replaced by the SRI curve (see calibration.py).
 _RR_ANCHORS: dict[str, tuple[np.ndarray, np.ndarray, float]] = {
     "D": (
         np.array([0.00, 0.02, 0.10, 0.20, 0.35, 0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00]),

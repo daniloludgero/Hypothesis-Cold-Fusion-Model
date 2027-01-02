@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import qmc, sobol_indices
 
+from .calibration import BOUNDARY_DUTY
 from .model import ModelParams, PulseProtocol, simulate_batch
 
 # 8 uncertain parameters for global sensitivity and MC exploration
@@ -266,8 +267,8 @@ def run_sensitivity_suite(
 
     # 3. Controlled timing-jitter sweep just below and just above the crossing boundary, and far inside it
     sigma_grid = np.array([0.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0])
-    below_pulse = replace(bu, j_on=3500.0, duty=0.44, period_s=240.0)
-    above_pulse = replace(bu, j_on=3500.0, duty=0.46, period_s=240.0)
+    below_pulse = replace(bu, j_on=3500.0, duty=BOUNDARY_DUTY[0], period_s=240.0)
+    above_pulse = replace(bu, j_on=3500.0, duty=BOUNDARY_DUTY[1], period_s=240.0)
     robust_params = replace(bp, UA=0.28)
     robust_pulse = replace(bu, j_on=3750.0, duty=0.68, period_s=180.0)
 

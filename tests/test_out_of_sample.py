@@ -35,7 +35,8 @@ def test_out_of_sample_validation_reproducible(tmp_path: Path):
     # Inverse isotope effect in FCC Pd diffusivity at 298.15 K
     diff_info = summary["diffusivity_isotope_effect"]
     assert diff_info["inverse_isotope_effect_verified"] is True
-    assert 1.05 < diff_info["inverse_isotope_ratio_DD_over_DH_298K"] < 1.25
+    # Volkl et al. (1971) data give D_D / D_H of about 1.26 at 298 K
+    assert 1.15 < diff_info["inverse_isotope_ratio_DD_over_DH_298K"] < 1.35
 
 
 def test_raw_tclab_provenance_hashes_complete():
@@ -51,7 +52,7 @@ def test_raw_tclab_provenance_hashes_complete():
 
 
 def test_diffusivity_against_digitised_volkl1971_data():
-    """Model D(T) stays within 20% of the measured points of Volkl et al. (1971) above 250 K."""
+    """D(T) reproduces the data it was fitted to, Volkl et al. (1971), within 20% above 250 K."""
     import numpy as np
     import pandas as pd
 
