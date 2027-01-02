@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Independent Out-of-Calibration Experimental Benchmarks for Pd-D and Pd-H Thermodynamics and Diffusion",
+  "epistemic_scope": "Partial out-of-calibration validation of equilibrium thermodynamics (thermodynamics.py) and solid-state diffusivity (radial_diffusion.py) against primary peer-reviewed open-access measurements that were NOT used as calibration anchors. Does NOT validate pulsed electrochemical loading kinetics, gas recombination (eta_rec), or anomalous heat hypotheses (H1).",
+  "calibration_anchors_excluded": [
+    "Plateau pressures 298.15-393.15 K anchored to Van 't Hoff (Lasser & Klatt 1983 / Flanagan & Oates 1991)",
+    "Miscibility boundaries c_alpha(298.15 K)=0.018, c_beta(298.15 K)=0.60, and T_c (549 K for D, 565 K for H)",
+    "R/R0(c, 298.15 K) PCHIP anchor points (Baranowski / SRI / McKubre-Tanzella 2006)"
+  ],
+  "datasets": {
+    "finger2022_neutron_pdd_360k": {
+      "citation": "Finger, R., Hansen, T. C. & Kohlmann, H. (2022). J. Appl. Crystallogr. 55(Pt 1), 67-73.",
+      "doi": "10.1107/S1600576721012048",
+      "pmcid": "PMC8805162",
+      "raw_data_doi": "10.5291/ILL-DATA.5-22-767",
+      "license": "CC-BY 4.0",
+      "method": "In situ neutron powder diffraction (D20 diffractometer, ILL Grenoble) with Rietveld refinement (FullProf)",
+      "isotope": "D",
+      "T_K": 360.0,
+      "T_uncertainty_K": 2.0,
+      "points": [
+        {
+          "id": "finger2022_alpha_0.085MPa",
+          "phase": "alpha",
+          "regime": "single_phase_alpha",
+          "p_D2_bar": 0.85,
+          "x_exp": 0.024,
+          "x_sigma": 0.002,
+          "lattice_a_A": 3.90411
+        },
+        {
+          "id": "finger2022_alpha_coex_0.25MPa",
+          "phase": "alpha_coex",
+          "regime": "two_phase_coexistence_absorption",
+          "p_D2_bar": 2.50,
+          "x_exp": 0.033,
+          "x_sigma": 0.004,
+          "lattice_a_A": 3.90681
+        },
+        {
+          "id": "finger2022_beta_coex_0.25MPa",
+          "phase": "beta_coex",
+          "regime": "two_phase_coexistence_absorption",
+          "p_D2_bar": 2.50,
+          "x_exp": 0.560,
+          "x_sigma": 0.005,
+          "lattice_a_A": 4.03749
+        },
+        {
+          "id": "finger2022_beta_2.0MPa",
+          "phase": "beta",
+          "regime": "high_pressure_beta",
+          "p_D2_bar": 20.0,
+          "x_exp": 0.626,
+          "x_sigma": 0.006,
+          "lattice_a_A": 4.04788
+        }
+      ]
+    },
+    "sharpe2025_hysteresis_vant_hoff": {
+      "citation": "Sharpe, M. (2025). J. Phys. Chem. C 129(6), 3234-3243.",
+      "doi": "10.1021/acs.jpcc.4c06976",
+      "pmcid": "PMC11831661",
+      "license": "CC-BY 4.0",
+      "method": "Manometric Sieverts absorption and desorption PCT isotherms on 99.95% Pd sponge (20-120 C), Table 1 evaluated at Q/Pd=0.3 with P_ref = 1 atm = 1.01325 bar",
+      "table_label_audit_note": "In Sharpe (2025) Table 1, the column header '% H2' is numerically inverted relative to the paper's own text and physics (the row labeled '0 % H2' has stronger enthalpy A_abs=-36.6 kJ/mol and lower pressure 0.015 bar at 20 C corresponding to pure H2, whereas '100 % H2' has A_abs=-33.7 kJ/mol and higher pressure 0.075 bar at 20 C corresponding to pure D2). We assign pure H2 and pure D2 according to the physical enthalpy/pressure ordering stated in Section V of Sharpe (2025) and document this Table 1 label inversion explicitly.",
+      "p_ref_bar": 1.01325,
+      "T_C_grid": [20.0, 40.0, 60.0, 80.0, 100.0, 120.0],
+      "pure_isotopes": {
+        "H": {
+          "table1_row_label": "0 % H2 (physically pure H2; see table_label_audit_note)",
+          "A_abs_J_mol": -36600.0,
+          "B_abs_J_mol_K": 89.8,
+          "A_des_J_mol": -41400.0,
+          "B_des_J_mol_K": 98.0
+        },
+        "D": {
+          "table1_row_label": "100 % H2 (physically pure D2; see table_label_audit_note)",
+          "A_abs_J_mol": -33700.0,
+          "B_abs_J_mol_K": 93.3,
+          "A_des_J_mol": -37900.0,
+          "B_des_J_mol_K": 100.0
+        }
+      }
+    },
+    "critical_and_supercritical_pdh": {
+      "citation": "Gillespie, L. J. & Galstaun, L. S. (1936), J. Am. Chem. Soc. 58, 2565; compiled with room-temperature phase boundaries and 340 C solubility in Al-Mufachi et al. / Membranes (2018) 8(3), 79.",
+      "pmcid": "PMC6160979",
+      "license": "CC-BY 4.0",
+      "isotope": "H",
+      "points": [
+        {
+          "id": "gillespie1936_pc_pdh",
+          "observable": "p_c_bar",
+          "T_K": 568.45,
+          "exp_value": 20.06235,
+          "unit": "bar",
+          "note": "19.8 atm critical pressure (not used in Redlich-Kister calibration)"
+        },
+        {
+          "id": "pmc6160979_alpha_293K",
+          "observable": "c_alpha",
+          "T_K": 293.15,
+          "exp_value": 0.008,
+          "unit": "H/Pd",
+          "note": "Table 1 at 20 C"
+        },
+        {
+          "id": "pmc6160979_beta_293K",
+          "observable": "c_beta",
+          "T_K": 293.15,
+          "exp_value": 0.607,
+          "unit": "H/Pd",
+          "note": "Table 1 at 20 C"
+        },
+        {
+          "id": "pmc6160979_supercritical_613K_7bar",
+          "observable": "c_supercritical",
+          "T_K": 613.15,
+          "p_bar": 7.0,
+          "exp_value": 0.020,
+          "unit": "H/Pd",
+          "note": "Supercritical solubility at 340 C, 7 bar (Figure 4 text)"
+        }
+      ]
+    },
+    "kimizuka2018_diffusivity_barriers": {
+      "citation": "Kimizuka, H., Ogata, S. & Shiga, M. (2018). Phys. Rev. B 97, 014102 (experimental consensus barriers for unstrained FCC Pd).",
+      "doi": "10.1103/PhysRevB.97.014102",
+      "points": [
+        {
+          "id": "exp_Ea_H_in_Pd",
+          "isotope": "H",
+          "observable": "E_D_eV",
+          "exp_value_eV": 0.230,
+          "exp_value_kJ_mol": 22.192
+        },
+        {
+          "id": "exp_Ea_D_in_Pd",
+          "isotope": "D",
+          "observable": "E_D_eV",
+          "exp_value_eV": 0.206,
+          "exp_value_kJ_mol": 19.876
+        }
+      ]
+    }
+  }
+}

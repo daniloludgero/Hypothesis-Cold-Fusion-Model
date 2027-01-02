@@ -19,11 +19,12 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 - **Raw laboratory time-series validation (`v1.4`):** Stress-tested the frozen Stage A → Stage B auditor against three unmodified verbatim ~1 Hz hardware logs from the open-source BYU Temperature Control Laboratory (`data/empirical/raw/`, Park et al. 2020 *Processes*), fixed mixed-scale radiation fitting (`x_scale="jac"`), confirmed blind null controls pass under colored noise ($\rho_1 \in [0.51, 0.75]$), mapped the real-noise detection curve, and empirically caught ramp-only / heat-only calibration traps (`fig10_real_calorimetry_audit.pdf`).
 - **Physical extensions (`v1.5`):** Added exact concentric-shell parallel-conductance $(R/R_0)_\parallel$ coupling (quantifying outer-shell current shunting and naive uniform-wire inversion bias up to `0.139 D/Pd` at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$), Faraday/evaporative electrolyte-volume conductance drift (`dUA_dmL`, `evap_rate_mL_s`), and 5-parameter FIM + exact nonlinear Profile Likelihoods with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$ (`fig11_physical_extensions.pdf`).
 - **Resolved sensitivity paradox:** Saltelli–Sobol global variance decomposition separates mean-output sensitivity from trajectory dispersion ($\mathrm{SD}[\bar{Q}_{\text{ex}}]$) and crossing fragility ($P_{\text{cross}}$).
-- **Manuscript and verification:** The repository includes the simulation outputs, 11 figures, 11 tables, and 32 automated tests. The full workflow below regenerates the reported results. Numerical output and PDF rendering may vary with dependencies and platform.
+- **Manuscript and verification:** The repository includes the simulation outputs, 12 figures, 12 tables, and 34 automated tests. The full workflow below regenerates the reported results. Numerical output and PDF rendering may vary with dependencies and platform.
 
 ## Audit and physical assumptions
 
 - [Independent-measurement audit](docs/auditoria_medicoes_independentes.md) describes the available heater records and the measurements still required for Pd–D validation.
+- [Out-of-calibration validation](docs/validacao_fora_da_calibracao.md) tests equilibrium thermodynamics and bulk diffusivity against independent open-access data (in situ neutron diffraction, absorption/desorption hysteresis, critical pressure, and diffusion barriers), exposing both agreements and extrapolation biases.
 - [Charge and energy balance](docs/balanco_carga_energia.md) explains the insertion ceiling, gas balance, and calorimetric assumptions.
 
 ## Repository Layout
@@ -31,10 +32,11 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 ```text
 Hypothesis-Cold-Fusion-Model/
 ├── .github/workflows/ci.yml       # Automated pytest -v CI on Python 3.12
-├── src/pdd_model/                 # Core SI physics, thermodynamics, falsification, empirical, radial_diffusion, identifiability, sensitivity, optimization, plotting
+├── src/pdd_model/                 # Core SI physics, thermodynamics, falsification, empirical, out_of_sample, radial_diffusion, identifiability, sensitivity, optimization, plotting
 ├── scripts/
 │   ├── run_pipeline.py            # Master reproducible pipeline (results, figures, LaTeX tables & metrics)
 │   ├── run_empirical.py           # Empirical Stage A -> Stage B calorimetry audit CLI & archival literature benchmarks
+│   ├── run_out_of_sample_validation.py # Partial out-of-calibration validation vs. independent open-access Pd-D/Pd-H data (Fig 12)
 │   ├── run_real_timeseries_audit.py # Raw BYU TCLab hardware Stage A -> Stage B audit (Table 6, Fig 10)
 │   ├── run_radial.py              # 1D cylindrical radial diffusion study, lumped-limit convergence & radius sweep (Fig 8)
 │   ├── run_identifiability.py     # 3-param practical identifiability: FIM ablation + Profile Likelihoods (Fig 9)
@@ -42,13 +44,13 @@ Hypothesis-Cold-Fusion-Model/
 │   ├── audit_charge.py            # Checks simulated uptake against supplied charge
 │   ├── analysis_tables.py         # Regenerates radial and identifiability tables
 │   └── build_paper.py             # Compiles paper/main.tex -> paper/main.pdf with strict log audit
-├── data/empirical/
-│   ├── raw/                       # Verbatim BYU TCLab hardware logs + SHA-256 PROVENANCE.md
-│   └── ...                        # Standardized CSV/JSON schema and laboratory templates
-├── tests/                         # Automated pytest verification suite (32 tests)
-├── results/                       # Generated CSV/JSON outputs (pipeline, empirical, radial, identifiability, extensions)
+├── data/
+│   ├── empirical/raw/             # Verbatim BYU TCLab hardware logs + SHA-256 PROVENANCE.md
+│   └── validation/                # Curated independent open-access Pd-D / Pd-H benchmarks (CC-BY 4.0)
+├── tests/                         # Automated pytest verification suite (34 tests)
+├── results/                       # Generated CSV/JSON outputs (pipeline, empirical, validation, radial, identifiability, extensions)
 ├── paper/                         # LaTeX manuscript (main.tex, references.bib, generated_metrics.tex, figures/, tables/)
-├── docs/                          # Charge/energy balance and independent-measurement audit
+├── docs/                          # Charge/energy balance, independent-measurement audit, and out-of-calibration report
 ├── legacy/                        # Archived v0 exploratory prototypes
 ├── run_all.py                     # Convenience root entry point invoking scripts/run_pipeline.py
 ├── pyproject.toml                 # Package configuration (v1.5.0) & pytest settings
