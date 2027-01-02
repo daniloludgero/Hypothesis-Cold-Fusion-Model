@@ -38,7 +38,14 @@ from .constants import (
     get_isotope_props,
 )
 from .thermodynamics import effective_chemical_potential
-from .transport import DiffusivityParams, diffusion_modes, parallel_resistance_ratio, phi1
+from .transport import (
+    TRANSPORT_MODELS,
+    DiffusivityParams,
+    diffusion_modes,
+    front_step,
+    parallel_resistance_ratio,
+    phi1,
+)
 
 _DIFFUSIVITY = DiffusivityParams()
 
@@ -118,6 +125,7 @@ class ModelParams:
     t_end: float = 7200.0               # s (2 hours)
     dt: float = 2.0                     # s integration step
     n_shells: int = 32                  # radial shells in the cathode; 1 gives the lumped model
+    transport: str = "fickian"          # "fickian", "front" or "front_thermo" (moving alpha/beta boundary)
     R_pd: float = DEFAULT_CATHODE_RADIUS_M  # m cathode radius used for diffusion
     D_scale: float = 1.0                # multiplier on the bulk diffusivity
     Q_det: float = Q_DET_W              # W detection threshold (3 * sigma_Q)
@@ -220,6 +228,9 @@ def _diffuse(
     if shells.shape[1] == 1:
         return shells + dt * mean_rate[:, None]
     D_X = p_dict["D_scale"] * _DIFFUSIVITY.diffusivity(T_K, isotope)
+    if p_dict["transport"] != "fickian":
+        return front_step(shells, mean_rate, T_K, D_X / p_dict["R_pd"] ** 2, dt, isotope,
+                          p_dict["transport"] == "front_thermo")
     z = (dt * D_X / p_dict["R_pd"] ** 2)[:, None] * lam[None, :]
     modal = (shells @ to_modal.T) * np.exp(z)
     modal += dt * mean_rate[:, None] * phi1(z) * (to_modal[:, -1] / weights[-1])
@@ -322,7 +333,7 @@ def _rhs_vec(
     return dc_dt, dtp_dt, ddf_dt, dT_dt, V_cell, P_conv, P_sorp, Q_anom
 
 
-def _params_to_batch_dict(params_list: list[ModelParams]) -> dict[str, np.ndarray]:
+def _params_to_batch_dict(params_list: list[ModelParams]) -> dict[str, Any]:
     keys = [
         "A_pd", "n_pd", "C_th", "UA", "dUA_dmL", "evap_rate_mL_s", "T_bath", "R_sol_0", "alpha_T", "j_ex", "eta_rec",
         "k_abs_0", "k_des_0", "E_a_abs", "E_a_des", "j_ref", "j0_ec", "alpha_ec", "mu_surf0", "mu_ref",
@@ -331,7 +342,12 @@ def _params_to_batch_dict(params_list: list[ModelParams]) -> dict[str, np.ndarra
         "R_pd", "D_scale", "Q0", "c_crit", "delta_c", "J_crit", "delta_J", "Df_star",
         "c0", "theta_pass0", "Df0", "T0", "Q_det", "sustain_s",
     ]
-    return {k: np.array([getattr(p, k) for p in params_list], dtype=float) for k in keys}
+    out: dict[str, Any] = {k: np.array([getattr(p, k) for p in params_list], dtype=float) for k in keys}
+    transports = {p.transport for p in params_list}
+    if len(transports) != 1 or not transports <= set(TRANSPORT_MODELS):
+        raise ValueError(f"all runs in a batch must use the same transport, one of {TRANSPORT_MODELS}")
+    out["transport"] = transports.pop()
+    return out
 
 
 def simulate_batch(

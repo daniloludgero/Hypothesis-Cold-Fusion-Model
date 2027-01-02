@@ -14,11 +14,15 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
+from scipy.linalg import solve_banded
 
 from .constants import R_GAS
-from .thermodynamics import resistance_ratio
+from .thermodynamics import THERMO_PARAMS, maxwell_coexistence, resistance_ratio
 
 DEFAULT_OUTER_SHELL_FRACTION: float = 0.005  # outermost shell thickness / cathode radius
+TRANSPORT_MODELS: tuple[str, ...] = ("fickian", "front", "front_thermo")
+_PHI_T = np.arange(250.0, 421.0, 1.0)
+_PHI_NC = 4000  # loading intervals in the flux-potential table
 
 
 @dataclass(frozen=True)
@@ -111,6 +115,120 @@ def phi1(z: np.ndarray) -> np.ndarray:
     """(exp(z) - 1) / z, continuous at zero."""
     safe = np.where(z == 0.0, 1.0, z)
     return np.where(z == 0.0, 1.0, np.expm1(safe) / safe)
+
+
+@lru_cache(maxsize=8)
+def _flux_potential_table(isotope: str, thermodynamic: bool) -> np.ndarray:
+    """Phi(c, T) = integral of D(c, T)/D_dilute dc, tabulated on (_PHI_T, loading).
+
+    D is zero inside the alpha/beta miscibility gap, where the equilibrium chemical
+    potential is flat. Outside it D is the dilute-limit value ("front"), or that value
+    times the thermodynamic factor with site-blocked mobility c(1-c) dmu/dc / (R T)
+    ("front_thermo"). Each table entry averages D over one loading interval.
+    """
+    p = THERMO_PARAMS[isotope]
+    edges = np.linspace(0.0, 1.0, _PHI_NC + 1)
+    c = 0.5 * (edges[:-1] + edges[1:])
+    table = np.zeros((_PHI_T.size, _PHI_NC + 1))
+    for k, T in enumerate(_PHI_T):
+        coex = maxwell_coexistence(float(T), isotope)
+        d_rel = np.ones_like(c)
+        if thermodynamic:
+            d_rel += c * (1.0 - c) * (p.W2 + 2.0 * p.W3 * c + 3.0 * p.W4 * c**2) / (R_GAS * T)
+        # Fraction of each interval that lies outside the gap.
+        inside = np.clip(np.minimum(edges[1:], coex["c_beta"]) - np.maximum(edges[:-1], coex["c_alpha"]), 0.0, None)
+        d_rel = np.maximum(d_rel, 0.0) * (1.0 - inside * _PHI_NC)
+        table[k, 1:] = np.cumsum(d_rel) / _PHI_NC
+    return table
+
+
+def flux_potential(c: np.ndarray, T_K: np.ndarray, isotope: str, thermodynamic: bool):
+    """Phi and dPhi/dc for shell loadings `c` (n_batch, n_shells) at temperatures `T_K`."""
+    table = _flux_potential_table(isotope.upper(), thermodynamic)
+    pos_T = np.clip(T_K - _PHI_T[0], 0.0, _PHI_T.size - 1.000001)
+    k = pos_T.astype(np.int64)[:, None]
+    f = (pos_T - np.floor(pos_T))[:, None]
+    pos_c = np.clip(c, 0.0, 1.0 - 1.0e-12) * _PHI_NC
+    i = pos_c.astype(np.int64)
+    lo = (1.0 - f) * table[k, i] + f * table[k + 1, i]
+    hi = (1.0 - f) * table[k, i + 1] + f * table[k + 1, i + 1]
+    return lo + (pos_c - i) * (hi - lo), (hi - lo) * _PHI_NC
+
+
+def _solve_tridiagonal(lower, diag, upper, rhs):
+    """Thomas algorithm along the last axis for a batch of systems."""
+    n = diag.shape[1]
+    if diag.shape[0] == 1:  # one run: LAPACK is much faster than the loop below
+        ab = np.zeros((3, n))
+        ab[0, 1:], ab[1], ab[2, :-1] = upper[0, :-1], diag[0], lower[0, 1:]
+        return solve_banded((1, 1), ab, rhs[0], check_finite=False)[None, :]
+    cp, dp = np.empty_like(diag), np.empty_like(diag)
+    cp[:, 0] = upper[:, 0] / diag[:, 0]
+    dp[:, 0] = rhs[:, 0] / diag[:, 0]
+    for i in range(1, n):
+        den = diag[:, i] - lower[:, i] * cp[:, i - 1]
+        cp[:, i] = upper[:, i] / den
+        dp[:, i] = (rhs[:, i] - lower[:, i] * dp[:, i - 1]) / den
+    for i in range(n - 2, -1, -1):
+        dp[:, i] -= cp[:, i] * dp[:, i + 1]
+    return dp
+
+
+def front_step(
+    shells: np.ndarray,
+    mean_rate: np.ndarray,
+    T_K: np.ndarray,
+    rate_D: np.ndarray,
+    dt: float,
+    isotope: str,
+    thermodynamic: bool,
+    outer_fraction: float | None = DEFAULT_OUTER_SHELL_FRACTION,
+    tol: float = 1.0e-9,
+) -> np.ndarray:
+    """Backward-Euler step of dc/dt = div(D_dilute grad Phi) with a moving phase front.
+
+    `rate_D` is D_dilute / R^2 for each run. Solved by damped Newton iteration. The
+    returned loading is rebuilt from the face fluxes, so inventory is conserved exactly.
+    """
+    n = shells.shape[1]
+    grid = build_cylindrical_grid(1.0, n, outer_fraction)
+    w, rc, rf = grid["w_vol"], grid["r_centers"], grid["r_faces"][1:-1]
+    g = 2.0 * rf / np.diff(rc)
+    g_in, g_out = np.concatenate([[0.0], g]), np.concatenate([g, [0.0]])
+    a = dt * np.asarray(rate_D, dtype=float)[:, None]
+    base = shells.copy()
+    base[:, -1] += dt * mean_rate / w[-1]
+
+    def _update(x):
+        phi, slope = flux_potential(x, T_K, isotope, thermodynamic)
+        flux = g * np.diff(phi, axis=1)
+        div = np.zeros_like(x)
+        div[:, :-1] += flux
+        div[:, 1:] -= flux
+        return base + a * div / w, slope
+
+    x = shells.copy()
+    new, slope = _update(x)
+    err = np.abs(x - new).max(axis=1)
+    damp = np.ones(x.shape[0])
+    for _ in range(200):
+        if err.max() < tol:
+            return new
+        lower = -a * g_in / w * np.roll(slope, 1, axis=1)
+        upper = -a * g_out / w * np.roll(slope, -1, axis=1)
+        diag = 1.0 + a * (g_in + g_out) / w * slope
+        step = _solve_tridiagonal(lower, diag, upper, x - new)
+        trial = np.clip(x - damp[:, None] * step, 0.0, 1.0)
+        new_t, slope_t = _update(trial)
+        err_t = np.abs(trial - new_t).max(axis=1)
+        # Newton can cycle across the kinks of Phi; shorten the step for those runs.
+        ok = (err_t < err) | (damp < 0.02) | (err_t < tol)
+        x = np.where(ok[:, None], trial, x)
+        new = np.where(ok[:, None], new_t, new)
+        slope = np.where(ok[:, None], slope_t, slope)
+        err = np.where(ok, err_t, err)
+        damp = np.where(ok, np.minimum(1.0, 2.0 * damp), 0.5 * damp)
+    raise RuntimeError(f"moving-front step did not converge (residual {err.max():.2e})")
 
 
 def parallel_resistance_ratio(c_shells, T_K, w_vol: np.ndarray, isotope: str = "D"):

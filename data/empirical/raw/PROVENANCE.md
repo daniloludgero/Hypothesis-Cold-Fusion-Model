@@ -1,6 +1,6 @@
 # Raw Laboratory Time-Series Provenance
 
-All files in this directory are **unmodified verbatim downloads** from the open-source BYU Temperature Control Laboratory (TCLab) repository (`https://github.com/APMonitor/arduino`, Park et al. 2020, *Processes* 8(9):1095, DOI: `10.3390/pr8091095`). They contain real physical measurements from a benchtop Arduino/TIP31C Joule heater + TMP36 temperature sensor apparatus sampled at ~1 Hz, including real sensor quantization/noise, 2nd-order sensor epoxy thermal lag, natural convection, and Stefan–Boltzmann radiation.
+All files in this directory are **unmodified verbatim downloads** from the open-source BYU Temperature Control Laboratory (TCLab) repository (`https://github.com/APMonitor/arduino`, Park et al. 2020, *Computers & Chemical Engineering* 135:106736, DOI: `10.1016/j.compchemeng.2020.106736`). They contain real physical measurements from a benchtop Arduino/TIP31C Joule heater + TMP36 temperature sensor apparatus sampled at ~1 Hz, including real sensor quantization/noise, 2nd-order sensor epoxy thermal lag, natural convection, and Stefan–Boltzmann radiation.
 
 | Local File | Upstream Path (`APMonitor/arduino`, branch `master`) | Rows | Sampling | Physical Channels & Unit Mapping |
 | :--- | :--- | :---: | :---: | :--- |

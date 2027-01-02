@@ -263,7 +263,7 @@ def run_all_real_benchmarks() -> dict[str, Any]:
 
     return {
         "provenance": {
-            "source": "BYU Temperature Control Lab (APMonitor/arduino, Park et al. 2020, Processes 8(9):1095)",
+            "source": "BYU Temperature Control Lab (APMonitor/arduino, Park et al. 2020, Comput. Chem. Eng. 135:106736)",
             "sha256": {
                 p_siso.name: _sha256(p_siso),
                 p_mimo.name: _sha256(p_mimo),
