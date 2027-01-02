@@ -43,3 +43,26 @@ def test_profile_likelihoods_practically_identifiable_with_three_channels():
         assert np.isfinite(pr["ci95_pl_hi_log10"])
         assert pr["ci95_pl_lo_log10"] < pr["theta_mle_log10"] < pr["ci95_pl_hi_log10"]
         assert min(pr["delta_chi2"]) == 0.0
+
+
+def test_extended_5param_identifiability_nuisances():
+    from pdd_model.identifiability import compute_extended_fim_5p
+
+    bp = ModelParams(t_end=3600.0, dt=2.0, dUA_dmL=2.0e-3, evap_rate_mL_s=5.0e-4)
+    bu = PulseProtocol(sigma_t=0.0)
+
+    fim_full = compute_extended_fim_5p(bp, bu, channels=("V", "T_K", "R_R0"), isotope="H", stride_s=30.0)
+    fim_tonly = compute_extended_fim_5p(bp, bu, channels=("T_K",), isotope="H", stride_s=30.0)
+
+    assert fim_full["FIM"].shape == (5, 5)
+    assert min(fim_full["eigvals"]) > 0.0
+    # Freeing eta_rec and dUA/dmL under V+T+R/R0 preserves tight kinetic RSE (< 1%)
+    assert fim_full["phys_se"]["k_abs_0_rse_pct"] < 1.0
+    assert fim_full["phys_se"]["k_des_0_rse_pct"] < 1.0
+    assert fim_full["phys_se"]["k_pass_ox_rse_pct"] < 1.0
+    # Thermal nuisances are negatively correlated (higher recombination vs lower UA)
+    assert fim_full["CORR"][3, 4] < -0.3
+    # Full triad massively outperforms T-only in conditioning and eta_rec VIF
+    assert fim_full["condition_number"] < fim_tonly["condition_number"] / 10.0
+    assert fim_full["vif"]["eta_rec"] < fim_tonly["vif"]["eta_rec"] / 5.0
+

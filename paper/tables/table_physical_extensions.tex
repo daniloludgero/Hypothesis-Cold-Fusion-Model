@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\caption{Physical extensions (v1.5): (Top) 1D radial parallel-conductance $R/R_0$ peak flattening and naive uniform-wire loading inversion bias across cathode radii $R_{\mathrm{Pd}}$; (Bottom) 5-parameter extended practical identifiability jointly estimating $[k_{\mathrm{abs},0}, k_{\mathrm{des},0}, k_{\mathrm{pass,ox}}, \eta_{\mathrm{rec}}, dUA/dmL]$ under conventional $\mathcal{H}_0$ $\mathrm{H_2O}$ control dynamics ($dUA/dmL = 2.0\;\mathrm{mW\,K^{-1}\,mL^{-1}}$, $\dot{V}_{\mathrm{evap}}=1.8\;\mathrm{mL\,h^{-1}}$).}
+\label{tab:physical_extensions}
+\scriptsize
+\begin{tabular}{lccccccc}
+\toprule
+\multicolumn{8}{l}{\textbf{Part A: 1D Radial Parallel-Conductance $R/R_0$ Shunting Bias ($n_r=28$, 2~h pulsed $\mathrm{D_2O}$)}} \\
+\midrule
+$R_{\mathrm{Pd}}$ [mm] & $\tau_D(298\,\mathrm{K})$ [s] & $\max|\Delta c|$ & $(R/R_0)_{\mathrm{bulk}}^{\max}$ & $(R/R_0)_{\parallel}^{\max}$ & $\max|\Delta(R/R_0)|$ & $\max|\hat{c}_{\mathrm{naive}}-\bar{c}|$ & $\mathrm{RMSE}(\Delta c)$ \\
+\midrule
+0.25 & 1494 & 0.605 & 2.0085 & 1.9948 & 0.0394 & 0.0412 & 0.0073 \\
+0.50 & 5977 & 0.749 & 2.0437 & 1.9864 & 0.0941 & 0.1113 & 0.0276 \\
+1.00 & 23906 & 0.844 & 2.1415 & 2.0434 & 0.1347 & 0.1493 & 0.0616 \\
+1.50 & 53789 & 0.859 & 2.2276 & 2.1285 & 0.1358 & 0.1417 & 0.0751 \\
+2.00 & 95626 & 0.859 & 2.3348 & 2.2504 & 0.1244 & 0.1265 & 0.0744 \\
+\midrule
+\multicolumn{8}{l}{\textbf{Part B: 5-Parameter Extended Practical Identifiability (Free $\eta_{\mathrm{rec}}$ and $dUA/dmL$)}} \\
+\midrule
+Experimental Design & $\kappa(\mathrm{FIM})$ & RSE $k_{\mathrm{abs},0}$ [\%] & RSE $k_{\mathrm{des},0}$ [\%] & RSE $k_{\mathrm{pass,ox}}$ [\%] & SE $\eta_{\mathrm{rec}}$ & SE $\frac{dUA}{dmL}$ [$\frac{\mathrm{mW}}{\mathrm{K\,mL}}$] & VIF ($\eta_{\mathrm{rec}}, \frac{dUA}{dmL}$) \\
+\midrule
+3-param Pulsed V+T+R/R0 (fixed nuisances) & 24.8 & 0.25 & 0.32 & 0.08 & --- & --- & --- \\
+5-param Pulsed V+T+R/R0 (eta\_rec, dUA/dmL free) & 1033.1 & 0.25 & 0.33 & 0.11 & 0.0008 & 0.01 & 5.1, 4.1 \\
+5-param Steady-DC V+T+R/R0 (eta\_rec, dUA/dmL free) & 694.3 & 0.28 & 0.36 & 0.25 & 0.0006 & 0.01 & 5.4, 4.1 \\
+5-param Pulsed T-only (eta\_rec, dUA/dmL free) & 8.25e+04 & 3.75 & 43.69 & 4.06 & 0.0079 & 0.03 & 114.5, 9.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}

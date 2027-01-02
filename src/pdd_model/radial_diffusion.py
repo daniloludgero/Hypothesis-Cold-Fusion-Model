@@ -38,7 +38,28 @@ from .constants import (
     get_isotope_props,
 )
 from .model import ModelParams, PulseProtocol, _build_pulse_train_batch, _sigmoid
-from .thermodynamics import effective_chemical_potential, resistance_ratio
+from .thermodynamics import effective_chemical_potential, invert_resistance_ratio, resistance_ratio
+
+
+def parallel_resistance_ratio(
+    c_vec: np.ndarray,
+    T_K: float,
+    w_vol: np.ndarray,
+    isotope: str = "D",
+) -> float:
+    """Effective axial resistance ratio (R/R0)_parallel of concentric cylindrical Pd shells.
+
+    Because axial current flows in parallel through concentric shells of cross-sectional
+    area fraction w_i = (r_{i+1/2}^2 - r_{i-1/2}^2) / R_pd^2 and local resistivity ratio
+    rho_i / rho_0 = (R/R0)(c_i, T), the effective macroscopically measured 4-probe ratio is
+    the area-weighted harmonic mean:
+        (R/R0)_parallel = [ sum_i w_i / (R/R0)(c_i, T) ]^{-1}.
+    """
+    rr_shells = np.asarray(resistance_ratio(c_vec, T_K, isotope=isotope), dtype=float)
+    rr_shells = np.maximum(rr_shells, 1.0e-6)
+    g_eff = float(np.dot(w_vol, 1.0 / rr_shells))
+    return float(1.0 / max(g_eff, 1.0e-12))
+
 
 
 @dataclass(frozen=True)
@@ -190,6 +211,7 @@ def simulate_radial_1d(
     D_X_arr = np.empty(n_steps, dtype=float)
     dc_dt_bar_arr = np.empty(n_steps, dtype=float)
     rr_arr = np.empty(n_steps, dtype=float)
+    rr_par_arr = np.empty(n_steps, dtype=float)
 
     # Mass-balance bookkeeping: cumulative moles absorbed via surface BC vs change in solid inventory
     cum_uptake_frac = 0.0
@@ -284,6 +306,7 @@ def simulate_radial_1d(
     D_X_arr[0] = D0_val
     dc_dt_bar_arr[0] = r_net0
     rr_arr[0] = float(resistance_ratio(c_bar_prev, T, isotope=isotope))
+    rr_par_arr[0] = parallel_resistance_ratio(c, T, w_vol, isotope=isotope)
     if 0 in snap_set:
         c_snaps[snap_set[0]] = c.copy()
 
@@ -350,8 +373,20 @@ def simulate_radial_1d(
         D_X_arr[idx] = dp.diffusivity(T, isotope=isotope)
         dc_dt_bar_arr[idx] = actual_dr_bar
         rr_arr[idx] = float(resistance_ratio(c_bar_next, T, isotope=isotope))
+        rr_par_arr[idx] = parallel_resistance_ratio(c, T, w_vol, isotope=isotope)
         if idx in snap_set:
             c_snaps[snap_set[idx]] = c.copy()
+
+    # Radial-shunting inversion bias: what an experimentalist infers by inverting
+    # the physically measured (R/R0)_parallel using the naive uniform-rod calibration curve
+    idx_peak_par = int(np.argmax(rr_par_arr))
+    c_inferred_naive = np.empty(n_steps, dtype=float)
+    for k in range(n_steps):
+        branch = "high" if k > idx_peak_par else "low"
+        c_inferred_naive[k] = float(
+            invert_resistance_ratio(float(rr_par_arr[k]), float(T_arr[k]), isotope=isotope, branch=branch)
+        )
+    c_inversion_bias = c_inferred_naive - c_bar_arr
 
     # Mass & energy closure checks
     mass_balance_err = float(abs((c_bar_arr[-1] - c_bar_init) - cum_uptake_frac))
@@ -392,6 +427,10 @@ def simulate_radial_1d(
         "D_X": D_X_arr,
         "dc_dt_bar": dc_dt_bar_arr,
         "R_R0": rr_arr,
+        "R_R0_bulk": rr_arr,
+        "R_R0_parallel": rr_par_arr,
+        "c_inferred_naive": c_inferred_naive,
+        "c_inversion_bias": c_inversion_bias,
         "summary": {
             "isotope": isotope.upper(),
             "hypothesis": hyp,
@@ -416,6 +455,12 @@ def simulate_radial_1d(
             "Q_bulk_max_W": float(np.max(Q_anom_bulk_arr)),
             "E_ex_shell_J": float(E_ex_shell),
             "E_ex_bulk_J": float(E_ex_bulk),
+            "RR_peak_bulk": float(np.max(rr_arr)),
+            "RR_peak_parallel": float(np.max(rr_par_arr)),
+            "max_abs_RR_diff": float(np.max(np.abs(rr_par_arr - rr_arr))),
+            "max_abs_c_inversion_bias": float(np.max(np.abs(c_inversion_bias))),
+            "final_c_inversion_bias": float(c_inversion_bias[-1]),
+            "rmse_c_inversion_bias": float(np.sqrt(np.mean(c_inversion_bias**2))),
             "mass_balance_abs_err": mass_balance_err,
             "energy_rel_err": energy_rel_err,
         },

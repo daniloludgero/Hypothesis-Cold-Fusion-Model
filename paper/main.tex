@@ -330,6 +330,23 @@ Table~\ref{tab:identifiability} and Fig.~\ref{fig:identifiability} reveal clean 
   \label{fig:identifiability}
 \end{figure}
 
+\subsection{Physical Extensions: Radial Parallel-Conductance $R/R_0$ and Free Thermal Nuisances}
+Version~1.5 extends both the radial transport solver and the identifiability suite to address two practical systematic effects encountered in real $\mathrm{Pd\text{--}D}$ cells (\texttt{scripts/run\_physical\_extensions.py}, Table~\ref{tab:physical_extensions}, Fig.~\ref{fig:extensions}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{1D radial parallel-conductance $R/R_0$ shunting bias:} Because axial probe current flows in parallel through concentric cylindrical shells of area weights $w_i$, the true macroscopic 4-probe resistance ratio is the area-weighted harmonic mean $(R/R_0)_\parallel = \bigl[\sum_i w_i / (R/R_0)(c_i,T)\bigr]^{-1}$ rather than the bulk evaluation $(R/R_0)(\bar{c},T)$. Once the outer shell enters the lower-resistivity $\beta$-phase while the core remains near the resistivity maximum, outer-shell current shunting flattens the observable $R/R_0$ peak (from $2.141$ to $2.043$ at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$, Fig.~\ref{fig:extensions}(a)). Blindly inverting $(R/R_0)_\parallel(t)$ with the uniform-wire curve induces a transient loading bias up to $0.149\;\mathrm{D/Pd}$ ($\mathrm{RMSE}=0.062\;\mathrm{D/Pd}$ at $1.0\;\mathrm{mm}$, and a persistent $+0.040\;\mathrm{D/Pd}$ end-of-run bias at $2.0\;\mathrm{mm}$, Fig.~\ref{fig:extensions}(b)), whereas thin wires ($0.25\;\mathrm{mm}$) recover the uniform limit ($\mathrm{RMSE}=0.007\;\mathrm{D/Pd}$).
+  \item \textbf{5-parameter practical identifiability with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$:} Coupling Faraday electrolyte depletion and passive evaporation ($\dot{V}_{\mathrm{evap}}=1.8\;\mathrm{mL\,h^{-1}}$, $dUA/dmL=2.0\;\mathrm{mW\,K^{-1}\,mL^{-1}}$) into $UA(t)$ and jointly estimating $[\log_{10} k_{\mathrm{abs},0}, \log_{10} k_{\mathrm{des},0}, \log_{10} k_{\mathrm{pass,ox}}, \eta_{\mathrm{rec}}, dUA/dmL]$ shows that freeing both thermal nuisances leaves $k_{\mathrm{abs},0}$ ($0.253\%$) and $k_{\mathrm{des},0}$ ($0.325\%$) virtually unchanged and keeps $k_{\mathrm{pass,ox}}$ at $0.114\%$ under pulsed $V+T+R/R_0$. Although $\eta_{\mathrm{rec}}$ and $dUA/dmL$ exhibit a strong negative posterior correlation ($\rho=-0.771$, $\mathrm{VIF}=5.08, 4.08$, Fig.~\ref{fig:extensions}(c)), both remain \texttt{PRACTICALLY\_IDENTIFIABLE} ($\mathrm{SE}_{\eta_{\mathrm{rec}}}=0.00084$, $\mathrm{SE}_{dUA/dmL}=0.0087\;\mathrm{mW\,K^{-1}\,mL^{-1}}$, Fig.~\ref{fig:extensions}(d)) because recombination tracks instantaneous pulsed $I(t)$ whereas evaporative conductance drift accumulates secularly. Conversely, omitting $V$ and $R/R_0$ (\texttt{T-only}) collapses conditioning ($\kappa(\mathrm{FIM})=8.25\times 10^4$, $\mathrm{VIF}_{\eta_{\mathrm{rec}}}=114.5$, $\mathrm{RSE}_{k_{\mathrm{des},0}}=43.7\%$).
+\end{itemize}
+
+\input{tables/table_physical_extensions}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig11_physical_extensions.pdf}
+  \caption{v1.5 physical extensions. (a) 1D radial parallel-conductance $(R/R_0)_\parallel$ versus naive bulk $(R/R_0)(\bar{c})$ at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$. (b) Resulting naive uniform-wire loading inversion bias $\hat{c}_{\mathrm{naive}}-\bar{c}$ across cathode radii. (c) 5-parameter posterior correlation matrix under pulsed $V+T+R/R_0$ with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$. (d) Exact nonlinear profile likelihoods for $\eta_{\mathrm{rec}}$ and $dUA/dmL$ versus the quadratic FIM limit ($z^2$) and 95\% confidence threshold ($\Delta\chi^2=3.84$).}
+  \label{fig:extensions}
+\end{figure}
+
+
 \section{Limitations and Scope Boundaries}
 Explicit boundaries define the scientific value of this framework:
 \begin{enumerate}[leftmargin=1.8em]

@@ -445,3 +445,256 @@ def run_identifiability_suite(
         "profile_likelihoods": pl_res,
         "summary": summary,
     }
+
+
+EXTENDED_PARAM_NAMES: tuple[str, ...] = ("k_abs_0", "k_des_0", "k_pass_ox", "eta_rec", "dUA_dmL")
+
+
+def _theta5_from_params(p: ModelParams) -> np.ndarray:
+    """5-parameter vector: [log10(k_abs_0), log10(k_des_0), log10(k_pass_ox), eta_rec, dUA_dmL_mW_K_mL]."""
+    return np.array(
+        [
+            math.log10(p.k_abs_0),
+            math.log10(p.k_des_0),
+            math.log10(p.k_pass_ox),
+            float(p.eta_rec),
+            float(p.dUA_dmL) * 1.0e3,  # mW / (K * mL) for O(1) numerical scaling
+        ],
+        dtype=float,
+    )
+
+
+def _params_from_theta5(base: ModelParams, theta5: np.ndarray) -> ModelParams:
+    return replace(
+        base,
+        k_abs_0=float(10.0 ** theta5[0]),
+        k_des_0=float(10.0 ** theta5[1]),
+        k_pass_ox=float(10.0 ** theta5[2]),
+        eta_rec=float(np.clip(theta5[3], 0.0, 1.0)),
+        dUA_dmL=float(theta5[4]) * 1.0e-3,
+    )
+
+
+def compute_extended_fim_5p(
+    base_params: ModelParams | None = None,
+    pulse: PulseProtocol | None = None,
+    channels: tuple[str, ...] = ("V", "T_K", "R_R0"),
+    channel_sigmas: dict[str, float] | None = None,
+    isotope: str = "H",
+    stride_s: float = 20.0,
+    fd_step: float = 1.0e-3,
+    seed: int = 2026,
+) -> dict[str, Any]:
+    """Compute 5x5 FIM for [log10(k_abs_0), log10(k_des_0), log10(k_pass_ox), eta_rec, dUA_dmL (mW/K/mL)]."""
+    bp = base_params if base_params is not None else ModelParams(dUA_dmL=2.0e-3, evap_rate_mL_s=5.0e-4)
+    bu = replace(pulse if pulse is not None else PulseProtocol(), sigma_t=0.0)
+    sigmas = dict(CHANNEL_NOISE_DEFAULT)
+    if channel_sigmas is not None:
+        sigmas.update(channel_sigmas)
+
+    theta0 = _theta5_from_params(bp)
+    d = len(EXTENDED_PARAM_NAMES)
+    steps = np.array([fd_step, fd_step, fd_step, 1.0e-3, 1.0e-2], dtype=float)
+
+    p_list: list[ModelParams] = []
+    u_list: list[PulseProtocol] = []
+    for i in range(d):
+        tp = theta0.copy()
+        tm = theta0.copy()
+        tp[i] += steps[i]
+        tm[i] -= steps[i]
+        p_list.append(_params_from_theta5(bp, tp))
+        p_list.append(_params_from_theta5(bp, tm))
+        u_list.extend([bu, bu])
+
+    batch = simulate_batch(p_list, u_list, isotope=isotope, hypothesis="H0", seed=seed, record_traces=True)
+    traces = batch["traces"]
+    stride = max(1, int(round(stride_s / bp.dt)))
+
+    fim_total = np.zeros((d, d), dtype=float)
+    fim_by_channel: dict[str, np.ndarray] = {}
+    for ch in channels:
+        arr = traces[ch][::stride, :]
+        jac = np.empty((arr.shape[0], d), dtype=float)
+        for i in range(d):
+            jac[:, i] = (arr[:, 2 * i] - arr[:, 2 * i + 1]) / (2.0 * steps[i])
+        fim_ch = (jac.T @ jac) / (sigmas[ch] ** 2)
+        fim_by_channel[ch] = fim_ch
+        fim_total += fim_ch
+
+    eigvals = np.linalg.eigvalsh(fim_total)[::-1]
+    lam_max = float(eigvals[0])
+    lam_min = float(max(eigvals[-1], 0.0))
+    cond_num = float(lam_max / lam_min) if lam_min > 1.0e-18 else float("inf")
+
+    cov = np.linalg.pinv(fim_total)
+    sd = np.sqrt(np.maximum(0.0, np.diag(cov)))
+    denom = np.outer(sd, sd)
+    corr = np.where(denom > 1.0e-30, cov / np.maximum(denom, 1.0e-30), 0.0)
+    np.fill_diagonal(corr, 1.0)
+    corr = np.clip(corr, -1.0, 1.0)
+    vif = np.diag(cov) * np.diag(fim_total)
+
+    # Physical uncertainties: % RSE for log10 kinetic rates, absolute SE for eta_rec and dUA_dmL [mW/(K*mL)]
+    phys_se = {
+        "k_abs_0_rse_pct": float(100.0 * math.log(10.0) * sd[0]),
+        "k_des_0_rse_pct": float(100.0 * math.log(10.0) * sd[1]),
+        "k_pass_ox_rse_pct": float(100.0 * math.log(10.0) * sd[2]),
+        "eta_rec_se": float(sd[3]),
+        "dUA_dmL_se_mW_K_mL": float(sd[4]),
+    }
+
+    diag_total = np.maximum(np.diag(fim_total), 1.0e-30)
+    ch_shares = {
+        ch: {EXTENDED_PARAM_NAMES[i]: float(fim_by_channel[ch][i, i] / diag_total[i]) for i in range(d)}
+        for ch in channels
+    }
+
+    return {
+        "channels": list(channels),
+        "isotope": isotope,
+        "theta0": theta0.tolist(),
+        "FIM": fim_total,
+        "COV": cov,
+        "CORR": corr,
+        "eigvals": eigvals.tolist(),
+        "condition_number": cond_num,
+        "sd": {EXTENDED_PARAM_NAMES[i]: float(sd[i]) for i in range(d)},
+        "phys_se": phys_se,
+        "vif": {EXTENDED_PARAM_NAMES[i]: float(vif[i]) for i in range(d)},
+        "channel_info_share": ch_shares,
+    }
+
+
+def compute_extended_identifiability_analysis(
+    base_params: ModelParams | None = None,
+    pulse: PulseProtocol | None = None,
+    isotope: str = "H",
+    stride_s: float = 20.0,
+    n_grid: int = 11,
+    seed: int = 2026,
+) -> dict[str, Any]:
+    """Run 5-parameter FIM comparison + exact nonlinear profile likelihoods for eta_rec and dUA_dmL."""
+    bp = base_params if base_params is not None else ModelParams(dUA_dmL=2.0e-3, evap_rate_mL_s=5.0e-4)
+    bu = replace(pulse if pulse is not None else PulseProtocol(), sigma_t=0.0)
+    sigmas = dict(CHANNEL_NOISE_DEFAULT)
+
+    # 1. Compare 3-param baseline vs 5-param pulsed, 5-param steady DC, and 5-param T-only
+    fim_3p = compute_fim_analysis(bp, bu, channels=("V", "T_K", "R_R0"), isotope=isotope, stride_s=stride_s, seed=seed)
+    fim_5p_pulsed = compute_extended_fim_5p(bp, bu, channels=("V", "T_K", "R_R0"), isotope=isotope, stride_s=stride_s, seed=seed)
+    fim_5p_dc = compute_extended_fim_5p(bp, replace(bu, duty=1.0), channels=("V", "T_K", "R_R0"), isotope=isotope, stride_s=stride_s, seed=seed)
+    fim_5p_t_only = compute_extended_fim_5p(bp, bu, channels=("T_K",), isotope=isotope, stride_s=stride_s, seed=seed)
+
+    # 2. Exact nonlinear profile likelihoods for eta_rec (idx=3) and dUA_dmL (idx=4) under pulsed V+T+R/R0
+    sim_true = simulate_single(bp, bu, isotope=isotope, hypothesis="H0", seed=seed)
+    obs = generate_noisy_observations(
+        sim_true, seed=seed + 20, sigma_T_K=sigmas["T_K"], sigma_V_V=sigmas["V"], sigma_RR=sigmas["R_R0"]
+    )
+    stride = max(1, int(round(stride_s / bp.dt)))
+    obs_map = {
+        "V": obs["V_meas"][::stride],
+        "T_K": obs["T_meas_K"][::stride],
+        "R_R0": obs["RR_meas"][::stride],
+    }
+    channels = ("V", "T_K", "R_R0")
+    theta_true = _theta5_from_params(bp)
+    lo_all = np.array([theta_true[0] - 1.0, theta_true[1] - 1.0, theta_true[2] - 1.0, 0.0, -20.0], dtype=float)
+    hi_all = np.array([theta_true[0] + 1.0, theta_true[1] + 1.0, theta_true[2] + 1.0, 1.0, 20.0], dtype=float)
+    h_vec = np.array([2.0e-3, 2.0e-3, 2.0e-3, 1.0e-3, 1.0e-2], dtype=float)
+
+    def _eval_res_jac(th: np.ndarray, free_idx: list[int]) -> tuple[np.ndarray, np.ndarray]:
+        p_l = [_params_from_theta5(bp, th)]
+        u_l = [bu]
+        for k in free_idx:
+            tp = th.copy()
+            tp[k] += h_vec[k]
+            p_l.append(_params_from_theta5(bp, tp))
+            u_l.append(bu)
+        b = simulate_batch(p_l, u_l, isotope=isotope, hypothesis="H0", seed=seed, record_traces=True)
+        tr = b["traces"]
+        rp, jp = [], []
+        for ch in channels:
+            arr = tr[ch][::stride, :]
+            rp.append((arr[:, 0] - obs_map[ch]) / sigmas[ch])
+            j_ch = np.empty((arr.shape[0], len(free_idx)), dtype=float)
+            for col, k in enumerate(free_idx):
+                j_ch[:, col] = (arr[:, 1 + col] - arr[:, 0]) / (h_vec[k] * sigmas[ch])
+            jp.append(j_ch)
+        return np.concatenate(rp), np.vstack(jp)
+
+    def _lm_opt(th_init: np.ndarray, free_idx: list[int], max_iter: int = 10) -> tuple[np.ndarray, float]:
+        th = th_init.copy()
+        r, J = _eval_res_jac(th, free_idx)
+        cost = float(np.dot(r, r))
+        lam = 1.0e-3
+        for _ in range(max_iter):
+            jtj = J.T @ J
+            g = J.T @ r
+            d_diag = np.maximum(np.diag(jtj), 1.0e-12)
+            try:
+                step = -np.linalg.solve(jtj + lam * np.diag(d_diag), g)
+            except np.linalg.LinAlgError:
+                break
+            th_try = th.copy()
+            for j_col, k in enumerate(free_idx):
+                th_try[k] = float(np.clip(th[k] + step[j_col], lo_all[k], hi_all[k]))
+            r_try, J_try = _eval_res_jac(th_try, free_idx)
+            c_try = float(np.dot(r_try, r_try))
+            if c_try < cost:
+                d_cost = cost - c_try
+                th, r, J, cost = th_try, r_try, J_try, c_try
+                lam = max(lam * 0.3, 1.0e-7)
+                if d_cost < 1.0e-5 and float(np.max(np.abs(step))) < 1.0e-5:
+                    break
+            else:
+                lam = min(lam * 5.0, 1.0e6)
+        return th, cost
+
+    th_mle, chi2_min = _lm_opt(theta_true, [0, 1, 2, 3, 4], max_iter=12)
+
+    profiles: dict[str, dict[str, Any]] = {}
+    for p_idx, pname in ((3, "eta_rec"), (4, "dUA_dmL")):
+        sd_i = fim_5p_pulsed["sd"][pname]
+        half_span = float(np.clip(3.2 * sd_i, 1.0e-4, 0.20 if p_idx == 3 else 8.0))
+        grid = np.linspace(
+            max(lo_all[p_idx], th_mle[p_idx] - half_span),
+            min(hi_all[p_idx], th_mle[p_idx] + half_span),
+            n_grid,
+        )
+        free_idx = [k for k in range(5) if k != p_idx]
+        dchi2 = np.empty(n_grid, dtype=float)
+        # Warm-start outward from center
+        mid = n_grid // 2
+        th_cur = th_mle.copy()
+        for idx_g in range(mid, n_grid):
+            th_cur[p_idx] = float(grid[idx_g])
+            th_cur, c_val = _lm_opt(th_cur, free_idx, max_iter=8)
+            dchi2[idx_g] = max(0.0, c_val - chi2_min)
+        th_cur = th_mle.copy()
+        for idx_g in range(mid - 1, -1, -1):
+            th_cur[p_idx] = float(grid[idx_g])
+            th_cur, c_val = _lm_opt(th_cur, free_idx, max_iter=8)
+            dchi2[idx_g] = max(0.0, c_val - chi2_min)
+
+        left_cross = bool(np.max(dchi2[: mid + 1]) >= CHI2_95_1DOF)
+        right_cross = bool(np.max(dchi2[mid:]) >= CHI2_95_1DOF)
+        status = "PRACTICALLY_IDENTIFIABLE" if (left_cross and right_cross) else "PRACTICALLY_NON_IDENTIFIABLE"
+        profiles[pname] = {
+            "grid": grid.tolist(),
+            "delta_chi2": dchi2.tolist(),
+            "mle": float(th_mle[p_idx]),
+            "true_val": float(theta_true[p_idx]),
+            "fim_sd": float(sd_i),
+            "status": status,
+        }
+
+    return {
+        "fim_3p_baseline": fim_3p,
+        "fim_5p_pulsed": fim_5p_pulsed,
+        "fim_5p_dc": fim_5p_dc,
+        "fim_5p_t_only": fim_5p_t_only,
+        "profiles_nuisance": profiles,
+        "theta5_mle": th_mle.tolist(),
+        "chi2_min": chi2_min,
+    }
+

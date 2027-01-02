@@ -56,3 +56,29 @@ def test_fast_diffusion_limit_converges_to_lumped_model():
     assert rad_fast["summary"]["grad_c_max"] < 1.0e-4
     max_diff = float(np.max(np.abs(rad_fast["c_bar"] - lumped["c"])))
     assert max_diff < 5.0e-3
+
+
+def test_parallel_resistance_ratio_shunting_and_uniform_limit():
+    from pdd_model.radial_diffusion import build_cylindrical_grid, parallel_resistance_ratio
+    from pdd_model.thermodynamics import resistance_ratio
+
+    grid = build_cylindrical_grid(1.0e-3, 24)
+    w = grid["w_vol"]
+
+    # Uniform profile: parallel R/R0 equals single-value resistance_ratio to machine precision
+    c_unif = np.full(24, 0.72)
+    rr_unif = parallel_resistance_ratio(c_unif, 310.0, w, isotope="D")
+    assert abs(rr_unif - float(resistance_ratio(0.72, 310.0, isotope="D"))) < 1.0e-12
+
+    # Non-uniform profile: harmonic mean <= arithmetic mean (Jensen inequality for parallel shunting)
+    c_grad = np.linspace(0.55, 0.92, 24)
+    rr_shells = np.asarray(resistance_ratio(c_grad, 310.0, isotope="D"), dtype=float)
+    rr_par = parallel_resistance_ratio(c_grad, 310.0, w, isotope="D")
+    rr_arith = float(np.dot(w, rr_shells))
+    assert rr_par < rr_arith
+
+    # Physical 1.0 mm rod must show measurable peak flattening and naive inversion bias
+    res = simulate_radial_1d(ModelParams(t_end=3600.0, dt=2.0), PulseProtocol(), n_r=24, isotope="D", hypothesis="H1")
+    assert res["summary"]["RR_peak_parallel"] < res["summary"]["RR_peak_bulk"]
+    assert res["summary"]["max_abs_c_inversion_bias"] > 0.05
+

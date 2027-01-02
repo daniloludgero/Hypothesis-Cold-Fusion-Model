@@ -55,6 +55,8 @@ class ModelParams:
     n_pd: float = DEFAULT_N_PD          # mol Pd in cathode
     C_th: float = DEFAULT_C_TH          # J K^-1 calorimeter thermal capacitance
     UA: float = DEFAULT_UA              # W K^-1 overall heat-transfer conductance
+    dUA_dmL: float = 0.0                # W K^-1 mL^-1 linear conductance drift with electrolyte volume change
+    evap_rate_mL_s: float = 0.0         # mL s^-1 passive evaporative electrolyte loss rate (open cell)
     T_bath: float = DEFAULT_T_BATH_K    # K thermostat bath temperature
     R_sol_0: float = 32.0               # Ohm solution resistance at 298.15 K
     alpha_T: float = 0.5                # Butler-Volmer charge-transfer symmetry factor
@@ -196,6 +198,7 @@ def _rhs_vec(
     hypothesis: str,
     j_low_ref: np.ndarray,
     heater_power: np.ndarray | float = 0.0,
+    dV_mL: np.ndarray | float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Vectorized right-hand side shared identically by simulate_single and simulate_batch."""
     c_safe = np.clip(c, 1.0e-6, 1.0 - 1.0e-6)
@@ -253,14 +256,15 @@ def _rhs_vec(
     else:
         Q_anom = np.zeros_like(c_safe)
 
-    P_loss = p_dict["UA"] * (T_safe - p_dict["T_bath"])
+    UA_eff = np.maximum(1.0e-4, p_dict["UA"] + p_dict["dUA_dmL"] * dV_mL)
+    P_loss = UA_eff * (T_safe - p_dict["T_bath"])
     dT_dt = (P_conv + P_sorp - P_loss + Q_anom + heater_power) / p_dict["C_th"]
     return dc_dt, dtp_dt, ddf_dt, dT_dt, V_cell, P_conv, P_sorp, Q_anom
 
 
 def _params_to_batch_dict(params_list: list[ModelParams]) -> dict[str, np.ndarray]:
     keys = [
-        "A_pd", "n_pd", "C_th", "UA", "T_bath", "R_sol_0", "alpha_T", "j_ex", "eta_rec",
+        "A_pd", "n_pd", "C_th", "UA", "dUA_dmL", "evap_rate_mL_s", "T_bath", "R_sol_0", "alpha_T", "j_ex", "eta_rec",
         "k_abs_0", "k_des_0", "E_a_abs", "E_a_des", "j_ref", "j0_ec", "alpha_ec", "mu_surf0", "mu_ref",
         "beta_1", "beta_2", "gamma_crack", "k_def_phase", "k_def_load", "k_anneal_0", "E_a_ann",
         "k_pass_ox", "E_a_pass", "lambda_off", "k_depass", "sigma_proc",
@@ -349,6 +353,7 @@ def simulate_batch(
     tp = p_dict["theta_pass0"].copy()
     df = p_dict["Df0"].copy()
     T = p_dict["T0"].copy()
+    dV_mL = np.zeros(n_batch, dtype=float)
     E_ex = np.zeros(n_batch, dtype=float)
     E_conv = np.zeros(n_batch, dtype=float)
     E_sorp = np.zeros(n_batch, dtype=float)
@@ -381,12 +386,16 @@ def simulate_batch(
         dc_tr = np.empty((n_steps, n_batch), dtype=float)
         E_ex_tr = np.empty((n_steps, n_batch), dtype=float)
 
+    # Molar volume of liquid H2O/D2O ~ 18.07 mL/mol (2e- per mol water)
+    faraday_mL_per_C = 18.07 / (2.0 * FARADAY)
+
     for i in range(n_steps):
         ji = j_mat[i]
         hpi = hp[i] if hp is not None else 0.0
         dc1, dtp1, ddf1, dT1, V1, Pc1, Ps1, Qa1 = _rhs_vec(
-            c, tp, df, T, ji, p_dict, iso, iso_props, hyp, j_low_ref, hpi
+            c, tp, df, T, ji, p_dict, iso, iso_props, hyp, j_low_ref, hpi, dV_mL
         )
+        dV1 = -((1.0 - p_dict["eta_rec"]) * (ji * p_dict["A_pd"]) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
 
         # Update summaries at time t[i]
         c_max = np.maximum(c_max, c)
@@ -427,24 +436,30 @@ def simulate_batch(
         tp_pred = np.clip(tp + dt * dtp1, 0.0, 1.0)
         df_pred = np.clip(df + dt * ddf1, 0.0, 1.0)
         T_pred = np.clip(T + dt * dT1, 250.0, 420.0)
+        dV_pred = dV_mL + dt * dV1
 
         dc2, dtp2, ddf2, dT2, _, Pc2, Ps2, Qa2 = _rhs_vec(
-            c_pred, tp_pred, df_pred, T_pred, j_next, p_dict, iso, iso_props, hyp, j_low_ref, hp_next
+            c_pred, tp_pred, df_pred, T_pred, j_next, p_dict, iso, iso_props, hyp, j_low_ref, hp_next, dV_pred
         )
+        dV2 = -((1.0 - p_dict["eta_rec"]) * (j_next * p_dict["A_pd"]) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
 
         T_prev = T.copy()
+        dV_prev = dV_mL.copy()
         noise_c = rng.normal(0.0, 1.0, size=n_batch) * p_dict["sigma_proc"] * sqrt_dt if has_proc else 0.0
         c = np.clip(c + 0.5 * dt * (dc1 + dc2) + noise_c, 1.0e-6, 1.0 - 1.0e-6)
         tp = np.clip(tp + 0.5 * dt * (dtp1 + dtp2), 0.0, 1.0)
         df = np.clip(df + 0.5 * dt * (ddf1 + ddf2), 0.0, 1.0)
         T = np.clip(T + 0.5 * dt * (dT1 + dT2), 250.0, 420.0)
+        dV_mL = dV_mL + 0.5 * dt * (dV1 + dV2)
 
         # Trapezoidal energy integrals for conservation audit
         E_ex += 0.5 * dt * (Qa1 + Qa2)
         E_conv += 0.5 * dt * (Pc1 + Pc2)
         E_sorp += 0.5 * dt * (Ps1 + Ps2)
-        P_loss_prev = p_dict["UA"] * (T_prev - p_dict["T_bath"])
-        P_loss_next = p_dict["UA"] * (T - p_dict["T_bath"])
+        ua_prev = np.maximum(1.0e-4, p_dict["UA"] + p_dict["dUA_dmL"] * dV_prev)
+        ua_next = np.maximum(1.0e-4, p_dict["UA"] + p_dict["dUA_dmL"] * dV_mL)
+        P_loss_prev = ua_prev * (T_prev - p_dict["T_bath"])
+        P_loss_next = ua_next * (T - p_dict["T_bath"])
         E_loss += 0.5 * dt * (P_loss_prev + P_loss_next)
         E_heater += 0.5 * dt * (hpi + hp_next)
 
