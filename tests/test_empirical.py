@@ -186,3 +186,17 @@ def test_empirical_power_accounts_for_hydrogen_retained_in_metal():
     eth = get_isotope_props("D")["E_th"]
     assert np.allclose(result, [2.0 - eth, 2.0, 2.0])
     assert np.allclose(_conventional_power_W(sample), np.full(3, 2.0))
+
+
+def test_fph1989_reconstruction_reproduces_published_table2():
+    """Excess heat as % of Joule heat, of cell input, and of input at 0.5 V (Table 2, last column per the errata)."""
+    from pdd_model.empirical import FPH_1989_TABLE1
+
+    published = [(23, 12, 60), (19, 11, 79), (5, 5, 81), (62, 27, 143), (46, 29, 247),
+                 (14, 11, 189), (111, 53, 308), (66, 45, 438), (59, 48, 839)]
+    for row, expected in zip(FPH_1989_TABLE1, published, strict=True):
+        current_A = row["I_mA"] / 1000.0
+        joule_W = current_A * (row["E_V"] - 1.54)
+        computed = [100.0 * row["P_ex_K1_W"] / p for p in (joule_W, row["P_app_W"], 0.5 * current_A)]
+        for value, target in zip(computed, expected):
+            assert abs(value - target) <= max(1.6, 0.015 * target)

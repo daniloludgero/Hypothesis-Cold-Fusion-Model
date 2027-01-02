@@ -20,7 +20,7 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 - **Heater records (`v1.4`):** Applies the auditor to three ~1 Hz logs from the BYU Temperature Control Laboratory (`data/empirical/raw/`, Park et al. 2020, *Computers & Chemical Engineering*) and compares how six thermal models transfer from calibration to held-out data (`src/pdd_model/heater_transfer.py`). In the long record every model leaves an apparent excess of 80 to 206 mW. The evidence calculation estimates the noise variance from the data, and with fewer than two effective samples a withheld 350 mW is not a decisive detection (`fig10_real_calorimetry_audit.pdf`).
 - **Physical extensions (`v1.5`):** Added exact concentric-shell parallel-conductance $(R/R_0)_\parallel$ coupling (quantifying outer-shell current shunting and naive uniform-wire inversion bias up to `0.135 D/Pd` at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$), Faraday/evaporative electrolyte-volume conductance drift (`dUA_dmL`, `evap_rate_mL_s`), and 5-parameter FIM + exact nonlinear Profile Likelihoods with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$ (`fig11_physical_extensions.pdf`).
 - **Resolved sensitivity paradox:** Saltelli–Sobol global variance decomposition separates mean-output sensitivity from trajectory dispersion ($\mathrm{SD}[\bar{Q}_{\text{ex}}]$) and crossing fragility ($P_{\text{cross}}$).
-- **Manuscript and verification:** The repository includes the simulation outputs, 13 figures, 17 tables, and 44 automated tests. The full workflow below regenerates the reported results. Numerical output and PDF rendering may vary with dependencies and platform.
+- **Manuscript and verification:** The repository includes the simulation outputs, 13 figures, 17 tables, and 45 automated tests. The full workflow below regenerates the reported results. Numerical output and PDF rendering may vary with dependencies and platform.
 
 ## Audit and physical assumptions
 
@@ -48,7 +48,7 @@ Hypothesis-Cold-Fusion-Model/
 ├── data/
 │   ├── empirical/raw/             # Verbatim BYU TCLab hardware logs + SHA-256 PROVENANCE.md
 │   └── validation/                # Curated independent open-access Pd-D / Pd-H benchmarks (CC-BY 4.0)
-├── tests/                         # Automated pytest verification suite (44 tests)
+├── tests/                         # Automated pytest verification suite (45 tests)
 ├── results/                       # Generated CSV/JSON outputs (pipeline, empirical, validation, radial, identifiability, extensions)
 ├── paper/                         # LaTeX manuscript (main.tex, references.bib, generated_metrics.tex, figures/, tables/)
 ├── docs/                          # Charge/energy balance, independent-measurement audit, and out-of-calibration report

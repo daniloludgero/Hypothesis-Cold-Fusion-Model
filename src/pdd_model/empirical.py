@@ -763,6 +763,7 @@ MISKELLY_1989_TABLE2: list[dict[str, Any]] = [
 ]
 
 # Reconstructed Fleischmann-Pons-Hawkins (1989) raw data from Miskelly et al., Science 246, 793 (1989), Table 1
+# The 512 mA/cm2 rows (1608, 3217 and 6434 mA) were measured on 1.25 cm rods and rescaled to 10 cm by the authors.
 FPH_1989_TABLE1: list[dict[str, Any]] = [
     {"rod_cm": "0.1x10", "I_mA": 25.13, "E_V": 2.84, "P_app_W": 0.0714, "P_meas_W": 0.0402, "P_exp_K1_W": 0.0327, "P_ex_K1_W": 0.0075},
     {"rod_cm": "0.1x10", "I_mA": 201.1, "E_V": 3.61, "P_app_W": 0.726,  "P_meas_W": 0.495,  "P_exp_K1_W": 0.416,  "P_ex_K1_W": 0.079},
