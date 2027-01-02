@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Partial out-of-calibration validation of equilibrium thermodynamics (\texttt{thermodynamics.py}) and bulk diffusivity (\texttt{transport.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\eta_{\mathrm{rec}}$), or anomalous heat ($\mathcal{H}_1$). $^{\dagger}$~Reference values not checked against the original publication. $^{\ddagger}$~Read from Fig.~5(b) of \citet{kimizuka2019unraveling}.}
+  \label{tab:out_of_sample}
+  \footnotesize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Observable (source) & Iso. & Condition & Exp. & Model & Rel.\ err. & Status \\
+    \midrule
+    $x_{\alpha,\mathrm{coex}}$ (Finger 2022) & D & 360~K, coex. & $0.033 \pm 0.004$ & $0.0377$ & $+14.4\%$ & Within $3\sigma$ \\
+    $x_{\beta,\mathrm{coex}}$ (Finger 2022) & D & 360~K, coex. & $0.560 \pm 0.005$ & $0.5480$ & $-2.2\%$ & Within $3\sigma$ \\
+    $x_{\alpha}$ (Finger 2022) & D & 360~K, 0.85~bar & $0.024 \pm 0.002$ & $0.0369$ & $+53.7\%$ & Discrepancy \\
+    $x_{\beta}$ high-$p$ (Finger 2022) & D & 360~K, 20~bar & $0.626 \pm 0.006$ & $0.7428$ & $+18.7\%$ & Discrepancy \\
+    Coex.\ $p$ abs.\ vs.\ eq. & D & 360~K & $2.50$~bar & $0.874$~bar & $2.86\times$ & Hysteresis \\
+    Hysteresis band (Sharpe 2025) & D / H & 20--120\,$^\circ$C & 6 temps & 6/6 ; 0/6 & $21.6\%$ ; $67.3\%$ & D in ; H above \\
+    Critical $p_c$ (Gillespie 1936)$^{\dagger}$ & H & 568.45~K & $20.06$~bar & $33.30$~bar & $+66.0\%$ & Discrepancy \\
+    Supercrit.\ $c$ (PMC6160979)$^{\dagger}$ & H & 613~K, 7~bar & $\approx 0.020$ & $0.0293$ & $+46.3\%$ & Discrepancy \\
+    Diff.\ barrier $E_D$ (V\"olkl 1971)$^{\ddagger}$ & H / D & 298.15~K & $0.225$ / $0.207$~eV & $0.2249$ / $0.2075$~eV & $-0.0\%$ / $+0.2\%$ & Within 5\% \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

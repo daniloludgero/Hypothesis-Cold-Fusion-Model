@@ -16,6 +16,7 @@ from functools import lru_cache
 import numpy as np
 from scipy.linalg import solve_banded
 
+from .calibration import MEASURED
 from .constants import R_GAS
 from .thermodynamics import THERMO_PARAMS, maxwell_coexistence, resistance_ratio
 
@@ -38,10 +39,10 @@ class DiffusivityParams:
         (classic inverse isotope effect in FCC Pd near room temperature)
     """
 
-    D0_H: float = 2.90e-7       # m^2 s^-1
-    E_D_H: float = 22200.0      # J mol^-1
-    D0_D: float = 1.70e-7       # m^2 s^-1
-    E_D_D: float = 20600.0      # J mol^-1
+    D0_H: float = 2.41e-7 if MEASURED else 2.90e-7  # m^2 s^-1
+    E_D_H: float = 21700.0 if MEASURED else 22200.0  # J mol^-1
+    D0_D: float = 1.53e-7 if MEASURED else 1.70e-7  # m^2 s^-1
+    E_D_D: float = 20020.0 if MEASURED else 20600.0  # J mol^-1
     scale: float = 1.0          # Multiplicative knob for fast-diffusion / Biot sweeps
 
     def diffusivity(self, T_K, isotope: str = "D"):

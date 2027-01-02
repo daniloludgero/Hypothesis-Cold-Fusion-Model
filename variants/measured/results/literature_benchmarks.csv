@@ -1,0 +1,25 @@
+category,isotope,observable,condition,exp_value,pred_value,rel_err_pct,unit,source
+phase_boundary,D,c_alpha_298K,298.15 K,0.018,0.01858091333476002,3.227296304222337,D/Pd,Flanagan & Oates (1991)
+phase_boundary,D,c_beta_298K,298.15 K,0.6,0.5972218634724196,-0.4630227545967351,D/Pd,Flanagan & Oates (1991)
+phase_boundary,D,T_c,critical,549.0,549.1430146735372,0.026050031609692003,K,Flanagan & Oates (1991)
+phase_boundary,D,dH_plat_X2,298-393 K,-35.4,-35.399999904186856,2.706585940932149e-07,kJ/mol D2,Lasser & Klatt (1983)
+phase_boundary,H,c_alpha_298K,298.15 K,0.018,0.018212546408971596,1.1808133831755396,H/Pd,Flanagan & Oates (1991)
+phase_boundary,H,c_beta_298K,298.15 K,0.6,0.5987946610086433,-0.2008898318927773,H/Pd,Flanagan & Oates (1991)
+phase_boundary,H,T_c,critical,565.0,565.0532747919325,0.009429166713715883,K,Flanagan & Oates (1991)
+phase_boundary,H,dH_plat_X2,298-393 K,-39.0,-39.00000004406474,-1.1298651586982417e-07,kJ/mol H2,Flanagan & Oates (1991)
+plateau_pressure,D,p_plat,298.15 K,0.075,0.07500000119460253,1.5928033706795002e-06,bar,Flanagan & Oates (1991) / Lasser & Klatt (1983)
+plateau_pressure,D,p_plat,313.15 K,0.149,0.14890082965869525,-0.06655727604345235,bar,Lasser & Klatt (1983)
+plateau_pressure,D,p_plat,323.15 K,0.227,0.22694268451213753,-0.025249113595803906,bar,Lasser & Klatt (1983)
+plateau_pressure,D,p_plat,353.15 K,0.695,0.6951694569326309,0.0243822924648819,bar,Lasser & Klatt (1983) / Sharpe (2025)
+plateau_pressure,D,p_plat,373.15 K,1.326,1.325245474696376,-0.056902360755963506,bar,Lasser & Klatt (1983)
+plateau_pressure,D,p_plat,393.15 K,2.382,2.364177103200214,-0.748232443315962,bar,Lasser & Klatt (1983) / Sharpe (2025)
+plateau_pressure,H,p_plat,298.15 K,0.02,0.020000001193909985,5.9695499238232586e-06,bar,Flanagan & Oates (1991)
+plateau_pressure,H,p_plat,313.15 K,0.042,0.04254907006972431,1.3073096898197818,bar,Lasser & Klatt (1983)
+plateau_pressure,H,p_plat,323.15 K,0.068,0.06767298980087544,-0.48089735165377445,bar,Lasser & Klatt (1983)
+plateau_pressure,H,p_plat,353.15 K,0.232,0.23226676235061222,0.1149837718156076,bar,Lasser & Klatt (1983) / Sharpe (2025)
+plateau_pressure,H,p_plat,373.15 K,0.471,0.47297788345766306,0.419932793559042,bar,Lasser & Klatt (1983)
+plateau_pressure,H,p_plat,393.15 K,0.896,0.8954758043786671,-0.0585039755951874,bar,Lasser & Klatt (1983) / Sharpe (2025)
+resistivity,D,RR_max,"c=0.76, 298.15 K",1.96,1.96,0.0,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,D,RR_c1,"c=1.00, 298.15 K",1.245,1.244,-0.08032128514057123,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,H,RR_max,"c=0.76, 298.15 K",1.809,1.809,0.0,ratio,"McKubre & Tanzella (2006), Table 1"
+resistivity,H,RR_c1,"c=1.00, 298.15 K",1.067,1.067,0.0,ratio,"McKubre & Tanzella (2006), Table 1"

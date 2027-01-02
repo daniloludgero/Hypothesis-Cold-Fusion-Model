@@ -36,6 +36,8 @@ Hypothesis-Cold-Fusion-Model/
 ├── src/pdd_model/                 # Core SI physics, thermodynamics, transport, falsification, empirical, heater_transfer, out_of_sample, radial_diffusion, identifiability, sensitivity, optimization, plotting
 ├── scripts/
 │   ├── run_pipeline.py            # Master reproducible pipeline (results, figures, LaTeX tables & metrics)
+│   ├── run_variant.py             # Reruns the analyses with measured diffusivities and SRI resistance curve into variants/
+│   ├── compare_variant.py         # Side-by-side comparison of reported results and the variant
 │   ├── run_empirical.py           # Empirical Stage A -> Stage B calorimetry audit CLI & archival literature benchmarks
 │   ├── run_out_of_sample_validation.py # Partial out-of-calibration validation vs. independent open-access Pd-D/Pd-H data (Fig 12)
 │   ├── run_real_timeseries_audit.py # BYU TCLab heater audit and calibration-transfer comparison (Fig 10)

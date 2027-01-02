@@ -26,6 +26,8 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from pdd_model.benchmarks import run_literature_benchmarks
+from pdd_model.calibration import MEASURED
+from pdd_model.transport import DiffusivityParams
 from pdd_model.constants import (
     DELTA_H_ABS_D,
     DELTA_H_ABS_H,
@@ -74,7 +76,7 @@ def _fmt(v: float, digits: int = 3) -> str:
 def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) -> None:
     rows = [
         (r"$A_{\mathrm{Pd}}$", f"{p.A_pd:.4e}", r"$\mathrm{m^2}$", "Cathode active area (1 mm radius, 3 cm length)"),
-        (r"$D_{\mathrm{D}}(298\,\mathrm{K}),\,D_{\mathrm{H}}(298\,\mathrm{K})$", r"$4.18\times 10^{-11},\,3.74\times 10^{-11}$", r"$\mathrm{m^2\,s^{-1}}$", r"Bulk diffusivities$^{\dagger}$"),
+        (r"$D_{\mathrm{D}}(298\,\mathrm{K}),\,D_{\mathrm{H}}(298\,\mathrm{K})$", "$%s,\\,%s$" % tuple(f"{DiffusivityParams().diffusivity(298.15, iso) / 1e-11:.2f}\\times 10^{{-11}}" for iso in "DH"), r"$\mathrm{m^2\,s^{-1}}$", r"Bulk diffusivities$^{\dagger}$"),
         (r"$n_r$", f"{p.n_shells}", "--", "Radial shells, graded towards the surface"),
         (r"$n_{\mathrm{Pd}}$", f"{p.n_pd:.4f}", r"$\mathrm{mol}$", "Moles of Pd in reference cathode"),
         (r"$C_{\mathrm{th}}$", f"{p.C_th:.1f}", r"$\mathrm{J\,K^{-1}}$", "Effective calorimeter thermal capacitance"),
@@ -111,7 +113,7 @@ def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) ->
     ]
     for sym, val, unit, desc in rows:
         lines.append(f"{sym} & {val} & {unit} & {desc} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\par\smallskip\footnotesize $^{\dagger}$ Within 1\% (H) and 12\% (D) of measured values; see Section~\ref{sec:transport_check}.", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", (r"\par\smallskip\footnotesize $^{\dagger}$ Fitted to the data of V\"olkl et al.\ (1971)." if MEASURED else r"\par\smallskip\footnotesize $^{\dagger}$ Within 1\% (H) and 12\% (D) of measured values; see Section~\ref{sec:transport_check}."), r"\end{table}"]
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

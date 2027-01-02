@@ -1,0 +1,28 @@
+\begin{table*}[htbp]
+\centering
+\caption{Effects of radius on resistance and inferred loading (A) and of the sensor set on parameter uncertainty (B). The five-parameter fits include recombination and conductance drift.}
+\label{tab:physical_extensions}
+\scriptsize
+\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}
+\toprule
+\multicolumn{8}{l}{\textbf{Part A: resistance of a radially loaded rod and bias from inverting it as uniform (2~h pulsed $\mathrm{D_2O}$)}} \\
+\midrule
+$R_{\mathrm{Pd}}$ [mm] & $\tau_D(298\,\mathrm{K})$ [s] & $\max|\Delta c|$ & $(R/R_0)_{\mathrm{bulk}}^{\max}$ & $(R/R_0)_{\parallel}^{\max}$ & $\max|\Delta(R/R_0)|$ & $\max|\hat{c}_{\mathrm{naive}}-\bar{c}|$ & $\mathrm{RMSE}(\Delta c)$ \\
+\midrule
+0.25 & 1314 & 0.575 & 1.9688 & 1.9604 & 0.0316 & 0.0687 & 0.0095 \\
+0.50 & 5255 & 0.729 & 2.0015 & 1.9790 & 0.0677 & 0.1052 & 0.0253 \\
+1.00 & 21021 & 0.829 & 2.0975 & 2.0525 & 0.0988 & 0.1286 & 0.0510 \\
+1.50 & 47298 & 0.782 & 2.1809 & 2.1401 & 0.0917 & 0.1155 & 0.0562 \\
+2.00 & 84085 & 0.671 & 2.2465 & 2.2244 & 0.0467 & 0.1700 & 0.0300 \\
+\midrule
+\multicolumn{8}{l}{\textbf{Part B: parameter uncertainty with recombination and conductance drift free}} \\
+\midrule
+Experimental Design & $\kappa(\mathrm{FIM})$ & RSE $k_{\mathrm{abs},0}$ [\%] & RSE $k_{\mathrm{des},0}$ [\%] & RSE $k_{\mathrm{pass,ox}}$ [\%] & SE $\eta_{\mathrm{rec}}$ & SE $\frac{dUA}{dmL}$ [$\frac{\mathrm{mW}}{\mathrm{K\,mL}}$] & VIF ($\eta_{\mathrm{rec}}, \frac{dUA}{dmL}$) \\
+\midrule
+3-param Pulsed V+T+R/R0 (fixed nuisances) & 1.01e+04 & 5.38 & 5.93 & 0.08 & --- & --- & --- \\
+5-param Pulsed V+T+R/R0 (eta\_rec, dUA/dmL free) & 1.46e+04 & 5.69 & 6.26 & 0.11 & 0.0018 & 0.01 & 13.8, 12.0 \\
+5-param Steady-DC V+T+R/R0 (eta\_rec, dUA/dmL free) & 2.39e+04 & 6.60 & 7.63 & 0.24 & 0.0010 & 0.01 & 11.6, 9.6 \\
+5-param Pulsed T-only (eta\_rec, dUA/dmL free) & 2.93e+06 & 297.93 & 189.24 & 5.47 & 0.0210 & 0.05 & 459.2, 36.8 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

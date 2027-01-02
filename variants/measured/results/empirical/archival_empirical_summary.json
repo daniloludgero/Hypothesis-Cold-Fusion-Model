@@ -1,0 +1,14 @@
+{
+  "miskelly_1989_doi": "10.1126/science.246.4931.793",
+  "miskelly_D2O_max_abs_Q_ex_matched_mW": 7.501843075302938,
+  "miskelly_H2O_max_abs_Q_ex_matched_mW": 1.121638924455881,
+  "miskelly_D2O_max_abs_drift_artifact_mW": 54.21019677996425,
+  "miskelly_all_matched_within_2pct": true,
+  "fph_1989_total_points": 9,
+  "fph_1989_explainable_by_recombination": 7,
+  "fph_1989_exceeding_full_recombination": 2,
+  "berlinguette_2019_doi": "10.1038/s41586-019-1256-6",
+  "berlinguette_2019_n_runs": 420,
+  "berlinguette_2019_cop_3sigma_lod": 1.0825,
+  "berlinguette_2019_n_excess_detected": 0
+}

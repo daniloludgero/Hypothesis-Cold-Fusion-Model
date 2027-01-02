@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Cells with a moving phase boundary, analysed with their own transport law and with the Fickian one. Each model is calibrated on that cell's controls (resistance noise 0.004). Entries give the mean fitted amplitude $\hat{Q}_0$ (W) and the detection rate over 25 runs.}
+\label{tab:front_detection}
+\small
+\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{\begin{tabular}{llccccc}
+\toprule
+ & & \multicolumn{2}{c}{Control fit} & \multicolumn{3}{c}{True $Q_0$ (W)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Cell & Analysis & $k_{\mathrm{abs},0}$ error & $R/R_0$ RMSE & 0.00 & 0.45 & 1.20 \\
+\midrule
+Boundary & Boundary & $+1$\% & 0.004 & 0.03 (0\%) & 0.44 (0\%) & 1.19 (100\%) \\
+Boundary & Fickian & $+396$\% & 0.170 & 0.01 (0\%) & 0.18 (0\%) & 0.48 (100\%) \\
+Boundary + factor & Boundary + factor & $-0$\% & 0.004 & 0.01 (0\%) & 0.45 (100\%) & 1.19 (100\%) \\
+Boundary + factor & Fickian & $+396$\% & 0.044 & 0.00 (0\%) & 0.78 (100\%) & 2.01 (100\%) \\
+\bottomrule
+\end{tabular}}
+\end{table}

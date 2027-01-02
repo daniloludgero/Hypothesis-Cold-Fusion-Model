@@ -29,6 +29,7 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
 
+from .calibration import MEASURED
 from .constants import R_GAS, T_REF_K
 
 
@@ -75,6 +76,16 @@ _RR_ANCHORS: dict[str, tuple[np.ndarray, np.ndarray, float]] = {
         0.74,
     ),
 }
+
+if MEASURED:  # SRI curve from 0.70 upwards, see calibration.py
+    for _iso, _high in (("D", (1.934, 1.957, 1.960, 1.948, 1.892, 1.743, 1.494, 1.244)),
+                        ("H", (1.785, 1.807, 1.809, 1.797, 1.740, 1.586, 1.344, 1.067))):
+        _low = _RR_ANCHORS[_iso][0] < 0.70
+        _RR_ANCHORS[_iso] = (
+            np.concatenate([_RR_ANCHORS[_iso][0][_low], [0.70, 0.75, 0.76, 0.80, 0.85, 0.90, 0.95, 1.00]]),
+            np.concatenate([_RR_ANCHORS[_iso][1][_low], _high]),
+            0.76,
+        )
 
 _RR_INTERP: dict[str, PchipInterpolator] = {
     iso: PchipInterpolator(c_pts, rr_pts, extrapolate=False)
