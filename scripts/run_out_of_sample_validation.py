@@ -162,9 +162,10 @@ def _write_latex_table(res: dict) -> None:
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
-        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{radial\\_diffusion.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$).}",
+        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{radial\\_diffusion.py}) against curated literature values. Source transcription and independence require verification; Sharpe isotope labels are tentative. Normalized residuals use composition uncertainty only. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$).}",
         "  \\label{tab:out_of_sample}",
         "  \\footnotesize",
+        "  \\resizebox{\\textwidth}{!}{%",
         "  \\begin{tabular}{@{}lcccccc@{}}",
         "    \\toprule",
         "    Observable (source) & Iso. & Condition & Exp. & Model & Rel.\\ err. & Status \\\\",
@@ -176,7 +177,7 @@ def _write_latex_table(res: dict) -> None:
             "$0.033 \\pm 0.004$",
             f"${float(df_pts.loc['finger2022_alpha_coex_0.25MPa', 'model_value']):.4f}$",
             f"${float(df_pts.loc['finger2022_alpha_coex_0.25MPa', 'rel_err_pct']):+.1f}\\%$",
-            "Within $3\\sigma$",
+            "$|z_c|<3$",
         ),
         _row(
             "$x_{\\beta,\\mathrm{coex}}$ (Finger 2022)",
@@ -185,7 +186,7 @@ def _write_latex_table(res: dict) -> None:
             "$0.560 \\pm 0.005$",
             f"${float(df_pts.loc['finger2022_beta_coex_0.25MPa', 'model_value']):.4f}$",
             f"${float(df_pts.loc['finger2022_beta_coex_0.25MPa', 'rel_err_pct']):+.1f}\\%$",
-            "Within $3\\sigma$",
+            "$|z_c|<3$",
         ),
         _row(
             "$x_{\\alpha}$ (Finger 2022)",
@@ -212,7 +213,7 @@ def _write_latex_table(res: dict) -> None:
             f"${s_f22['exp_absorption_coex_p_bar']:.2f}$~bar",
             f"${s_f22['model_p_plat_bar']:.3f}$~bar",
             f"${s_f22['absorption_over_maxwell_ratio']:.2f}\\times$",
-            "Hysteresis",
+            "Abs. vs. eq.",
         ),
         _row(
             "Hysteresis band (Sharpe 2025)",
@@ -226,10 +227,17 @@ def _write_latex_table(res: dict) -> None:
         _row(
             "Critical $p_c$ (Gillespie 1936)",
             "H",
-            "568.45~K",
+            "critical points",
             "$20.06$~bar",
             f"${float(df_pts.loc['gillespie1936_pc_pdh', 'model_value']):.2f}$~bar",
             f"${float(df_pts.loc['gillespie1936_pc_pdh', 'rel_err_pct']):+.1f}\\%$",
+            "Discrepancy",
+        ),
+        _row(
+            "$c_{\\alpha}$ (PMC6160979)",
+            "H", "293.15~K", "$0.008$",
+            f"${float(df_pts.loc['pmc6160979_alpha_293K', 'model_value']):.4f}$",
+            f"${float(df_pts.loc['pmc6160979_alpha_293K', 'rel_err_pct']):+.1f}\\%$",
             "Discrepancy",
         ),
         _row(
@@ -251,7 +259,7 @@ def _write_latex_table(res: dict) -> None:
             "Within 5\\%",
         ),
         "    \\bottomrule",
-        "  \\end{tabular}",
+        "  \\end{tabular}}",
         "\\end{table}",
         "",
     ]

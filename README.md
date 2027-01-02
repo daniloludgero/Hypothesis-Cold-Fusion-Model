@@ -24,7 +24,7 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 ## Audit and physical assumptions
 
 - [Independent-measurement audit](docs/auditoria_medicoes_independentes.md) describes the available heater records and the measurements still required for Pd–D validation.
-- [Out-of-calibration validation](docs/validacao_fora_da_calibracao.md) tests equilibrium thermodynamics and bulk diffusivity against independent open-access data (in situ neutron diffraction, absorption/desorption hysteresis, critical pressure, and diffusion barriers), exposing both agreements and extrapolation biases.
+- [Out-of-calibration validation](docs/validacao_fora_da_calibracao.md) compares equilibrium thermodynamics and diffusion barriers with curated literature values; source transcription, isotope labels and diffusion provenance require further verification.
 - [Charge and energy balance](docs/balanco_carga_energia.md) explains the insertion ceiling, gas balance, and calorimetric assumptions.
 
 ## Repository Layout

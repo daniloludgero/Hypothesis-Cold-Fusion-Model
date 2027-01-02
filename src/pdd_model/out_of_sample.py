@@ -1,8 +1,7 @@
 """Partial out-of-calibration validation against independent open-access Pd-D / Pd-H data.
 
-All experimental points evaluated here are loaded from
-``data/validation/independent_pdd_benchmarks.json`` and were NOT used as calibration
-anchors in ``thermodynamics.py`` or ``benchmarks.py``.  This module audits:
+Curated points evaluated here are loaded from
+``data/validation/independent_pdd_benchmarks.json`` and require source verification. Independence of diffusion barriers is unconfirmed.  This module audits:
   1. In-situ neutron diffraction PdD_x compositions at 360(2) K
      (Finger, Hansen & Kohlmann 2022, PMC8805162, ILL D20).
   2. Pure-isotope absorption/desorption hysteresis bounds at 20-120 C
@@ -12,8 +11,7 @@ anchors in ``thermodynamics.py`` or ``benchmarks.py``.  This module audits:
   4. Interstitial diffusion activation barriers and inverse isotope effect
      (DiffusivityParams vs. Kimizuka et al. 2018, Phys. Rev. B 97, 014102).
 
-Epistemic scope: these checks partially validate equilibrium thermodynamics and
-bulk diffusivity outside calibration anchors.  They do NOT validate pulsed
+Epistemic scope: these checks compare equilibrium thermodynamics and bulk diffusivity with curated literature values.  They do NOT validate pulsed
 electrochemical kinetics, gas recombination (eta_rec), or anomalous heat (H1).
 """
 
@@ -120,12 +118,12 @@ def run_out_of_sample_validation(
             "rel_err_pct": rel_err_pct,
             "z_score": z_score,
             "unit": "D/Pd",
-            "status": "CONSISTENT_WITHIN_3SIGMA" if abs(z_score) <= 3.0 else "DISCREPANCY_EXPOSED",
+            "status": "WITHIN_3_REPORTED_COMPOSITION_SIGMA" if abs(z_score) <= 3.0 else "OUTSIDE_3_REPORTED_COMPOSITION_SIGMA",
         })
     df_neutron = pd.DataFrame(neutron_rows)
 
     # Also record the 360 K absorption coexistence pressure vs Maxwell equilibrium pressure
-    p_coex_exp_360 = 2.50
+    p_coex_exp_360 = float(next(pt["p_D2_bar"] for pt in f22["points"] if pt["phase"] == "alpha_coex"))
     p_coex_mod_360 = float(coex_360["p_plat_bar"])
     p_coex_ratio_360 = p_coex_exp_360 / p_coex_mod_360
 
@@ -243,6 +241,11 @@ def run_out_of_sample_validation(
 
     df_point_checks = pd.concat([df_neutron, df_crit, df_diff], ignore_index=True)
 
+    neutron_by_id = df_neutron.set_index("id")
+    crit_by_id = df_crit.set_index("id")
+    pc_exp = float(crit_by_id.loc["gillespie1936_pc_pdh", "exp_value"])
+    c_sup_exp = float(crit_by_id.loc["pmc6160979_supercritical_613K_7bar", "exp_value"])
+
     summary = {
         "epistemic_scope": data["epistemic_scope"],
         "finger2022_360K": {
@@ -250,11 +253,11 @@ def run_out_of_sample_validation(
             "model_p_plat_bar": p_coex_mod_360,
             "exp_absorption_coex_p_bar": p_coex_exp_360,
             "absorption_over_maxwell_ratio": p_coex_ratio_360,
-            "c_alpha_exp": 0.033,
+            "c_alpha_exp": float(neutron_by_id.loc["finger2022_alpha_coex_0.25MPa", "exp_value"]),
             "c_alpha_model": float(coex_360["c_alpha"]),
-            "c_beta_exp": 0.560,
+            "c_beta_exp": float(neutron_by_id.loc["finger2022_beta_coex_0.25MPa", "exp_value"]),
             "c_beta_model": float(coex_360["c_beta"]),
-            "high_p_20bar_beta_exp": 0.626,
+            "high_p_20bar_beta_exp": float(neutron_by_id.loc["finger2022_beta_2.0MPa", "exp_value"]),
             "high_p_20bar_beta_model": float(
                 df_neutron.loc[df_neutron["id"] == "finger2022_beta_2.0MPa", "model_value"].iloc[0]
             ),
@@ -280,18 +283,20 @@ def run_out_of_sample_validation(
             "table_label_audit_note": sh["table_label_audit_note"],
         },
         "critical_and_supercritical_pdh": {
-            "p_c_exp_bar": 20.06235,
+            "p_c_exp_bar": pc_exp,
             "p_c_model_bar": pc_h,
-            "p_c_rel_err_pct": 100.0 * (pc_h - 20.06235) / 20.06235,
-            "supercritical_613K_7bar_exp": 0.020,
+            "p_c_model_critical_temperature_K": tc_h,
+            "p_c_experimental_critical_temperature_K": float(crit_by_id.loc["gillespie1936_pc_pdh", "T_K"]),
+            "p_c_rel_err_pct": 100.0 * (pc_h - pc_exp) / pc_exp,
+            "supercritical_613K_7bar_exp": c_sup_exp,
             "supercritical_613K_7bar_model": c_sup_613,
-            "supercritical_rel_err_pct": 100.0 * (c_sup_613 - 0.020) / 0.020,
+            "supercritical_rel_err_pct": 100.0 * (c_sup_613 - c_sup_exp) / c_sup_exp,
         },
         "diffusivity_isotope_effect": {
             "D_H_298K_m2_s": D_H_298,
             "D_D_298K_m2_s": D_D_298,
             "inverse_isotope_ratio_DD_over_DH_298K": D_D_298 / D_H_298,
-            "inverse_isotope_effect_verified": bool(D_D_298 > D_H_298),
+            "inverse_isotope_effect_predicted": bool(D_D_298 > D_H_298),
             "crossover_temperature_K": T_cross_K,
         },
     }

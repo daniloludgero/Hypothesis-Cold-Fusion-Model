@@ -1,6 +1,6 @@
 {
   "summary": {
-    "epistemic_scope": "Partial out-of-calibration validation of equilibrium thermodynamics (thermodynamics.py) and solid-state diffusivity (radial_diffusion.py) against primary peer-reviewed open-access measurements that were NOT used as calibration anchors. Does NOT validate pulsed electrochemical loading kinetics, gas recombination (eta_rec), or anomalous heat hypotheses (H1).",
+    "epistemic_scope": "Comparison of equilibrium thermodynamics and diffusivity barriers with curated literature values. Source transcriptions, isotope assignment, and independence of diffusion barriers require verification. Does NOT validate pulsed electrochemical loading kinetics, gas recombination (eta_rec), or anomalous heat hypotheses (H1).",
     "finger2022_360K": {
       "T_K": 360.0,
       "model_p_plat_bar": 0.8741945302484361,
@@ -19,23 +19,25 @@
       "H_fraction_in_hysteresis_band": 0.0,
       "D_mean_abs_err_vs_geomid_pct": 21.592696742667233,
       "H_mean_abs_err_vs_geomid_pct": 67.30937875237508,
-      "model_dH_D_kJ_mol": -35.399999904186856,
-      "model_dH_H_kJ_mol": -39.00000004406474,
-      "table_label_audit_note": "In Sharpe (2025) Table 1, the column header '% H2' is numerically inverted relative to the paper's own text and physics (the row labeled '0 % H2' has stronger enthalpy A_abs=-36.6 kJ/mol and lower pressure 0.015 bar at 20 C corresponding to pure H2, whereas '100 % H2' has A_abs=-33.7 kJ/mol and higher pressure 0.075 bar at 20 C corresponding to pure D2). We assign pure H2 and pure D2 according to the physical enthalpy/pressure ordering stated in Section V of Sharpe (2025) and document this Table 1 label inversion explicitly."
+      "model_dH_D_kJ_mol": -35.399999904186906,
+      "model_dH_H_kJ_mol": -39.00000004406477,
+      "table_label_audit_note": "Pending direct source verification, we hypothesize that in Sharpe (2025) Table 1 the column header '% H2' is numerically inverted relative to the paper's own text and physics (the row labeled '0 % H2' has stronger enthalpy A_abs=-36.6 kJ/mol and lower pressure 0.015 bar at 20 C corresponding to pure H2, whereas '100 % H2' has A_abs=-33.7 kJ/mol and higher pressure 0.075 bar at 20 C corresponding to pure D2). We tentatively assign pure H2 and pure D2 according to the physical enthalpy/pressure ordering stated in Section V of Sharpe (2025) and document this Table 1 label inversion explicitly."
     },
     "critical_and_supercritical_pdh": {
       "p_c_exp_bar": 20.06235,
       "p_c_model_bar": 33.2958997881013,
+      "p_c_model_critical_temperature_K": 565.0532747919325,
+      "p_c_experimental_critical_temperature_K": 568.45,
       "p_c_rel_err_pct": 65.9621120561714,
       "supercritical_613K_7bar_exp": 0.02,
-      "supercritical_613K_7bar_model": 0.029253725885860157,
-      "supercritical_rel_err_pct": 46.26862942930078
+      "supercritical_613K_7bar_model": 0.029253725885860154,
+      "supercritical_rel_err_pct": 46.268629429300766
     },
     "diffusivity_isotope_effect": {
       "D_H_298K_m2_s": 3.7421937281251714e-11,
       "D_D_298K_m2_s": 4.1829730119308194e-11,
       "inverse_isotope_ratio_DD_over_DH_298K": 1.1177863349224513,
-      "inverse_isotope_effect_verified": true,
+      "inverse_isotope_effect_predicted": true,
       "crossover_temperature_K": 360.3109503520346
     }
   },
@@ -54,7 +56,7 @@
       "rel_err_pct": 53.704188952006035,
       "z_score": 6.444502674240724,
       "unit": "D/Pd",
-      "status": "DISCREPANCY_EXPOSED"
+      "status": "OUTSIDE_3_REPORTED_COMPOSITION_SIGMA"
     },
     {
       "dataset": "finger2022_neutron_pdd_360k",
@@ -70,7 +72,7 @@
       "rel_err_pct": 14.388485447316274,
       "z_score": 1.1870500494035925,
       "unit": "D/Pd",
-      "status": "CONSISTENT_WITHIN_3SIGMA"
+      "status": "WITHIN_3_REPORTED_COMPOSITION_SIGMA"
     },
     {
       "dataset": "finger2022_neutron_pdd_360k",
@@ -86,7 +88,7 @@
       "rel_err_pct": -2.1513441492170586,
       "z_score": -2.409505447123106,
       "unit": "D/Pd",
-      "status": "CONSISTENT_WITHIN_3SIGMA"
+      "status": "WITHIN_3_REPORTED_COMPOSITION_SIGMA"
     },
     {
       "dataset": "finger2022_neutron_pdd_360k",
@@ -102,7 +104,7 @@
       "rel_err_pct": 18.65626419316074,
       "z_score": 19.464702308197708,
       "unit": "D/Pd",
-      "status": "DISCREPANCY_EXPOSED"
+      "status": "OUTSIDE_3_REPORTED_COMPOSITION_SIGMA"
     },
     {
       "dataset": "critical_and_supercritical_pdh",
@@ -161,9 +163,9 @@
       "observable": "c_supercritical",
       "exp_value": 0.02,
       "exp_sigma": NaN,
-      "model_value": 0.029253725885860157,
-      "abs_err": 0.009253725885860157,
-      "rel_err_pct": 46.26862942930078,
+      "model_value": 0.029253725885860154,
+      "abs_err": 0.009253725885860153,
+      "rel_err_pct": 46.268629429300766,
       "z_score": NaN,
       "unit": "H/Pd",
       "status": "DISCREPANCY_EXPOSED"
