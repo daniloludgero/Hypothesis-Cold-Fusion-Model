@@ -2,7 +2,7 @@
 
 Este relatório complementa [`docs/auditoria_medicoes_independentes.md`](auditoria_medicoes_independentes.md) executando testes reproduzíveis de partes isoladas do modelo contra medições experimentais publicadas em acesso aberto que **não foram usadas como âncoras de calibração** em `src/pdd_model/thermodynamics.py` ou `src/pdd_model/benchmarks.py`.
 
-**Escopo epistêmico explícito:** os resultados abaixo auditam exclusivamente a termodinâmica de equilíbrio (`thermodynamics.py`) e os parâmetros de difusão sólida (`radial_diffusion.py`). Eles **não** validam a cinética eletroquímica pulsada, a fração de recombinação (`eta_rec`), o balanço de gases em célula aberta nem qualquer hipótese de calor anômalo ($H_1$).
+**Escopo epistêmico explícito:** os resultados abaixo auditam exclusivamente a termodinâmica de equilíbrio (`thermodynamics.py`) e os parâmetros de difusão sólida (`transport.py`). Eles **não** validam a cinética eletroquímica pulsada, a fração de recombinação (`eta_rec`), o balanço de gases em célula aberta nem qualquer hipótese de calor anômalo ($H_1$).
 
 ## Fontes primárias independentes (acesso aberto, CC-BY 4.0)
 

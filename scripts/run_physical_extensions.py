@@ -41,7 +41,7 @@ def run_extensions() -> dict[str, Any]:
     radial_runs: dict[float, dict[str, Any]] = {}
     radial_rows: list[dict[str, Any]] = []
     for r_mm in radii_mm:
-        res = simulate_radial_1d(R_pd=r_mm * 1.0e-3, n_r=28, isotope="D", hypothesis="H1", seed=2026)
+        res = simulate_radial_1d(R_pd=r_mm * 1.0e-3, isotope="D", hypothesis="H1", seed=2026)
         radial_runs[r_mm] = res
         s = res["summary"]
         radial_rows.append({
@@ -220,7 +220,7 @@ def _write_latex_table(df_radial: pd.DataFrame, df_id: pd.DataFrame) -> None:
         r"\scriptsize",
         r"\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}",
         r"\toprule",
-        r"\multicolumn{8}{l}{\textbf{Part A: 1D Radial Parallel-Conductance $R/R_0$ Shunting Bias ($n_r=28$, 2~h pulsed $\mathrm{D_2O}$)}} \\",
+        r"\multicolumn{8}{l}{\textbf{Part A: resistance of a radially loaded rod and bias from inverting it as uniform (2~h pulsed $\mathrm{D_2O}$)}} \\",
         r"\midrule",
         r"$R_{\mathrm{Pd}}$ [mm] & $\tau_D(298\,\mathrm{K})$ [s] & $\max|\Delta c|$ & $(R/R_0)_{\mathrm{bulk}}^{\max}$ & $(R/R_0)_{\parallel}^{\max}$ & $\max|\Delta(R/R_0)|$ & $\max|\hat{c}_{\mathrm{naive}}-\bar{c}|$ & $\mathrm{RMSE}(\Delta c)$ \\",
         r"\midrule",
@@ -234,7 +234,7 @@ def _write_latex_table(df_radial: pd.DataFrame, df_id: pd.DataFrame) -> None:
 
     lines += [
         r"\midrule",
-        r"\multicolumn{8}{l}{\textbf{Part B: 5-Parameter Extended Practical Identifiability (Free $\eta_{\mathrm{rec}}$ and $dUA/dmL$)}} \\",
+        r"\multicolumn{8}{l}{\textbf{Part B: parameter uncertainty with recombination and conductance drift free}} \\",
         r"\midrule",
         r"Experimental Design & $\kappa(\mathrm{FIM})$ & RSE $k_{\mathrm{abs},0}$ [\%] & RSE $k_{\mathrm{des},0}$ [\%] & RSE $k_{\mathrm{pass,ox}}$ [\%] & SE $\eta_{\mathrm{rec}}$ & SE $\frac{dUA}{dmL}$ [$\frac{\mathrm{mW}}{\mathrm{K\,mL}}$] & VIF ($\eta_{\mathrm{rec}}, \frac{dUA}{dmL}$) \\",
         r"\midrule",

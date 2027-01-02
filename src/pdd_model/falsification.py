@@ -136,8 +136,12 @@ def calibrate_layer1_from_controls(
     true_params: ModelParams,
     base_pulse: PulseProtocol,
     seed: int = 2026,
+    fit_shells: int | None = None,
 ) -> dict[str, Any]:
     """Stage A: recover (C_th, UA) from a blank Joule heater run and (k_abs_0, k_des_0) from H2O.
+
+    `fit_shells` sets the radial resolution of the fitted model when it should differ
+    from the plant (1 fits the lumped model to a radial cell).
 
     Uses only conventional, non-anomalous control measurements with realistic sensor noise.
     """
@@ -193,7 +197,8 @@ def calibrate_layer1_from_controls(
     def _h2o_residuals(x: np.ndarray) -> np.ndarray:
         k_abs_try = float(10.0 ** x[0])
         k_des_try = float(10.0 ** x[1])
-        p_try = replace(true_params, C_th=C_th_hat, UA=UA_hat, k_abs_0=k_abs_try, k_des_0=k_des_try)
+        p_try = replace(true_params, C_th=C_th_hat, UA=UA_hat, k_abs_0=k_abs_try, k_des_0=k_des_try,
+                        n_shells=fit_shells or true_params.n_shells)
         sim_try = simulate_single(p_try, u_ctrl, isotope="H", hypothesis="H0", seed=seed + 3)
         rr_res = (sim_try["R_R0"][::stride] - obs_h2o["RR_meas"][::stride]) / 0.004
         t_res = (sim_try["T_K"][::stride] - obs_h2o["T_meas_K"][::stride]) / 0.025

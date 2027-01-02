@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{Calibration bias (mW) in held-out heater data: the constant power that each thermal model needs after the end of its calibration window. All input power is recorded, so the correct value is zero. Parentheses give the training error (K). Two-state models add a sensor that lags the heater.}
+\label{tab:heater_transfer}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrcccccc}
+\toprule
+& & \multicolumn{2}{c}{One state} & \multicolumn{4}{c}{Two states} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+Record & Window (s) & linear & radiation & linear & radiation & heater 2 & both \\
+\midrule
+SISO & 0--200 & $-113$ (1.36) & $-118$ (1.33) & $+54$ (0.18) & $+54$ (0.18) & -- & -- \\
+ & 0--300 & $-62$ (1.48) & $-62$ (1.48) & $+9$ (0.36) & $+4$ (0.31) & -- & -- \\
+ & 0--390 & $-37$ (1.72) & $-37$ (1.72) & $+5$ (0.33) & $+13$ (0.26) & -- & -- \\
+MIMO & 0--200 & $-107$ (1.09) & $-113$ (1.07) & $+184$ (0.10) & $+184$ (0.10) & $+64$ (0.09) & $+16$ (0.09) \\
+ & 0--300 & $-61$ (1.04) & $-74$ (1.04) & $+34$ (0.46) & $+22$ (0.37) & $-330$ (0.35) & $-169$ (0.34) \\
+ & 0--400 & $-42$ (1.05) & $-42$ (1.05) & $+25$ (0.48) & $+24$ (0.41) & $-105$ (0.36) & $-81$ (0.34) \\
+Long SISO & 0--505 & $+174$ (0.35) & $+146$ (0.33) & $+206$ (0.28) & $+206$ (0.28) & -- & -- \\
+ & 0--605 & $+105$ (0.50) & $+80$ (0.47) & $+127$ (0.50) & $+116$ (0.40) & -- & -- \\
+ & 0--705 & $+100$ (0.56) & $+80$ (0.50) & $+105$ (0.57) & $+84$ (0.51) & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

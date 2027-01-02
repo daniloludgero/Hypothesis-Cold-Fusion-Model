@@ -1,21 +1,21 @@
 \begin{table*}[htbp]
 \centering
-\caption{TCLab heater records \citep{park2020tclab}. The last four rows reuse one interval with different amounts of input power withheld. The verdict concerns residual power alone.}
+\caption{TCLab heater records \citep{park2020tclab}. One-state model; each row gives the calibration window. The last four rows reuse one interval with different amounts of heater~1 power withheld. The verdict concerns residual power alone.}
 \label{tab:real_timeseries}
 \scriptsize
 \setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}
 \toprule
-Real Hardware Benchmark & $C_{\mathrm{th}}$ [J/K] & $UA$ [mW/K] & $Q_{\mathrm{ex}}^{\mathrm{int}}$ [mW] & $\mathrm{SE}_{\mathrm{eff}}$ [mW] & $\rho_1$ ($N_{\mathrm{eff}}/N_b$) & $2\ln B_{10}$ & Verdict \\
+Record and calibration window & $C_{\mathrm{th}}$ [J/K] & $UA$ [mW/K] & $Q_{\mathrm{ex}}^{\mathrm{int}}$ [mW] & $\mathrm{SE}_{\mathrm{eff}}$ [mW] & $\rho_1$ ($N_{\mathrm{eff}}/N_b$) & $2\ln B_{10}$ & Verdict \\
 \midrule
-SISO Null (linear Stage A, 0-390 s) & 1.75 & 9.88 & $-38.7$ & 78.1 & 0.66 (1.83/9) & $-3.09$ & \texttt{CONTROL\_PASS} \\
-SISO Null (radiative Stage A, 0-390 s) & 1.75 & 6.66 & $-38.1$ & 80.2 & 0.67 (1.79/9) & $-3.01$ & \texttt{CONTROL\_PASS} \\
-MIMO Null (well-ID Stage A, 0-300 s) & 3.92 & 13.97 & $-49.7$ & 38.1 & 0.51 (6.13/19) & $-5.38$ & \texttt{CONTROL\_PASS} \\
-MIMO Ramp-only Trap (under-ID, 0-100 s) & 4.71 & 0.10 & $-379.8$ & 61.6 & 0.66 (6.87/33) & $-6.94$ & \texttt{CONTROL\_BIAS\_DETECTED} \\
-SISO 850 s Heat-only Trap (0-505 s) & 5.53 & 32.42 & $+170.2$ & 18.1 & -0.10 (17.00/17) & $+83.73$ & \texttt{CONTROL\_BIAS\_DETECTED} \\
-MIMO Steady $+$0 mW unrecorded (405-599 s) & 3.92 & 13.97 & $-28.6$ & 62.5 & 0.75 (1.68/12) & $-3.47$ & \texttt{CONTROL\_PASS} \\
-MIMO Steady $+$150 mW unrecorded (405-599 s) & 3.92 & 13.97 & $+121.4$ & 62.5 & 0.75 (1.68/12) & $+2.06$ & \texttt{INCONCLUSIVE} \\
-MIMO Steady $+$250 mW unrecorded (405-599 s) & 3.92 & 13.97 & $+221.4$ & 62.5 & 0.75 (1.68/12) & $+10.40$ & \texttt{H1\_SUPPORTED} \\
-MIMO Steady $+$350 mW unrecorded (405-599 s) & 3.92 & 13.97 & $+321.4$ & 62.5 & 0.75 (1.68/12) & $+23.50$ & \texttt{H1\_SUPPORTED} \\
+SISO, linear loss (fit 0-390 s) & 1.75 & 9.88 & $-38.7$ & 78.1 & 0.66 (1.83/9) & $-2.67$ & \texttt{CONTROL\_PASS} \\
+SISO, radiative loss (fit 0-390 s) & 1.75 & 6.66 & $-38.1$ & 80.2 & 0.67 (1.79/9) & $-2.63$ & \texttt{CONTROL\_PASS} \\
+MIMO (fit 0-300 s) & 3.92 & 13.97 & $-49.7$ & 38.1 & 0.51 (6.13/19) & $-4.73$ & \texttt{CONTROL\_PASS} \\
+MIMO, heating ramp only (fit 0-100 s) & 4.71 & 0.10 & $-379.8$ & 61.6 & 0.66 (6.87/33) & $-3.10$ & \texttt{CONTROL\_BIAS\_DETECTED} \\
+Long SISO, heating only (fit 0-505 s) & 5.53 & 32.42 & $+170.2$ & 18.1 & -0.10 (17.00/17) & $+27.53$ & \texttt{CONTROL\_BIAS\_DETECTED} \\
+MIMO 405-599 s, 0 mW withheld & 3.92 & 13.97 & $-28.6$ & 62.5 & 0.75 (1.68/12) & $-2.99$ & \texttt{CONTROL\_PASS} \\
+MIMO 405-599 s, 150 mW withheld & 3.92 & 13.97 & $+121.4$ & 62.5 & 0.75 (1.68/12) & $+1.32$ & \texttt{INCONCLUSIVE} \\
+MIMO 405-599 s, 250 mW withheld & 3.92 & 13.97 & $+221.4$ & 62.5 & 0.75 (1.68/12) & $+2.84$ & \texttt{INCONCLUSIVE} \\
+MIMO 405-599 s, 350 mW withheld & 3.92 & 13.97 & $+321.4$ & 62.5 & 0.75 (1.68/12) & $+3.41$ & \texttt{INCONCLUSIVE} \\
 \bottomrule
 \end{tabular}}
 \end{table*}

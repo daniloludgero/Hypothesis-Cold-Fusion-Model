@@ -162,10 +162,10 @@ def _write_latex_table(res: dict) -> None:
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
-        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{radial\\_diffusion.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$).}",
+        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{transport.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$).}",
         "  \\label{tab:out_of_sample}",
         "  \\footnotesize",
-        "  \\begin{tabular}{@{}lcccccc@{}}",
+        "  \\resizebox{\\linewidth}{!}{\\begin{tabular}{@{}lcccccc@{}}",
         "    \\toprule",
         "    Observable (source) & Iso. & Condition & Exp. & Model & Rel.\\ err. & Status \\\\",
         "    \\midrule",
@@ -251,7 +251,7 @@ def _write_latex_table(res: dict) -> None:
             "Within 5\\%",
         ),
         "    \\bottomrule",
-        "  \\end{tabular}",
+        "  \\end{tabular}}",
         "\\end{table}",
         "",
     ]

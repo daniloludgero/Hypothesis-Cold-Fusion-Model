@@ -293,17 +293,18 @@ def plot_fig4_sobol_sensitivity_paradox(sens: dict[str, Any], out_dir: Path) -> 
     ax.barh(ys + h / 2, st_sd, height=h, color=PURPLE, label=r"$S_T$ on $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$")
     ax.set_yticks(ys)
     ax.set_yticklabels([labels_map[p] for p in order_sd])
-    ax.set_xlabel(r"Saltelli--Sobol total index $S_T$")
+    ax.set_xlabel(r"Saltelli–Sobol total index $S_T$")
     ax.set_title(r"(b) Resolving the $\sigma_t$ Paradox")
     ax.legend(frameon=True, loc="lower right", fontsize=7.4)
 
-    # (c) Controlled timing-jitter sweep (near-boundary vs robust)
+    # (c) Controlled timing-jitter sweep on both sides of the crossing boundary
     ax = axes[2]
     df_j = sens["df_jitter"]
     ax2 = ax.twinx()
     for reg, color, ls, lbl in [
-        ("near_boundary", ORANGE, "-", "Near-boundary"),
-        ("robust", GREEN, "--", "Robust regime"),
+        ("near_boundary", ORANGE, "-", "just below boundary"),
+        ("above_boundary", PURPLE, "-", "just above"),
+        ("robust", GREEN, "--", "far above"),
     ]:
         sub = df_j[df_j["regime"] == reg]
         ax.plot(sub["sigma_t_s"], sub["P_cross"], "o", ls=ls, color=color, lw=1.8, ms=4.5, label=f"$P_{{\\mathrm{{cross}}}}$ ({lbl})")
@@ -316,7 +317,7 @@ def plot_fig4_sobol_sensitivity_paradox(sens: dict[str, Any], out_dir: Path) -> 
     ax.set_title(r"(c) Stress Test vs. Timing Jitter $\sigma_t$")
     lines1, lab1 = ax.get_legend_handles_labels()
     lines2, lab2 = ax2.get_legend_handles_labels()
-    ax.legend(lines1 + lines2, lab1 + lab2, frameon=True, loc="center left", fontsize=6.9)
+    ax.legend(lines1 + lines2, lab1 + lab2, frameon=True, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=6.9)
 
     fig.tight_layout(w_pad=1.7)
     _save_fig(fig, out_dir, "fig4_sobol_sensitivity_paradox")

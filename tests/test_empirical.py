@@ -98,7 +98,8 @@ def test_empirical_stage_a_and_b_blind_discrimination(tmp_path: Path):
     audit_pos = audit_stage_b_empirical(d2o_pos_run, cal)
     assert audit_pos.verdict in ("H1_SUPPORTED", "H1_SUPPORTED_CHECK_RECOMBINATION")
     assert audit_pos.two_ln_B10 > 6.0
-    assert audit_pos.Q_ex_integral_W > 0.5
+    # The recovered mean power must match the prescribed one, not merely be positive.
+    assert abs(audit_pos.Q_ex_integral_W - float(np.mean(sim_pos["Q_anom"]))) < 0.03
 
 
 def test_archival_literature_audit_benchmarks(tmp_path: Path):
@@ -130,20 +131,42 @@ def test_real_hardware_tclab_stage_a_and_b_audit():
     by_name = {r["benchmark"]: r for r in res["summary_rows"]}
 
     # Well-identified SISO & MIMO blind null controls must pass despite colored noise
-    assert by_name["SISO Null (linear Stage A, 0-390 s)"]["verdict"] == "CONTROL_PASS"
-    assert by_name["SISO Null (radiative Stage A, 0-390 s)"]["verdict"] == "CONTROL_PASS"
-    assert by_name["MIMO Null (well-ID Stage A, 0-300 s)"]["verdict"] == "CONTROL_PASS"
+    assert by_name["SISO, linear loss (fit 0-390 s)"]["verdict"] == "CONTROL_PASS"
+    assert by_name["SISO, radiative loss (fit 0-390 s)"]["verdict"] == "CONTROL_PASS"
+    assert by_name["MIMO (fit 0-300 s)"]["verdict"] == "CONTROL_PASS"
 
     # Calibration-envelope traps must be flagged by the blank-control gate
-    assert by_name["MIMO Ramp-only Trap (under-ID, 0-100 s)"]["verdict"] == "CONTROL_BIAS_DETECTED"
-    assert by_name["SISO 850 s Heat-only Trap (0-505 s)"]["verdict"] == "CONTROL_BIAS_DETECTED"
-    assert by_name["SISO 850 s Heat-only Trap (0-505 s)"]["Q_ex_integral_mW"] > 100.0
+    assert by_name["MIMO, heating ramp only (fit 0-100 s)"]["verdict"] == "CONTROL_BIAS_DETECTED"
+    assert by_name["Long SISO, heating only (fit 0-505 s)"]["verdict"] == "CONTROL_BIAS_DETECTED"
+    assert by_name["Long SISO, heating only (fit 0-505 s)"]["Q_ex_integral_mW"] > 100.0
 
-    # Real-noise positive-control curve transitions cleanly from CONTROL_PASS -> H1_SUPPORTED
-    assert by_name["MIMO Steady +0 mW unrecorded (405-599 s)"]["verdict"] == "CONTROL_PASS"
-    assert by_name["MIMO Steady +250 mW unrecorded (405-599 s)"]["verdict"] == "H1_SUPPORTED"
-    assert by_name["MIMO Steady +250 mW unrecorded (405-599 s)"]["two_ln_B10"] > 10.0
+    # With the noise variance estimated from 1.7 effective blocks, withheld power is
+    # recovered as an estimate but does not reach strong evidence.
+    null, large = by_name["MIMO 405-599 s, 0 mW withheld"], by_name["MIMO 405-599 s, 250 mW withheld"]
+    assert null["verdict"] == "CONTROL_PASS"
+    assert abs(large["Q_ex_integral_mW"] - null["Q_ex_integral_mW"] - 250.0) < 1.0e-6
+    assert large["n_eff"] < 2.0
+    assert null["two_ln_B10"] < large["two_ln_B10"] < 6.0
 
+    # Sensor lag explains most of the training error on the short record, but no thermal
+    # model removes the bias on the long one.
+    transfer = mod.run_transfer_comparison()
+    rmse = {(r.split_s, r.model): r.train_rmse_K for r in transfer if r.record == "SISO"}
+    assert rmse[(300.0, "two_state")] < 0.35 * rmse[(300.0, "one_state")]
+    assert min(r.bias_W for r in transfer if r.record == "Long SISO") > 0.05
+
+
+def test_bayes_factor_penalizes_small_effective_samples():
+    import numpy as np
+    from pdd_model.empirical import _halfnormal_bayes_factor
+
+    q = np.array([0.18, 0.22, 0.20, 0.19, 0.21, 0.20])
+    many = _halfnormal_bayes_factor(np.tile(q, 50), 0.1, 300.0)[0]
+    many_known = _halfnormal_bayes_factor(np.tile(q, 50), 0.1, 300.0, known_variance=True)[0]
+    few = _halfnormal_bayes_factor(q, 0.1, 2.0)[0]
+    few_known = _halfnormal_bayes_factor(q, 0.1, 2.0, known_variance=True)[0]
+    assert few < few_known
+    assert many > 50.0 and many_known > many
 
 
 def test_empirical_power_accounts_for_hydrogen_retained_in_metal():

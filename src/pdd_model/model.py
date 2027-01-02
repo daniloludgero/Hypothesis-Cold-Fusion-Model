@@ -1,7 +1,7 @@
 """SI-grounded coupled electrochemical, defect, passivation, and calorimetric model.
 
 State vector y(t):
-    c(t)          : Interstitial loading ratio X/Pd in (0, 1)
+    c(r, t)       : Interstitial loading ratio X/Pd in (0, 1), on radial shells
     theta_pass(t) : Surface passivation coverage fraction in [0, 1]
     Df(t)         : Normalized structural defect density (dislocations/vacancies) in [0, 1]
     T(t)          : Effective isoperibol calorimeter temperature [K]
@@ -13,7 +13,7 @@ equations and pulse-edge timing jitter generation, ensuring agreement to machine
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import math
 from typing import Any
 
@@ -23,17 +23,24 @@ from .charge_balance import recombination_current
 from .constants import (
     DEFAULT_A_PD,
     DEFAULT_C_TH,
+    DEFAULT_CATHODE_LENGTH_M,
+    DEFAULT_CATHODE_RADIUS_M,
     DEFAULT_N_PD,
     DEFAULT_T_BATH_K,
     DEFAULT_UA,
     FARADAY,
+    M_PD,
     Q_DET_W,
     R_GAS,
+    RHO_PD,
     T_REF_K,
     T_ZERO_C_K,
     get_isotope_props,
 )
-from .thermodynamics import effective_chemical_potential, resistance_ratio
+from .thermodynamics import effective_chemical_potential
+from .transport import DiffusivityParams, diffusion_modes, parallel_resistance_ratio, phi1
+
+_DIFFUSIVITY = DiffusivityParams()
 
 
 @dataclass
@@ -110,12 +117,25 @@ class ModelParams:
     # Numerical integration & operational window criteria
     t_end: float = 7200.0               # s (2 hours)
     dt: float = 2.0                     # s integration step
+    n_shells: int = 32                  # radial shells in the cathode; 1 gives the lumped model
+    R_pd: float = DEFAULT_CATHODE_RADIUS_M  # m cathode radius used for diffusion
+    D_scale: float = 1.0                # multiplier on the bulk diffusivity
     Q_det: float = Q_DET_W              # W detection threshold (3 * sigma_Q)
     sustain_s: float = 120.0            # s required duration above Q_det for threshold crossing
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize parameters to a plain dictionary."""
         return asdict(self)
+
+
+def with_cathode_radius(params: ModelParams, R_pd: float, L_pd: float = DEFAULT_CATHODE_LENGTH_M) -> ModelParams:
+    """Return params with radius, active area and Pd inventory of a rod of the given size."""
+    return replace(
+        params,
+        R_pd=R_pd,
+        A_pd=2.0 * math.pi * R_pd * L_pd,
+        n_pd=RHO_PD * math.pi * R_pd**2 * L_pd / M_PD,
+    )
 
 
 def _sigmoid(z: np.ndarray | float) -> np.ndarray | float:
@@ -187,8 +207,34 @@ def _build_pulse_train_batch(
     return j_arr
 
 
+def _diffuse(
+    shells: np.ndarray,
+    mean_rate: np.ndarray,
+    T_K: np.ndarray,
+    p_dict: dict[str, np.ndarray],
+    isotope: str,
+    dt: float,
+) -> np.ndarray:
+    """Advance shell loadings by dt for a surface flux that fills the rod at `mean_rate`."""
+    lam, to_shell, to_modal, weights = diffusion_modes(shells.shape[1])
+    if shells.shape[1] == 1:
+        return shells + dt * mean_rate[:, None]
+    D_X = p_dict["D_scale"] * _DIFFUSIVITY.diffusivity(T_K, isotope)
+    z = (dt * D_X / p_dict["R_pd"] ** 2)[:, None] * lam[None, :]
+    modal = (shells @ to_modal.T) * np.exp(z)
+    modal += dt * mean_rate[:, None] * phi1(z) * (to_modal[:, -1] / weights[-1])
+    return modal @ to_shell.T
+
+
+def _shell_rate(shells, mean_rate, T_K, p_dict, isotope, dt) -> np.ndarray:
+    """Local loading rate in each shell, averaged over one step at the current flux."""
+    if shells.shape[1] == 1:
+        return mean_rate[:, None]
+    return (_diffuse(shells, mean_rate, T_K, p_dict, isotope, dt) - shells) / dt
+
+
 def _rhs_vec(
-    c: np.ndarray,
+    shells: np.ndarray,
     theta_pass: np.ndarray,
     Df: np.ndarray,
     T: np.ndarray,
@@ -200,9 +246,15 @@ def _rhs_vec(
     j_low_ref: np.ndarray,
     heater_power: np.ndarray | float = 0.0,
     dV_mL: np.ndarray | float = 0.0,
+    dt: float = 2.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Vectorized right-hand side shared identically by simulate_single and simulate_batch."""
-    c_safe = np.clip(c, 1.0e-6, 1.0 - 1.0e-6)
+    """Vectorized right-hand side shared identically by simulate_single and simulate_batch.
+
+    `shells` is the radial loading, shape (n_batch, n_shells), surface last. Uptake,
+    desorption and defect generation see the surface loading. The returned dc_dt is
+    the rate of the volume-averaged loading.
+    """
+    c_safe = np.clip(shells[:, -1], 1.0e-6, 1.0 - 1.0e-6)
     tp_safe = np.clip(theta_pass, 0.0, 1.0)
     df_safe = np.clip(Df, 0.0, 1.0)
     T_safe = np.clip(T, 250.0, 420.0)
@@ -252,11 +304,15 @@ def _rhs_vec(
 
     # Anomalous thermal source (strictly 0 under H0 or H2O control)
     if hypothesis == "H1" and iso_props["delta_D"] > 0.0:
-        gate_c = _sigmoid((c_safe - p_dict["c_crit"]) / p_dict["delta_c"])
-        gate_J = _sigmoid((np.abs(dc_dt) - p_dict["J_crit"]) / p_dict["delta_J"])
+        # Loading and loading-rate gates act locally and are averaged over shell volume.
+        weights = diffusion_modes(shells.shape[1])[3]
+        local_rate = _shell_rate(shells, dc_dt, T_safe, p_dict, isotope, dt)
+        gate_c = _sigmoid((shells - p_dict["c_crit"][:, None]) / p_dict["delta_c"][:, None])
+        gate_J = _sigmoid((np.abs(local_rate) - p_dict["J_crit"][:, None]) / p_dict["delta_J"][:, None])
+        window = (gate_c * gate_J) @ weights
         df_ratio = np.maximum(df_safe, 1.0e-8) / p_dict["Df_star"]
         gate_df = df_ratio * np.exp(1.0 - df_ratio)
-        Q_anom = p_dict["Q0"] * gate_c * gate_J * gate_df * theta_act
+        Q_anom = p_dict["Q0"] * window * gate_df * theta_act
     else:
         Q_anom = np.zeros_like(c_safe)
 
@@ -272,7 +328,7 @@ def _params_to_batch_dict(params_list: list[ModelParams]) -> dict[str, np.ndarra
         "k_abs_0", "k_des_0", "E_a_abs", "E_a_des", "j_ref", "j0_ec", "alpha_ec", "mu_surf0", "mu_ref",
         "beta_1", "beta_2", "gamma_crack", "k_def_phase", "k_def_load", "k_anneal_0", "E_a_ann",
         "k_pass_ox", "E_a_pass", "lambda_off", "k_depass", "sigma_proc",
-        "Q0", "c_crit", "delta_c", "J_crit", "delta_J", "Df_star",
+        "R_pd", "D_scale", "Q0", "c_crit", "delta_c", "J_crit", "delta_J", "Df_star",
         "c0", "theta_pass0", "Df0", "T0", "Q_det", "sustain_s",
     ]
     return {k: np.array([getattr(p, k) for p in params_list], dtype=float) for k in keys}
@@ -355,7 +411,12 @@ def simulate_batch(
     if np.any(p_dict["sigma_proc"] != 0.0):
         raise ValueError("sigma_proc is unsupported by the charge-conserving energy balance; use pulse timing jitter instead")
 
-    c = p_dict["c0"].copy()
+    shell_counts = {int(p.n_shells) for p in p_list}
+    if len(shell_counts) != 1:
+        raise ValueError("all runs in a batch must use the same n_shells")
+    n_shells = shell_counts.pop()
+    w_vol = diffusion_modes(n_shells)[3]
+    c = np.repeat(p_dict["c0"][:, None], n_shells, axis=1)
     tp = p_dict["theta_pass0"].copy()
     df = p_dict["Df0"].copy()
     T = p_dict["T0"].copy()
@@ -367,7 +428,7 @@ def simulate_batch(
     E_heater = np.zeros(n_batch, dtype=float)
 
     # Running summary trackers
-    c_max = c.copy()
+    c_max = c @ w_vol
     T_max = T.copy()
     Q_anom_max = np.zeros(n_batch, dtype=float)
     Q_anom_sum = np.zeros(n_batch, dtype=float)
@@ -380,7 +441,7 @@ def simulate_batch(
     dc_abs_sum = np.zeros(n_batch, dtype=float)
 
     if record_traces:
-        c_tr = np.empty((n_steps, n_batch), dtype=float)
+        c_tr = np.empty((n_steps, n_batch, n_shells), dtype=float)
         tp_tr = np.empty((n_steps, n_batch), dtype=float)
         df_tr = np.empty((n_steps, n_batch), dtype=float)
         T_tr = np.empty((n_steps, n_batch), dtype=float)
@@ -400,12 +461,12 @@ def simulate_batch(
         ji = j_mat[i]
         hpi = hp[i] if hp is not None else 0.0
         dc1, dtp1, ddf1, dT1, V1, Pc1, Ps1, Qa1 = _rhs_vec(
-            c, tp, df, T, ji, p_dict, iso, iso_props, hyp, j_low_ref, hpi, dV_mL
+            c, tp, df, T, ji, p_dict, iso, iso_props, hyp, j_low_ref, hpi, dV_mL, dt
         )
         dV1 = -((ji * p_dict["A_pd"] - recombination_current(ji * p_dict["A_pd"], dc1, p_dict["n_pd"], p_dict["eta_rec"])) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
 
         # Update summaries at time t[i]
-        c_max = np.maximum(c_max, c)
+        c_max = np.maximum(c_max, c @ w_vol)
         T_max = np.maximum(T_max, T)
         Q_anom_max = np.maximum(Q_anom_max, Qa1)
         Q_anom_sum += Qa1
@@ -440,14 +501,14 @@ def simulate_batch(
         # RK2 / Heun step
         j_next = j_mat[i + 1]
         hp_next = hp[i + 1] if hp is not None else 0.0
-        c_pred = np.clip(c + dt * dc1, 1.0e-6, 1.0 - 1.0e-6)
+        c_pred = np.clip(_diffuse(c, dc1, T, p_dict, iso, dt), 1.0e-6, 1.0 - 1.0e-6)
         tp_pred = np.clip(tp + dt * dtp1, 0.0, 1.0)
         df_pred = np.clip(df + dt * ddf1, 0.0, 1.0)
         T_pred = np.clip(T + dt * dT1, 250.0, 420.0)
         dV_pred = dV_mL + dt * dV1
 
         dc2, dtp2, ddf2, dT2, _, Pc2, Ps2, Qa2 = _rhs_vec(
-            c_pred, tp_pred, df_pred, T_pred, j_next, p_dict, iso, iso_props, hyp, j_low_ref, hp_next, dV_pred
+            c_pred, tp_pred, df_pred, T_pred, j_next, p_dict, iso, iso_props, hyp, j_low_ref, hp_next, dV_pred, dt
         )
         dV2 = -((j_next * p_dict["A_pd"] - recombination_current(j_next * p_dict["A_pd"], dc2, p_dict["n_pd"], p_dict["eta_rec"])) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
 
@@ -456,7 +517,7 @@ def simulate_batch(
         # The discrete loading increment cannot exceed the charge supplied.
         charge_increment = 0.5 * dt * (np.maximum(ji, 0.0) + np.maximum(j_next, 0.0)) * p_dict["A_pd"] / (FARADAY * p_dict["n_pd"])
         loading_increment = np.minimum(0.5 * dt * (dc1 + dc2), charge_increment)
-        c = np.clip(c + loading_increment, 1.0e-6, 1.0 - 1.0e-6)
+        c = np.clip(_diffuse(c, loading_increment / dt, 0.5 * (T + T_pred), p_dict, iso, dt), 1.0e-6, 1.0 - 1.0e-6)
         tp = np.clip(tp + 0.5 * dt * (dtp1 + dtp2), 0.0, 1.0)
         df = np.clip(df + 0.5 * dt * (ddf1 + ddf2), 0.0, 1.0)
         T = np.clip(T + 0.5 * dt * (dT1 + dT2), 250.0, 420.0)
@@ -479,7 +540,7 @@ def simulate_batch(
     energy_rel_err = np.abs(E_in_total - E_out_total) / np.maximum(np.abs(E_conv) + np.abs(E_heater), 1.0)
 
     out: dict[str, Any] = {
-        "c_final": c,
+        "c_final": c @ w_vol,
         "c_max": c_max,
         "theta_pass_final": tp,
         "Df_final": df,
@@ -499,7 +560,8 @@ def simulate_batch(
         "dc_abs_mean": dc_abs_sum / n_steps,
     }
     if record_traces:
-        RR_tr = np.asarray(resistance_ratio(c_tr, T_tr, isotope=iso), dtype=float)
+        c_mean = c_tr @ w_vol
+        RR_tr = parallel_resistance_ratio(c_tr, T_tr, w_vol, isotope=iso)
         out["traces"] = {
             "t": t,
             "j": j_mat,
@@ -508,7 +570,10 @@ def simulate_batch(
             "I_gas": np.maximum(I_tr - FARADAY * p_dict["n_pd"] * dc_tr, 0.0),
             "delta_volume_mL": dV_tr,
             "V": V_tr,
-            "c": c_tr,
+            "c": c_mean,
+            "c_surf": c_tr[:, :, -1],
+            "c_core": c_tr[:, :, 0],
+            "c_shells": c_tr,
             "theta_pass": tp_tr,
             "Df": df_tr,
             "T_K": T_tr,
@@ -546,7 +611,7 @@ def simulate_single(
     )
     single: dict[str, Any] = {k: (bool(v[0]) if v.dtype == bool else float(v[0])) for k, v in res.items() if k != "traces"}
     for k, arr in res["traces"].items():
-        single[k] = arr[:, 0] if arr.ndim == 2 else arr.copy()
+        single[k] = arr[:, 0] if arr.ndim >= 2 else arr.copy()
     single["x_obs"] = single["Q_anom"] / params.Q_det
     single["isotope"] = isotope.upper()
     single["hypothesis"] = hypothesis.upper()

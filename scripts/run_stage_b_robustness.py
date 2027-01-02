@@ -71,13 +71,13 @@ def _cases() -> list[tuple[str, str, float, float]]:
         cases += [("UA", mode, d, 0.0) for d in (0.005, 0.01, 0.02, 0.03, 0.05)]
         cases += [("evaporation", mode, 5.0e-4, 0.0)]
     cases += [("C_th", "shared", 0.02, 0.0), ("R_sol", "shared", 0.05, 0.0)]
-    for q0 in (0.10, 0.20, 0.30, 0.45):
+    for q0 in (0.20, 0.30, 0.45, 0.60, 0.90, 1.20):
         cases += [("none", "shared", 0.0, q0), ("eta_rec", "shared", 0.13, q0), ("UA", "shared", 0.03, q0)]
     # Errors that hide heat instead of creating it.
-    cases += [("UA", "shared", -0.03, 0.20), ("UA", "between", -0.01, 0.20), ("eta_rec", "between", -0.03, 0.20)]
+    cases += [("UA", "shared", -0.03, 0.60), ("UA", "between", -0.01, 0.60), ("eta_rec", "between", -0.03, 0.60)]
     # Large errors, well outside the calibration prior.
     cases += [(kind, mode, size, 0.0) for kind, size in (("eta_rec", 0.28), ("UA", 0.10)) for mode in ("shared", "between")]
-    cases += [("eta_rec", "shared", 0.28, 0.20), ("UA", "shared", 0.10, 0.20)]
+    cases += [("eta_rec", "shared", 0.28, 0.60), ("UA", "shared", 0.10, 0.60)]
     return cases
 
 
@@ -167,7 +167,7 @@ def _figure(df: pd.DataFrame, stem: Path) -> None:
                  & np.isclose(df["size"], size)].sort_values("q0_true_W")
         ms = {"none": 11, "eta_rec": 7, "UA": 3}[kind]
         ax.plot(sub.q0_true_W, 100 * sub.detection_rate, "-o", color=color, ms=ms, label=label)
-    ax.set_title("(c) Detection rate, paired rule (curves coincide)")
+    ax.set_title("(c) Detection rate, paired rule")
     ax.set_xlabel(r"Source amplitude $Q_0$ (W)")
     ax.set_ylabel("Detection rate (%)")
     ax.set_ylim(-4, 104)

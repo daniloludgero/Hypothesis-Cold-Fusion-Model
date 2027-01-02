@@ -28,8 +28,8 @@
       "p_c_model_bar": 33.2958997881013,
       "p_c_rel_err_pct": 65.9621120561714,
       "supercritical_613K_7bar_exp": 0.02,
-      "supercritical_613K_7bar_model": 0.029253725885860157,
-      "supercritical_rel_err_pct": 46.26862942930078
+      "supercritical_613K_7bar_model": 0.029253725885860154,
+      "supercritical_rel_err_pct": 46.268629429300766
     },
     "diffusivity_isotope_effect": {
       "D_H_298K_m2_s": 3.7421937281251714e-11,
@@ -161,9 +161,9 @@
       "observable": "c_supercritical",
       "exp_value": 0.02,
       "exp_sigma": NaN,
-      "model_value": 0.029253725885860157,
-      "abs_err": 0.009253725885860157,
-      "rel_err_pct": 46.26862942930078,
+      "model_value": 0.029253725885860154,
+      "abs_err": 0.009253725885860153,
+      "rel_err_pct": 46.268629429300766,
       "z_score": NaN,
       "unit": "H/Pd",
       "status": "DISCREPANCY_EXPOSED"

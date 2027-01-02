@@ -264,10 +264,10 @@ def run_sensitivity_suite(
     ])
     sci_check_ok = bool(np.all(np.isfinite(sci_check.total_order)))
 
-    # 3. Controlled timing-jitter sweep at near-boundary vs robust operating points (single batch)
+    # 3. Controlled timing-jitter sweep just below and just above the crossing boundary, and far inside it
     sigma_grid = np.array([0.0, 2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0])
-    boundary_params = replace(bp, c_crit=0.85)
-    boundary_pulse = replace(bu, j_on=2400.0, duty=0.25, period_s=240.0)
+    below_pulse = replace(bu, j_on=3500.0, duty=0.44, period_s=240.0)
+    above_pulse = replace(bu, j_on=3500.0, duty=0.46, period_s=240.0)
     robust_params = replace(bp, UA=0.28)
     robust_pulse = replace(bu, j_on=3750.0, duty=0.68, period_s=180.0)
 
@@ -275,7 +275,8 @@ def run_sensitivity_suite(
     j_u_list: list[PulseProtocol] = []
     j_meta: list[tuple[str, float]] = []
     for regime_name, r_params, r_pulse in [
-        ("near_boundary", boundary_params, boundary_pulse),
+        ("near_boundary", bp, below_pulse),
+        ("above_boundary", bp, above_pulse),
         ("robust", robust_params, robust_pulse),
     ]:
         for sig in sigma_grid:
@@ -331,6 +332,7 @@ def run_sensitivity_suite(
     sub_tm = df_sobol[df_sobol["output"] == "T_max_C_E"].set_index("parameter")
     sub_rk = df_rank.set_index("parameter")
     j_nb = df_jitter[df_jitter["regime"] == "near_boundary"]
+    j_ab = df_jitter[df_jitter["regime"] == "above_boundary"]
 
     summary = {
         "n_mc": n_mc,
@@ -341,6 +343,10 @@ def run_sensitivity_suite(
         "sigma_t_spearman_Q_ex_mean": float(sub_rk.loc["sigma_t", "spearman_Q_ex_mean"]),
         "sigma_t_ST_Q_ex_mean_E": float(sub_qm.loc["sigma_t", "ST"]),
         "sigma_t_ST_Q_ex_mean_SD": float(sub_sd.loc["sigma_t", "ST"]),
+        "sigma_t_ST_SD_low": float(sub_sd.loc["sigma_t", "ST_low"]),
+        "sigma_t_ST_SD_high": float(sub_sd.loc["sigma_t", "ST_high"]),
+        "c_crit_ST_Q_ex_mean_E": float(sub_qm.loc["c_crit", "ST"]),
+        "k_pass_ox_ST_Q_ex_mean_E": float(sub_qm.loc["k_pass_ox", "ST"]),
         "sigma_t_top_ST_SD_rank": int((sub_sd["ST"] > sub_sd.loc["sigma_t", "ST"]).sum() + 1),
         "UA_ST_T_max_C": float(sub_tm.loc["UA", "ST"]),
         "j_on_ST_T_max_C": float(sub_tm.loc["j_on", "ST"]),
@@ -350,6 +356,13 @@ def run_sensitivity_suite(
         "jitter_nb_sd_at_30": float(j_nb.loc[j_nb["sigma_t_s"] == 30.0, "Q_ex_mean_SD"].iloc[0]),
         "jitter_nb_pcross_at_0": float(j_nb.loc[j_nb["sigma_t_s"] == 0.0, "P_cross"].iloc[0]),
         "jitter_nb_pcross_at_30": float(j_nb.loc[j_nb["sigma_t_s"] == 30.0, "P_cross"].iloc[0]),
+        "jitter_nb_mean_at_0": float(j_nb.loc[j_nb["sigma_t_s"] == 0.0, "Q_ex_mean_E"].iloc[0]),
+        "jitter_nb_mean_at_30": float(j_nb.loc[j_nb["sigma_t_s"] == 30.0, "Q_ex_mean_E"].iloc[0]),
+        "jitter_nb_pcross_max": float(j_nb["P_cross"].max()),
+        "jitter_nb_sigma_at_pcross_max": float(j_nb.loc[j_nb["P_cross"].idxmax(), "sigma_t_s"]),
+        "jitter_nb_peak_at_0": float(j_nb.loc[j_nb["sigma_t_s"] == 0.0, "Q_ex_max_E"].iloc[0]),
+        "jitter_above_pcross_at_0": float(j_ab.loc[j_ab["sigma_t_s"] == 0.0, "P_cross"].iloc[0]),
+        "jitter_above_pcross_at_30": float(j_ab.loc[j_ab["sigma_t_s"] == 30.0, "P_cross"].iloc[0]),
         "cooling_T_max_at_min_UA": float(df_cooling["T_max_C_E"].iloc[0]),
         "cooling_T_max_at_max_UA": float(df_cooling["T_max_C_E"].iloc[-1]),
     }

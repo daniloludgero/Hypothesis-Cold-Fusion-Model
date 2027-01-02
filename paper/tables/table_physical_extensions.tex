@@ -5,24 +5,24 @@
 \scriptsize
 \setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}
 \toprule
-\multicolumn{8}{l}{\textbf{Part A: 1D Radial Parallel-Conductance $R/R_0$ Shunting Bias ($n_r=28$, 2~h pulsed $\mathrm{D_2O}$)}} \\
+\multicolumn{8}{l}{\textbf{Part A: resistance of a radially loaded rod and bias from inverting it as uniform (2~h pulsed $\mathrm{D_2O}$)}} \\
 \midrule
 $R_{\mathrm{Pd}}$ [mm] & $\tau_D(298\,\mathrm{K})$ [s] & $\max|\Delta c|$ & $(R/R_0)_{\mathrm{bulk}}^{\max}$ & $(R/R_0)_{\parallel}^{\max}$ & $\max|\Delta(R/R_0)|$ & $\max|\hat{c}_{\mathrm{naive}}-\bar{c}|$ & $\mathrm{RMSE}(\Delta c)$ \\
 \midrule
-0.25 & 1494 & 0.592 & 2.0088 & 1.9866 & 0.0359 & 0.0612 & 0.0075 \\
-0.50 & 5977 & 0.744 & 2.0439 & 1.9867 & 0.0936 & 0.0994 & 0.0252 \\
-1.00 & 23906 & 0.834 & 2.1415 & 2.0444 & 0.1327 & 0.1395 & 0.0565 \\
-1.50 & 53789 & 0.790 & 2.2277 & 2.1394 & 0.1249 & 0.1394 & 0.0660 \\
-2.00 & 95626 & 0.678 & 2.2723 & 2.2361 & 0.0507 & 0.1554 & 0.0276 \\
+0.25 & 1494 & 0.598 & 2.0091 & 1.9843 & 0.0348 & 0.0902 & 0.0125 \\
+0.50 & 5977 & 0.747 & 2.0416 & 1.9887 & 0.0861 & 0.1167 & 0.0275 \\
+1.00 & 23906 & 0.835 & 2.1405 & 2.0489 & 0.1182 & 0.1352 & 0.0536 \\
+1.50 & 53789 & 0.798 & 2.2274 & 2.1428 & 0.1108 & 0.1300 & 0.0611 \\
+2.00 & 95626 & 0.686 & 2.2598 & 2.2284 & 0.0483 & 0.1666 & 0.0273 \\
 \midrule
-\multicolumn{8}{l}{\textbf{Part B: 5-Parameter Extended Practical Identifiability (Free $\eta_{\mathrm{rec}}$ and $dUA/dmL$)}} \\
+\multicolumn{8}{l}{\textbf{Part B: parameter uncertainty with recombination and conductance drift free}} \\
 \midrule
 Experimental Design & $\kappa(\mathrm{FIM})$ & RSE $k_{\mathrm{abs},0}$ [\%] & RSE $k_{\mathrm{des},0}$ [\%] & RSE $k_{\mathrm{pass,ox}}$ [\%] & SE $\eta_{\mathrm{rec}}$ & SE $\frac{dUA}{dmL}$ [$\frac{\mathrm{mW}}{\mathrm{K\,mL}}$] & VIF ($\eta_{\mathrm{rec}}, \frac{dUA}{dmL}$) \\
 \midrule
-3-param Pulsed V+T+R/R0 (fixed nuisances) & 301.6 & 0.98 & 0.98 & 0.08 & --- & --- & --- \\
-5-param Pulsed V+T+R/R0 (eta\_rec, dUA/dmL free) & 2606.8 & 1.01 & 1.01 & 0.10 & 0.0019 & 0.02 & 13.5, 13.3 \\
-5-param Steady-DC V+T+R/R0 (eta\_rec, dUA/dmL free) & 1212.2 & 1.54 & 1.55 & 0.23 & 0.0009 & 0.01 & 9.9, 9.0 \\
-5-param Pulsed T-only (eta\_rec, dUA/dmL free) & 3.09e+05 & 91.16 & 72.21 & 1.34 & 0.0070 & 0.03 & 48.0, 13.9 \\
+3-param Pulsed V+T+R/R0 (fixed nuisances) & 5045.6 & 3.75 & 4.23 & 0.08 & --- & --- & --- \\
+5-param Pulsed V+T+R/R0 (eta\_rec, dUA/dmL free) & 6915.1 & 3.86 & 4.35 & 0.11 & 0.0018 & 0.01 & 13.7, 12.0 \\
+5-param Steady-DC V+T+R/R0 (eta\_rec, dUA/dmL free) & 8935.2 & 3.96 & 4.74 & 0.24 & 0.0010 & 0.01 & 11.7, 9.6 \\
+5-param Pulsed T-only (eta\_rec, dUA/dmL free) & 2.92e+06 & 297.82 & 188.91 & 5.52 & 0.0212 & 0.05 & 467.3, 37.2 \\
 \bottomrule
 \end{tabular}}
 \end{table*}

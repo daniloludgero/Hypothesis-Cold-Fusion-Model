@@ -9,7 +9,7 @@
   },
   "summary_rows": [
     {
-      "benchmark": "SISO Null (linear Stage A, 0-390 s)",
+      "benchmark": "SISO, linear loss (fit 0-390 s)",
       "dataset": "tclab_siso_step_test.csv",
       "C_th_hat_J_K": 1.7460982709217425,
       "UA_hat_W_K": 0.009878144564899183,
@@ -20,12 +20,12 @@
       "rho1": 0.661336970314765,
       "n_eff": 1.834647227882753,
       "n_blocks": 9,
-      "two_ln_B10": -3.0868572995152674,
+      "two_ln_B10": -2.671171877420075,
       "cop_apparent": 0.9301536868559234,
       "verdict": "CONTROL_PASS"
     },
     {
-      "benchmark": "SISO Null (radiative Stage A, 0-390 s)",
+      "benchmark": "SISO, radiative loss (fit 0-390 s)",
       "dataset": "tclab_siso_step_test.csv",
       "C_th_hat_J_K": 1.753975819087167,
       "UA_hat_W_K": 0.006661935888283612,
@@ -36,12 +36,12 @@
       "rho1": 0.668603080333502,
       "n_eff": 1.7874666013455744,
       "n_blocks": 9,
-      "two_ln_B10": -3.0134494197751933,
+      "two_ln_B10": -2.626686170429751,
       "cop_apparent": 0.9311215442024138,
       "verdict": "CONTROL_PASS"
     },
     {
-      "benchmark": "MIMO Null (well-ID Stage A, 0-300 s)",
+      "benchmark": "MIMO (fit 0-300 s)",
       "dataset": "tclab_mimo_energy_balance.txt",
       "C_th_hat_J_K": 3.9194391843388074,
       "UA_hat_W_K": 0.013970287366265597,
@@ -52,12 +52,12 @@
       "rho1": 0.5123560082321186,
       "n_eff": 6.12635900089452,
       "n_blocks": 19,
-      "two_ln_B10": -5.378613425637877,
+      "two_ln_B10": -4.7342321065753925,
       "cop_apparent": 0.8971362434291237,
       "verdict": "CONTROL_PASS"
     },
     {
-      "benchmark": "MIMO Ramp-only Trap (under-ID, 0-100 s)",
+      "benchmark": "MIMO, heating ramp only (fit 0-100 s)",
       "dataset": "tclab_mimo_energy_balance.txt",
       "C_th_hat_J_K": 4.70885593269627,
       "UA_hat_W_K": 0.00010000000000004958,
@@ -68,12 +68,12 @@
       "rho1": 0.6554825545437165,
       "n_eff": 6.867529753698248,
       "n_blocks": 33,
-      "two_ln_B10": -6.935851086456632,
+      "two_ln_B10": -3.102973125372143,
       "cop_apparent": 0.23894671834257786,
       "verdict": "CONTROL_BIAS_DETECTED"
     },
     {
-      "benchmark": "SISO 850 s Heat-only Trap (0-505 s)",
+      "benchmark": "Long SISO, heating only (fit 0-505 s)",
       "dataset": "tclab_siso_long_850s.csv",
       "C_th_hat_J_K": 5.53299023945249,
       "UA_hat_W_K": 0.03242079729418126,
@@ -84,12 +84,12 @@
       "rho1": -0.10217886695398956,
       "n_eff": 17.0,
       "n_blocks": 17,
-      "two_ln_B10": 83.73355784809196,
+      "two_ln_B10": 27.53374016007456,
       "cop_apparent": 1.8678190498259026,
       "verdict": "CONTROL_BIAS_DETECTED"
     },
     {
-      "benchmark": "MIMO Steady +0 mW unrecorded (405-599 s)",
+      "benchmark": "MIMO 405-599 s, 0 mW withheld",
       "dataset": "tclab_mimo_energy_balance.txt",
       "C_th_hat_J_K": 3.9194391843388074,
       "UA_hat_W_K": 0.013970287366265597,
@@ -100,12 +100,12 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": -3.469153618085468,
+      "two_ln_B10": -2.9876669500421857,
       "cop_apparent": NaN,
       "verdict": "CONTROL_PASS"
     },
     {
-      "benchmark": "MIMO Steady +150 mW unrecorded (405-599 s)",
+      "benchmark": "MIMO 405-599 s, 150 mW withheld",
       "dataset": "tclab_mimo_energy_balance.txt",
       "C_th_hat_J_K": 3.9194391843388074,
       "UA_hat_W_K": 0.013970287366265597,
@@ -116,12 +116,12 @@
       "rho1": 0.7537710844785394,
       "n_eff": 1.6847962726766492,
       "n_blocks": 12,
-      "two_ln_B10": 2.064285241387177,
+      "two_ln_B10": 1.320369929818134,
       "cop_apparent": NaN,
       "verdict": "INCONCLUSIVE"
     },
     {
-      "benchmark": "MIMO Steady +250 mW unrecorded (405-599 s)",
+      "benchmark": "MIMO 405-599 s, 250 mW withheld",
       "dataset": "tclab_mimo_energy_balance.txt",
       "C_th_hat_J_K": 3.9194391843388074,
       "UA_hat_W_K": 0.013970287366265597,
@@ -132,12 +132,12 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": 10.399568317908725,
+      "two_ln_B10": 2.835569749678219,
       "cop_apparent": NaN,
-      "verdict": "H1_SUPPORTED"
+      "verdict": "INCONCLUSIVE"
     },
     {
-      "benchmark": "MIMO Steady +350 mW unrecorded (405-599 s)",
+      "benchmark": "MIMO 405-599 s, 350 mW withheld",
       "dataset": "tclab_mimo_energy_balance.txt",
       "C_th_hat_J_K": 3.9194391843388074,
       "UA_hat_W_K": 0.013970287366265597,
@@ -148,9 +148,9 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": 23.495400493099414,
+      "two_ln_B10": 3.4105049703804777,
       "cop_apparent": NaN,
-      "verdict": "H1_SUPPORTED"
+      "verdict": "INCONCLUSIVE"
     }
   ],
   "positive_control_curve": [
@@ -161,7 +161,8 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": -3.469153618085468,
+      "two_ln_B10": -2.9876669500421857,
+      "two_ln_B10_known_variance": -3.469153618085468,
       "verdict": "CONTROL_PASS"
     },
     {
@@ -171,7 +172,8 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": -2.2505378687222004,
+      "two_ln_B10": -2.0382515322921533,
+      "two_ln_B10_known_variance": -2.2505378687222004,
       "verdict": "CONSISTENT_WITH_H0"
     },
     {
@@ -181,7 +183,8 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": -0.4917933105349408,
+      "two_ln_B10": -0.08551545573858821,
+      "two_ln_B10_known_variance": -0.4917933105349408,
       "verdict": "INCONCLUSIVE"
     },
     {
@@ -191,7 +194,8 @@
       "rho1": 0.7537710844785394,
       "n_eff": 1.6847962726766492,
       "n_blocks": 12,
-      "two_ln_B10": 2.064285241387177,
+      "two_ln_B10": 1.320369929818134,
+      "two_ln_B10_known_variance": 2.064285241387177,
       "verdict": "INCONCLUSIVE"
     },
     {
@@ -201,7 +205,8 @@
       "rho1": 0.7537710844785394,
       "n_eff": 1.6847962726766492,
       "n_blocks": 12,
-      "two_ln_B10": 5.651978309813226,
+      "two_ln_B10": 2.238308994450043,
+      "two_ln_B10_known_variance": 5.6519783098132255,
       "verdict": "INCONCLUSIVE"
     },
     {
@@ -211,8 +216,9 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": 10.399568317908725,
-      "verdict": "H1_SUPPORTED"
+      "two_ln_B10": 2.835569749678219,
+      "two_ln_B10_known_variance": 10.399568317908727,
+      "verdict": "INCONCLUSIVE"
     },
     {
       "hidden_mW": 300,
@@ -221,8 +227,9 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": 16.34536349700639,
-      "verdict": "H1_SUPPORTED"
+      "two_ln_B10": 3.207777524452363,
+      "two_ln_B10_known_variance": 16.34536349700639,
+      "verdict": "INCONCLUSIVE"
     },
     {
       "hidden_mW": 350,
@@ -231,8 +238,9 @@
       "rho1": 0.7537710844785392,
       "n_eff": 1.6847962726766499,
       "n_blocks": 12,
-      "two_ln_B10": 23.495400493099414,
-      "verdict": "H1_SUPPORTED"
+      "two_ln_B10": 3.4105049703804777,
+      "two_ln_B10_known_variance": 23.495400493099414,
+      "verdict": "INCONCLUSIVE"
     }
   ]
 }

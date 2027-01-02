@@ -41,29 +41,31 @@
 
 
 \begin{abstract}
-A positive calorimetric residual in a pulsed palladium--deuterium cell can arise from an incomplete account of sorption or heat loss. We ask how well a control-calibrated model can distinguish these effects from a hypothetical source of heat that depends on loading, loading rate, structural defects, and surface activity. We combine hydride thermodynamics, electrical resistance, and a calorimetric energy balance, then test the inference procedure on simulated cells and examine calibration errors in independent electrical heater records.
+A positive calorimetric residual in a pulsed palladium--deuterium cell can arise from an incomplete account of sorption or heat loss. We ask how well a control-calibrated model can distinguish these effects from a hypothetical source of heat that depends on loading, loading rate, structural defects, and surface activity. The model couples hydride thermodynamics, radial diffusion in the cathode, electrical resistance, and a calorimetric energy balance. We test the inference on simulated cells and examine calibration errors in electrical heater records.
 
-At each of two prescribed signal levels, the decision rule detected the source in all \MetricFalsifNrep{} simulations. No null or light-water control met both detection criteria. The rule uses measured current and voltage, integrates over uncertainty in recombination and heat loss, and conditions on a paired light-water control. A rule with model voltage and fixed calibration constants reported a source in every source-free run after a 2\% error in conductance, whereas the paired rule reported none in the same test. The paired rule still failed when the recombination fraction changed by 0.18 or more between the control and the test run. In a separate heater record, calibration on heating alone produced an apparent excess of 170.2~mW during cooling. An earlier uptake law exceeded the charge available during the first 2~s by a factor of 18.4. We impose a charge ceiling and account for gas availability in recombination. The corrected simulations remain conditional on the assumed insertion efficiency and gas balance. The results identify checks for future experiments. They provide no experimental evidence of anomalous heat in palladium--deuterium cells.
+Diffusion across the 1~mm cathode takes \MetricRadTauDh{}~h, longer than the 2~h run, so the treatment of loading matters. A model with uniform loading predicts \MetricLumpRatio{} times the source power of the radial model. Fitted to a simulated radial control, it misestimates the absorption rate by half and then misses a 0.45~W source in every run. With the radial model, the decision rule detected sources of 0.45 and 1.20~W in all \MetricFalsifNrep{} simulations each and raised no false alarm in the null and light-water scenarios. The rule uses measured current and voltage, integrates over uncertainty in recombination and heat loss, and conditions on a paired light-water control. It did not detect 0.30~W, and it reported a source in every source-free run when evaporation occurred in the test cell but not in its control.
+
+In one of three heater records with known input power, every thermal model and calibration window we tried left an apparent excess of 80 to 206~mW. Adding sensor lag reduced the training error but did not remove that bias. These simulations remain conditional on the assumed diffusivity, insertion efficiency, and gas balance. The results identify checks for future experiments. They provide no experimental evidence of anomalous heat in palladium--deuterium cells.
 
 \end{abstract}
 
-\noindent\textbf{Keywords:} palladium--deuterium; pulsed electrochemistry; isoperibol calorimetry; Redlich--Kister--Lacher thermodynamics; falsifiability; Bayes factors; Saltelli--Sobol sensitivity; stochastic timing jitter.
+\noindent\textbf{Keywords:} palladium--deuterium; pulsed electrochemistry; isoperibol calorimetry; Redlich--Kister--Lacher thermodynamics; radial diffusion; falsifiability; Bayes factors; Saltelli--Sobol sensitivity; stochastic timing jitter.
 
 \section{Introduction}
 When a pulsed electrochemical cell warms, how much of the temperature rise can be attributed to electrical dissipation, gas recombination, and uptake of deuterium by palladium? This accounting problem has shaped the debate over excess heat since the first report in heavy water \citep{fleischmann1989electrochemically} and subsequent unsuccessful replications \citep{lewis1989searches,berlinguette2019revisiting}; \citet{storms2007science} reviews the literature from a position favourable to the effect. A useful test must specify how to estimate each contribution and how to recognize a failure of the calibration.
 
 Electrochemical loading depends on the state of the metal and its environment \citep{benck2019producing,higashino2026electrochemical}. Loading can also affect deuterium fusion rates in targets irradiated by a keV beam \citep{chen2025electrochemical}. That experiment supplies incident particles with an external beam. Its results do not establish a nuclear source of heat in an electrochemical cell.
 
-We compare a conventional heat balance with a model that adds a deuterium-specific source over a restricted range of operating conditions. Three questions guide the analysis. Can the inference procedure recover a prescribed signal? Can a conventional heater produce a similar residual when calibration is incomplete? Can the applied current supply the loading trajectory assumed by the model? We use simulated cells, published summary data, and laboratory heater records to address different parts of these questions.
+We compare a conventional heat balance with a model that adds a deuterium-specific source over a restricted range of operating conditions. Four questions guide the analysis. Can the inference procedure recover a prescribed signal? Does it need to resolve the loading profile inside the cathode? Can a conventional heater produce a similar residual when calibration is incomplete? Can the applied current supply the loading trajectory assumed by the model? We use simulated cells, published summary data, and laboratory heater records to address different parts of these questions.
 
 \section{Physical model}
 
 \subsection{Cell geometry and state variables}
 We model a benchtop isoperibol cell with a cylindrical polycrystalline Pd cathode (radius $1.0\;\mathrm{mm}$, length $3.0\;\mathrm{cm}$, active area $A_{\mathrm{Pd}}=1.885\times 10^{-4}\;\mathrm{m^2}$, bulk molar inventory $n_{\mathrm{Pd}}=0.01065\;\mathrm{mol}$). The state vector is
 \begin{equation}
-  \mathbf{y}(t) = \bigl[\,c(t),\; \theta_{\mathrm{pass}}(t),\; D_f(t),\; T(t),\; E_{\mathrm{ex}}(t)\,\bigr]^\top,
+  \mathbf{y}(t) = \bigl[\,c(r,t),\; \theta_{\mathrm{pass}}(t),\; D_f(t),\; T(t),\; E_{\mathrm{ex}}(t)\,\bigr]^\top,
 \end{equation}
-where $c(t)\in(0,1)$ is the bulk atomic loading fraction ($\mathrm{D/Pd}$ or $\mathrm{H/Pd}$), $\theta_{\mathrm{pass}}(t)\in[0,1]$ is the fraction of passivated/oxidized surface sites (so the active fraction is $\theta_{\mathrm{act}}=1-\theta_{\mathrm{pass}}$), $D_f(t)\in[0,1]$ is the normalized structural defect density (dislocations and vacancy complexes), $T(t)$ is the effective calorimeter temperature (K), and $E_{\mathrm{ex}}(t)$ is the cumulative anomalous thermal energy (J).
+where $c(r,t)\in(0,1)$ is the local atomic loading fraction ($\mathrm{D/Pd}$ or $\mathrm{H/Pd}$) at radius $r$, with surface value $c_s$ and volume mean $\bar c$, $\theta_{\mathrm{pass}}(t)\in[0,1]$ is the fraction of passivated/oxidized surface sites (so the active fraction is $\theta_{\mathrm{act}}=1-\theta_{\mathrm{pass}}$), $D_f(t)\in[0,1]$ is the normalized structural defect density (dislocations and vacancy complexes), $T(t)$ is the effective calorimeter temperature (K), and $E_{\mathrm{ex}}(t)$ is the cumulative anomalous thermal energy (J).
 
 \subsection{Redlich--Kister--Lacher thermodynamics and Maxwell coexistence}
 Following the classical lattice-gas theory of \citet{lacher1937theoretical} and the review of \citet{flanagan1991palladium}, the molar free energy of interstitial isotope $X\in\{\mathrm{D},\mathrm{H}\}$ per mole of Pd sites is written as a Redlich--Kister--Lacher expansion:
@@ -91,13 +93,18 @@ Below the critical temperature $T_c$, Eq.~\eqref{eq:chem_pot} exhibits a non-mon
 with $\mu_X(c_\alpha,T)=\mu_X(c_\beta,T)=\mu_{\mathrm{plat}}(T)$. We set the effective chemical potential $\mu_X^{\mathrm{eff}}(c,T)=\mu_{\mathrm{plat}}(T)$ inside the two-phase gap $c_\alpha(T) < c < c_\beta(T)$, and $\mu_X(c,T)$ elsewhere. Consistent with \citet{lasser1983solubility}, the calibrated parameters preserve a nearly isotope-independent entropy term ($\Delta S_{\mathrm{D}}^\circ=-57.14$ vs.\ $\Delta S_{\mathrm{H}}^\circ=-57.63\;\mathrm{J\,mol^{-1}\,K^{-1}}$) while placing the isotopic stability difference in the enthalpy term ($\Delta H_{\mathrm{D}}^\circ=-9.76$ vs.\ $\Delta H_{\mathrm{H}}^\circ=-11.52\;\mathrm{kJ\,mol^{-1}}$).
 
 \subsection{Electrical resistance and loading}
-To relate bulk loading $c(t)$ to an electrical measurement, we map $(c,T)$ to the standard four-probe resistance ratio $R/R_0$ using piecewise cubic Hermite interpolation (PCHIP) anchored to the published Pd--D and Pd--H calibration landmarks compiled by \citet{mckubre2006resistivity}:
+To relate loading to an electrical measurement, we map $(c,T)$ to the standard four-probe resistance ratio $R/R_0$ using piecewise cubic Hermite interpolation (PCHIP) anchored to the published Pd--D and Pd--H calibration landmarks compiled by \citet{mckubre2006resistivity}:
 \begin{equation}
   \frac{R}{R_0}(c,T) = \left.\frac{R}{R_0}\right|_{298.15\,\mathrm{K}}^{\!(X)}\!(c)\;
   \bigl[1 + \alpha_R(c)\,(T - 298.15)\bigr],
   \qquad \alpha_R(c)=3.8\times 10^{-3}\,(1 - 0.45c)\;\mathrm{K^{-1}}.
 \end{equation}
-Because $R/R_0$ peaks near $c\approx 0.74$--$0.75$ and decreases on the $\beta$-phase branch, the package provides explicit branch-aware inversion $\hat{c}=f^{-1}(R/R_0, T)$ for experimental analysis.
+Because $R/R_0$ peaks near $c\approx 0.74$--$0.75$ and decreases on the $\beta$-phase branch, the package provides explicit branch-aware inversion $\hat{c}=f^{-1}(R/R_0, T)$ for experimental analysis. For axial current through a radially loaded rod, the shells conduct in parallel and the measured ratio is
+\begin{equation}
+  (R/R_0)_\parallel=\Bigl[\textstyle\sum_i w_i/(R/R_0)(c_i,T)\Bigr]^{-1},
+  \label{eq:parallel}
+\end{equation}
+where $w_i$ is the volume fraction of shell $i$.
 
 \subsection{Current pulses and timing jitter}
 The cathode is driven by a periodic galvanostatic pulse train with on-phase current density $j_{\mathrm{on}}$, low-phase bias $j_{\mathrm{low}}$, period $\tau$, and duty cycle $d$. We perturb the switching times in cycle $k$ with Gaussian timing errors of standard deviation $\sigma_t$.
@@ -110,17 +117,26 @@ The cathode is driven by a periodic galvanostatic pulse train with on-phase curr
 We fix the first onset at zero, enforce $t_{\mathrm{on},k}<t_{\mathrm{off},k}<t_{\mathrm{on},k+1}$, and round the switching times to the integration grid. These constraints can change the distribution of realized pulse widths at large $\sigma_t$.
 
 \subsection{Loading, passivation, and defect kinetics}
-Interstitial uptake is driven by the imbalance between the effective surface electrochemical potential $\mu_{\mathrm{surf}}=\mu_{\mathrm{surf},0} + \alpha_{\mathrm{ec}} RT \ln(1 + j/j_0)\,\theta_{\mathrm{act}}$ and the bulk potential $\mu_X^{\mathrm{eff}}(c,T)$:
+Uptake at the surface is driven by the imbalance between the effective surface electrochemical potential $\mu_{\mathrm{surf}}=\mu_{\mathrm{surf},0} + \alpha_{\mathrm{ec}} RT \ln(1 + j/j_0)\,\theta_{\mathrm{act}}$ and the potential $\mu_X^{\mathrm{eff}}(c_s,T)$ of the metal at the surface:
 \begin{equation}
   \begin{aligned}
-  \frac{dc}{dt}={}&\min\!\left\{k_{\mathrm{abs}}(T)\,\theta_{\mathrm{act}}\,\phi_{\mathrm{trap}}(D_f)\,\frac{j}{j_{\mathrm{ref}}}\,(1-c)^2\,
+  \frac{d\bar c}{dt}={}&\min\!\left\{k_{\mathrm{abs}}(T)\,\theta_{\mathrm{act}}\,\phi_{\mathrm{trap}}(D_f)\,\frac{j}{j_{\mathrm{ref}}}\,(1-c_s)^2\,
   \sigma\!\left(\frac{\mu_{\mathrm{surf}}-\mu_X^{\mathrm{eff}}}{RT}\right),\frac{I}{F n_{\mathrm{Pd}}}\right\} \\
-  &- k_{\mathrm{des}}(T)\,\psi_{\mathrm{degas}}(D_f)\,c\,
+  &- k_{\mathrm{des}}(T)\,\psi_{\mathrm{degas}}(D_f)\,c_s\,
   \exp\!\left(\frac{\mu_X^{\mathrm{eff}}-\mu_{\mathrm{ref}}}{2RT}\right),
   \end{aligned}
   \label{eq:dc_dt}
 \end{equation}
-The minimum imposes a ceiling of one inserted atom per electron for nonnegative cathodic current. This ceiling assumes a maximum insertion efficiency of one and does not determine the actual fraction of current reaching the metal. Here $\sigma(z)=(1+e^{-z})^{-1}$ and Arrhenius temperature dependencies govern $k_{\mathrm{abs}}(T)$, $k_{\mathrm{des}}(T)$, $k_{\mathrm{anneal}}(T)$, and $k_{\mathrm{pass}}(T)$ \citep{kataoka2024predictive}. Structural defects play a dual role \citep{fukai1994superabundant}: moderate densities aid trapping via $\phi_{\mathrm{trap}}(D_f)=(1+\beta_1 D_f)/(1+\beta_2 D_f^2)$, while excessive densities accelerate degassing via $\psi_{\mathrm{degas}}(D_f)=1+\gamma_{\mathrm{crack}} D_f^2$.
+where $\mu_X^{\mathrm{eff}}$ is evaluated at $c_s$. The minimum imposes a ceiling of one inserted atom per electron for nonnegative cathodic current. This ceiling assumes a maximum insertion efficiency of one and does not determine the actual fraction of current reaching the metal. Here $\sigma(z)=(1+e^{-z})^{-1}$ and Arrhenius temperature dependencies govern $k_{\mathrm{abs}}(T)$, $k_{\mathrm{des}}(T)$, $k_{\mathrm{anneal}}(T)$, and $k_{\mathrm{pass}}(T)$ \citep{kataoka2024predictive}. Structural defects play a dual role \citep{fukai1994superabundant}: moderate densities aid trapping via $\phi_{\mathrm{trap}}(D_f)=(1+\beta_1 D_f)/(1+\beta_2 D_f^2)$, while excessive densities accelerate degassing via $\psi_{\mathrm{degas}}(D_f)=1+\gamma_{\mathrm{crack}} D_f^2$.
+
+The atoms that enter spread inward by diffusion,
+\begin{equation}
+  \frac{\partial c}{\partial t}=\frac{D_X(T)}{r}\frac{\partial}{\partial r}\!\left(r\frac{\partial c}{\partial r}\right),\qquad
+  \left.\frac{\partial c}{\partial r}\right|_{r=0}=0,\qquad
+  D_X\left.\frac{\partial c}{\partial r}\right|_{r=R_{\mathrm{Pd}}}=\frac{R_{\mathrm{Pd}}}{2}\frac{d\bar c}{dt},
+  \label{eq:diffusion}
+\end{equation}
+with Arrhenius diffusivities from the literature \citep{flanagan1991palladium,lasser1983solubility}. We use 32 concentric shells, graded so that the outermost is 0.5\% of the radius thick. Equation~\eqref{eq:diffusion} is Fickian with a loading-independent coefficient. It does not represent a moving $\alpha/\beta$ boundary or the thermodynamic factor that slows or speeds diffusion near the two-phase region. In the limit $D_X\to\infty$ the profile is flat and the model reduces to a single lumped loading, which we keep as a comparison.
 
 Surface passivation evolves as a bounded balance between oxidative/blocking growth (enhanced during low-current off-phases by factor $\lambda_{\mathrm{off}}$) and cathodic reduction:
 \begin{equation}
@@ -129,10 +145,10 @@ Surface passivation evolves as a bounded balance between oxidative/blocking grow
   - k_{\mathrm{depass}}\,\frac{j}{j_{\mathrm{ref}}}\,\theta_{\mathrm{pass}}.
   \label{eq:dtp_dt}
 \end{equation}
-Defect density tracks lattice-misfit strain generated when crossing the $\alpha/\beta$ miscibility gap (weighted by a Gaussian $w_{\alpha\beta}(c)=\exp[-\frac{1}{2}((c-0.31)/0.22)^2]$) plus slow loading damage, opposed by thermally activated annealing:
+Defect density tracks lattice-misfit strain generated when crossing the $\alpha/\beta$ miscibility gap (weighted by a Gaussian $w_{\alpha\beta}(c_s)=\exp[-\frac{1}{2}((c_s-0.31)/0.22)^2]$) plus slow loading damage, opposed by thermally activated annealing:
 \begin{equation}
   \frac{dD_f}{dt}
-  = \bigl(k_{\mathrm{def,phase}}\,w_{\alpha\beta}(c)\,|\dot{c}| + k_{\mathrm{def,load}}\,c\bigr)(1-D_f)^2
+  = \bigl(k_{\mathrm{def,phase}}\,w_{\alpha\beta}(c_s)\,|\dot{\bar c}| + k_{\mathrm{def,load}}\,c_s\bigr)(1-D_f)^2
   - k_{\mathrm{anneal}}(T)\,D_f.
   \label{eq:ddf_dt}
 \end{equation}
@@ -146,13 +162,13 @@ Cell voltage follows Butler--Volmer activation plus ohmic resistance modulated b
 \end{equation}
 where $I=jA_{\mathrm{Pd}}$ and the thermoneutral potentials are $E_{\mathrm{th,D}}=1.527\;\mathrm{V}$ and $E_{\mathrm{th,H}}=1.481\;\mathrm{V}$. We take the sorption enthalpy relative to gaseous $X_2$ and account for the full electrolysis enthalpy before adding sorption. The current-equivalent recombination rate and conventional heat are
 \begin{equation}
- I_{\mathrm{rec}}=\eta_{\mathrm{rec}}\min\!\left\{I,\max\!\left[0,I-Fn_{\mathrm{Pd}}\dot c\right]\right\},\quad
+ I_{\mathrm{rec}}=\eta_{\mathrm{rec}}\min\!\left\{I,\max\!\left[0,I-Fn_{\mathrm{Pd}}\dot{\bar c}\right]\right\},\quad
  P_{\mathrm{conv}}=IV_{\mathrm{cell}}-(I-I_{\mathrm{rec}})E_{\mathrm{th},X}.
  \label{eq:recomb}
 \end{equation}
 The hydrogen available for recombination accounts for net uptake and desorption, while oxygen is limited by the applied current. The model assumes an open cell without gas storage, external gas supply, or competing anodic reactions. The parameter $\eta_{\mathrm{rec}}\in[0,1]$ is the fraction of the instantaneous stoichiometrically available gas pairs that recombines. This parameterization needs experimental validation. Exothermic absorption and endothermic desorption contribute
 \begin{equation}
-  P_{\mathrm{sorp}}(t) = (-\Delta H_{\mathrm{abs},X})\,n_{\mathrm{Pd}}\,\frac{dc}{dt},
+  P_{\mathrm{sorp}}(t) = (-\Delta H_{\mathrm{abs},X})\,n_{\mathrm{Pd}}\,\frac{d\bar c}{dt},
 \end{equation}
 with $\Delta H_{\mathrm{abs,D}}=-17.7\;\mathrm{kJ\,mol^{-1}\,D}$ and $\Delta H_{\mathrm{abs,H}}=-19.5\;\mathrm{kJ\,mol^{-1}\,H}$. The energy balance of the calorimeter is then
 \begin{equation}
@@ -167,15 +183,16 @@ Both hypotheses use the same conventional heat balance.
   \item Under $\mathcal H_0$, $Q_{\mathrm{anom}}(t)=0$ throughout the run.
   \item Under $\mathcal H_1$, an additional source of scale $Q_0$ depends on the isotope ($\delta_{\mathrm D}=1$, $\delta_{\mathrm H}=0$), loading, loading rate, defect density, and active surface fraction.
   \begin{equation}
-    Q_{\mathrm{anom}}(t) = \delta_X\,Q_0\,
-    \sigma\!\left(\frac{c-c_{\mathrm{crit}}}{\Delta c}\right)\,
-    \sigma\!\left(\frac{|\dot{c}|-J_{\mathrm{crit}}}{\Delta J}\right)\,
+    Q_{\mathrm{anom}}(t) = \delta_X\,Q_0
+    \left[\sum_i w_i\,
+    \sigma\!\left(\frac{c_i-c_{\mathrm{crit}}}{\Delta c}\right)
+    \sigma\!\left(\frac{|\dot{c}_i|-J_{\mathrm{crit}}}{\Delta J}\right)\right]
     \left[\frac{D_f}{D_f^*}\exp\!\left(1-\frac{D_f}{D_f^*}\right)\right]\,
     \theta_{\mathrm{act}}.
     \label{eq:Q_anom}
   \end{equation}
 \end{itemize}
-The sigmoid factors describe smooth transitions. At steady loading the rate factor is $\sigma(-J_{\mathrm{crit}}/\Delta J)=\sigma(-3)\simeq0.047$. Thus steady loading suppresses the source without forcing it to vanish. At the nominal $Q_0=1.20$~W, the other factors are at most unity, so steady loading bounds the modeled source by 0.057~W. A transient under constant current could still exceed that bound.
+The loading and rate factors act on the local loading $c_i$ of each shell and are averaged over the cathode volume. Defect density and active fraction describe the cathode as a whole. The sigmoid factors describe smooth transitions. At steady loading the rate factor is $\sigma(-J_{\mathrm{crit}}/\Delta J)=\sigma(-3)\simeq0.047$. Thus steady loading suppresses the source without forcing it to vanish. At the nominal $Q_0=1.20$~W, the other factors are at most unity, so steady loading bounds the modeled source by 0.057~W. A transient under constant current could still exceed that bound.
 
 We count a \emph{crossing} when modeled power stays at or above $Q_{\mathrm{det}}=0.15$~W for 120~s, using a nominal noise scale of 50~mW. We denote the fraction of runs meeting this condition by $P_{\mathrm{cross}}$. A \emph{detection} instead depends on a statistical fit to the observations. Neither event follows from the time average alone.
 
@@ -183,7 +200,7 @@ We count a \emph{crossing} when modeled power stays at or above $Q_{\mathrm{det}
 We separate calibration from evaluation \citep{kennedy2001bayesian,sung2024review}.
 \begin{enumerate}[leftmargin=1.8em]
   \item In Stage~A, we fit $C_{\mathrm{th}}$ and $UA$ to the response of a 3~W heater with zero cell current. We then estimate $k_{\mathrm{abs},0}$ and $k_{\mathrm{des},0}$ from resistance and temperature in a pulsed light-water control sampled every 20~s.
-  \item In Stage~B, we freeze these estimates. Each heavy-water test run is paired with a source-free light-water run of the same cell and protocol. For both, the conventional heat is computed from the measured current and voltage, and the calibrated kinetics supply $\dot c$ for the measured current. We average temperature residuals over nonoverlapping 60~s blocks.
+  \item In Stage~B, we freeze these estimates. Each heavy-water test run is paired with a source-free light-water run of the same cell and protocol. For both, the conventional heat is computed from the measured current and voltage, and the calibrated kinetics supply $\dot{\bar c}$ for the measured current. We average temperature residuals over nonoverlapping 60~s blocks.
 \end{enumerate}
 Four quantities that Stage~A does not fix are treated as nuisance parameters $\bm\theta$: the recombination fraction, relative errors in $UA$ and $C_{\mathrm{th}}$, and a linear drift of $UA$ over the run. We linearize the temperature about the Stage~A values, $\mathbf T(\bm\theta)\simeq\mathbf T(0)+J\bm\theta$, and assign independent zero-mean Gaussian priors with standard deviations 0.10, 3\%, 2\% and 3\%. The control residual updates this prior to a Gaussian posterior with mean $\bm\mu$ and covariance $P$. For the test run, the prior is $\mathcal N(\bm\mu, P+S)$, where $S$ allows for changes between runs, with standard deviations 0.01, 0.5\%, 0.2\% and 0.5\%. The residual covariance is then $\sigma^2 I+J(P+S)J^{\mathsf T}$, where $\sigma$ combines the standard error of a block mean with a 0.04~K discrepancy term. These widths are design assumptions, not measurements. Serial dependence beyond what $J$ describes is neglected.
 
@@ -191,7 +208,7 @@ For each of five equally weighted $c_{\mathrm{crit}}$ values from 0.81 to 0.89, 
 
 We require both $2\ln B_{10}>6$ \citep{kass1995bayes} and a best-fit amplitude $\hat Q_0>Q_{\mathrm{det}}$. The fitted amplitude is a scale parameter, distinct from instantaneous source power.
 \section{Comparison with Pd--H and Pd--D reference data}
-Table~\ref{tab:benchmarks} and Fig.~\ref{fig:thermo} compare the calibrated Redlich--Kister--Lacher model and $R/R_0$ observable against peer-reviewed measurements \citep{lasser1983solubility,flanagan1991palladium,sharpe2025simultaneous,mckubre2006resistivity}. Across all 12 pressure points at 298--393~K (eight shown in the table), equilibrium plateau pressures match literature values with a maximum relative error of \MetricPctMaxErr\% (mean absolute \MetricPctMeanErr\%). The predicted isotope ratio at 298.15~K is $p_{\mathrm{plat,D}}/p_{\mathrm{plat,H}}=\MetricIsoRatio{}$ (\MetricPplatD{} vs.\ \MetricPplatH{}~bar), phase-boundary and critical-temperature benchmarks agree within \MetricPhaseMaxErr\%, and resistance-ratio landmarks agree within \MetricRRMaxErr\%. The resistance landmarks are interpolation anchors. Agreement at those points checks the implementation and provides no independent estimate of predictive accuracy.
+Table~\ref{tab:benchmarks} and Fig.~\ref{fig:thermo} compare the calibrated Redlich--Kister--Lacher model and $R/R_0$ observable with published data \citep{lasser1983solubility,flanagan1991palladium,sharpe2025simultaneous,mckubre2006resistivity}. The tabulated pressures are values of published Van 't Hoff correlations at the stated temperatures, not individual measurements. Across all 12 pressure points at 298--393~K (eight shown in the table), equilibrium plateau pressures match literature values with a maximum relative error of \MetricPctMaxErr\% (mean absolute \MetricPctMeanErr\%). The predicted isotope ratio at 298.15~K is $p_{\mathrm{plat,D}}/p_{\mathrm{plat,H}}=\MetricIsoRatio{}$ (\MetricPplatD{} vs.\ \MetricPplatH{}~bar), phase-boundary and critical-temperature benchmarks agree within \MetricPhaseMaxErr\%, and resistance-ratio landmarks agree within \MetricRRMaxErr\%. The resistance landmarks are interpolation anchors. Agreement at those points checks the implementation and provides no independent estimate of predictive accuracy.
 
 \input{tables/table_benchmarks}
 
@@ -205,7 +222,7 @@ Table~\ref{tab:benchmarks} and Fig.~\ref{fig:thermo} compare the calibrated Redl
 \subsection{Partial out-of-calibration validation against independent measurements}
 Because Table~\ref{tab:benchmarks} evaluates points used during calibration, we also audit equilibrium thermodynamics and bulk diffusivity against open-access measurements excluded from calibration (Table~\ref{tab:out_of_sample} and Fig.~\ref{fig:out_of_sample}; curated in \texttt{data/validation/independent\_pdd\_benchmarks.json}). Against in situ neutron diffraction of $\mathrm{PdD}_x$ at 360(2)~K \citep{finger2022double}, the unadjusted Maxwell coexistence boundaries ($c_\alpha=0.0377$, $c_\beta=0.5480$) agree within $3\sigma$ of the measured Rietveld compositions ($0.033\pm 0.004$ and $0.560\pm 0.005$), and the diffusivity barriers match \citet{kimizuka2018mechanism} within $3.6\%$ while reproducing the inverse isotope effect ($D_{\mathrm{D}}/D_{\mathrm{H}}=1.12$ at 298.15~K).
 
-Equally important, these out-of-calibration tests expose genuine model discrepancies: at 360~K and 20~bar, the fourth-order Redlich--Kister polynomial overestimates high-pressure $\beta$-phase loading by $+18.7\%$ ($0.7428$ vs.\ $0.626\pm 0.006$), indicating underestimated chemical stiffness ($d\mu/dc$) in the $\beta$ branch; high-temperature extrapolation overestimates the Pd--H critical pressure \citep{gillespie1936palladium} by $+66.0\%$ ($33.30$ vs.\ $20.06$~bar) and supercritical solubility at 613~K, 7~bar by $+46.3\%$; and absorption hysteresis ($2.50$~bar observed vs.\ $0.874$~bar Maxwell equilibrium at 360~K) is not captured when $\Delta\mu_{\mathrm{hyst}}=0$. Against the simultaneous absorption--desorption Van 't Hoff bands of \citet{sharpe2025simultaneous} (20--120\,$^\circ$C, noting that the \texttt{\% H2} column header in Table~1 of that work is numerically inverted relative to its own Section~V enthalpy ordering), the modeled Pd--D plateau lies inside $[P_{\mathrm{des}},P_{\mathrm{abs}}]$ at all 6 temperatures, whereas Pd--H lies above $P_{\mathrm{abs}}$. These partial checks audit equilibrium thermodynamics and diffusivity only; they do not validate pulsed electrochemical kinetics, gas recombination ($\eta_{\mathrm{rec}}$), or any anomalous heat source ($\mathcal{H}_1$).
+Equally important, these out-of-calibration tests expose genuine model discrepancies: at 360~K and 20~bar, the fourth-order Redlich--Kister polynomial overestimates high-pressure $\beta$-phase loading by $+18.7\%$ ($0.7428$ vs.\ $0.626\pm 0.006$), indicating underestimated chemical stiffness ($d\mu/dc$) in the $\beta$ branch; high-temperature extrapolation overestimates the Pd--H critical pressure \citep{gillespie1936palladium} by $+66.0\%$ ($33.30$ vs.\ $20.06$~bar) and supercritical solubility at 613~K, 7~bar by $+46.3\%$; and absorption hysteresis ($2.50$~bar observed vs.\ $0.874$~bar Maxwell equilibrium at 360~K) is not captured when $\Delta\mu_{\mathrm{hyst}}=0$. Against the simultaneous absorption--desorption Van 't Hoff bands of \citet{sharpe2025simultaneous} (20--120\,$^\circ$C, noting that the \texttt{\% H2} column header in Table~1 of that work is numerically inverted relative to its own Section~V enthalpy ordering), the modeled Pd--D plateau lies inside $[P_{\mathrm{des}},P_{\mathrm{abs}}]$ at all 6 temperatures, whereas Pd--H lies above $P_{\mathrm{abs}}$. The absorption and desorption bands of \citet{sharpe2025simultaneous} come from a source that also informed the calibration, so this comparison is not fully independent. These partial checks audit equilibrium thermodynamics and diffusivity only; they do not validate pulsed electrochemical kinetics, gas recombination ($\eta_{\mathrm{rec}}$), or any anomalous heat source ($\mathcal{H}_1$).
 
 \input{tables/table_out_of_sample}
 
@@ -225,22 +242,22 @@ For a cathode supplied solely by electrolysis, insertion of one D atom requires 
 \end{equation}
 The original uptake law did not enforce this inequality. In its nominal heavy-water null run, $c$ rises from 0.02000 to 0.04364 in 2~s. The corresponding charge is 24.29~C, but the cell receives only 1.32~C. At 332~s the model gives $c=0.810$, while the charge budget allows at most 0.185. By the end of the run, the total charge exceeds the net uptake requirement. Checking only the final inventory would therefore miss the early discrepancy.
 
-The corrected simulation requires 1.3192~C for net uptake over the first 2~s, within the 1.3195~C supplied. Equation~\eqref{eq:dc_dt} enforces the ceiling on gross uptake at every evaluation. This is an upper bound on insertion, not a measured efficiency. The simulations below use the corrected law and the no-storage gas balance.
+The corrected simulation requires 1.3189~C for net uptake over the first 2~s, within the 1.3195~C supplied. Equation~\eqref{eq:dc_dt} enforces the ceiling on gross uptake at every evaluation. This is an upper bound on insertion, not a measured efficiency. The simulations below use the corrected law and the no-storage gas balance.
 
 \subsection{Nominal response and sorption}
-With $j_{\mathrm{on}}=3500$~A\,m$^{-2}$, $d=0.65$, $\tau=240$~s and no jitter, the heavy-water simulation under $\mathcal H_1$ first meets the duration criterion at \MetricBaseTcrit{}~s (Fig.~\ref{fig:dynamics}). Loading peaks at \MetricBaseCmaxD{} and the source reaches \MetricBaseQmax{}~W. We define $\bar Q_{\mathrm{ex}}$ as the mean modeled source over the second hour, here \MetricBaseQmean{}~W. Peak temperatures are \MetricBaseTmaxD{} and \MetricBaseTmaxDzero{}$\,^\circ$C under $\mathcal H_1$ and $\mathcal H_0$, respectively. The light-water control reaches $c=\MetricBaseCmaxH{}$ with zero additional power by construction.
+With $j_{\mathrm{on}}=3500$~A\,m$^{-2}$, $d=0.65$, $\tau=240$~s and no jitter, the heavy-water simulation under $\mathcal H_1$ first meets the duration criterion at \MetricBaseTcrit{}~s (Fig.~\ref{fig:dynamics}). Mean loading peaks at \MetricBaseCmaxD{} and the source reaches \MetricBaseQmax{}~W. We define $\bar Q_{\mathrm{ex}}$ as the mean modeled source over the second hour, here \MetricBaseQmean{}~W. Peak temperatures are \MetricBaseTmaxD{} and \MetricBaseTmaxDzero{}$\,^\circ$C under $\mathcal H_1$ and $\mathcal H_0$, respectively. The light-water control reaches $\bar c=\MetricBaseCmaxH{}$ with zero additional power by construction.
 
 Figure~\ref{fig:dynamics}(d) isolates the sorption term in a noiseless null calculation. Between 30 and 600~s, omitting this term leaves a peak of \MetricSorpWithout{}~W. Restoring it gives zero by construction. The magnitude depends directly on the uptake rate and is subject to Eq.~\eqref{eq:charge}.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_coupled_dynamics_control.pdf}
-  \caption{Nominal coupled trajectories over a 2~h pulsed protocol. (a) Loading $c(t)$ for $\mathrm{D_2O}$ ($\mathcal{H}_1$, $\mathcal{H}_0$) and matched $\mathrm{H_2O}$ control. (b) Calorimeter temperature remaining well below the $85\,^\circ\mathrm{C}$ operating limit. (c) Defect density $D_f(t)$ and passivation coverage $\theta_{\mathrm{pass}}(t)$. (d) Prescribed source power under $\mathcal{H}_1$ compared with naive (no $P_{\mathrm{sorp}}$) and corrected (with $P_{\mathrm{sorp}}$) calorimetric residuals on a null $\mathcal{H}_0$ run.}
+  \caption{Nominal coupled trajectories over a 2~h pulsed protocol. (a) Mean loading $\bar c(t)$ for $\mathrm{D_2O}$ ($\mathcal{H}_1$, $\mathcal{H}_0$) and matched $\mathrm{H_2O}$ control. (b) Calorimeter temperature remaining well below the $85\,^\circ\mathrm{C}$ operating limit. (c) Defect density $D_f(t)$ and passivation coverage $\theta_{\mathrm{pass}}(t)$. (d) Prescribed source power under $\mathcal{H}_1$ compared with naive (no $P_{\mathrm{sorp}}$) and corrected (with $P_{\mathrm{sorp}}$) calorimetric residuals on a null $\mathcal{H}_0$ run.}
   \label{fig:dynamics}
 \end{figure}
 
 \subsection{What the decision rule detects}
-The Stage~A relative errors were $\MetricCalCthErr\%$ for heat capacity, $\MetricCalUAErr\%$ for conductance, $\MetricCalKabsErr\%$ for absorption and $\MetricCalKdesErr\%$ for desorption. We used this single calibration in all \MetricFalsifNrep{} replicates per scenario (Table~\ref{tab:falsification}, Fig.~\ref{fig:falsif}). Both signal levels were detected in every replicate. The root mean square recovery error for the 0.45~W input was \MetricQzeroRMSEweak{}~W and for the 1.20~W input it was \MetricQzeroRMSE{}~W.
+The Stage~A relative errors were $\MetricCalCthErr\%$ for heat capacity, $\MetricCalUAErr\%$ for conductance, $\MetricCalKabsErr\%$ for absorption and $\MetricCalKdesErr\%$ for desorption. We used this single calibration in all \MetricFalsifNrep{} replicates per scenario (Table~\ref{tab:falsification}, Fig.~\ref{fig:falsif}). Both signal levels were detected in every replicate, although the evidence for 0.45~W was modest (median $2\ln B_{10}=\MetricBFweak{}$). The root mean square recovery error for the 0.45~W input was \MetricQzeroRMSEweak{}~W and for the 1.20~W input it was \MetricQzeroRMSE{}~W.
 
 No null run met both criteria. When the baseline omitted sorption, the median $2\ln B_{10}$ was \MetricBFartifact{}, so this omission did not produce a detection under the paired rule. Even zero detections in 25 independent trials would give a one-sided 95\% binomial upper bound of $1-0.05^{1/25}\simeq11.3\%$ on the scenario-specific false-positive probability. These trials share a simulator and a calibration, so they cannot establish an error rate for laboratory cells.
 
@@ -256,11 +273,13 @@ No null run met both criteria. When the baseline omitted sorption, the median $2
 \subsection{Robustness to errors that Stage~A misses}
 The scenarios above perturb only quantities that Stage~A estimates. We therefore added errors in quantities it holds fixed, either to both runs or to the test run alone, and compared four rules: model voltage with fixed nuisances; measured current and voltage with fixed nuisances; nuisances integrated over the calibration prior, without a control; and the paired rule (Table~\ref{tab:stage_b_robustness}, Fig.~\ref{fig:robustness}).
 
-With fixed nuisances, a conductance error of 2\% or more made every source-free run a detection. An increase of 0.18 in $\eta_{\mathrm{rec}}$, or unmodeled evaporation, did the same. Using the measured voltage removed the sensitivity to electrolyte resistance but not to these errors. Both integrating rules reported no detection for errors common to the two runs, up to 0.28 in $\eta_{\mathrm{rec}}$ and 10\% in $UA$.
+With fixed nuisances, a conductance error of 0.5\% or more made every source-free run a detection. An increase of 0.08 in $\eta_{\mathrm{rec}}$, or unmodeled evaporation, did the same. Using the measured voltage removed the sensitivity to electrolyte resistance but not to these errors. Both integrating rules reported no detection for errors common to the two runs, up to 0.28 in $\eta_{\mathrm{rec}}$ and 10\% in $UA$.
 
-The control has a cost and a benefit. At $Q_0=0.20$~W with $\eta_{\mathrm{rec}}$ raised by 0.28 in both runs, the mean fitted amplitude was 0.20~W with the control and 0.26~W without it. However, the paired rule trusts the control to within $S$. When $\eta_{\mathrm{rec}}$ rose in the test run alone, it reported a source in 60\% of runs at $+0.18$ and in all runs at $+0.28$, while integration over the wider calibration prior reported none. A prospective study should therefore verify that recombination is stable between paired runs, or measure the evolved gas directly.
+Without an added error, the paired rule detected 0.45~W in every run and 0.30~W in none. Without the control, integration over the calibration prior detected 0.60~W in 4\% of runs and needed 0.90~W to detect all. In the radial model the source grows slowly as the interior loads, and a slow rise resembles a drift in heat loss. The control removes most of that ambiguity.
 
-Without an added error, all four rules left the $Q_0=0.10$~W input below the amplitude threshold. Both integrating rules detected 0.20~W in every run, including cases in which the added error removed heat. These results cover only errors that the simulator and the nuisance model can both express. A conventional heat term that switches on late in the test run alone would mimic the source, and calorimetry with this design could not separate them.
+The gain depends on the control being representative. The paired rule trusts it to within $S$. Evaporation of 1.8~mL\,h$^{-1}$ in the test run alone lowers the conductance by about 3\% over the run, six times the assumed between-run drift. The paired rule then reported a source in every run, with a mean fitted amplitude of 0.63~W. It did so in 84\% of runs when $\eta_{\mathrm{rec}}$ rose by 0.28 in the test run alone, and in none at $+0.18$. Integration over the wider calibration prior reported none of these, at the cost of sensitivity. A prospective study should therefore record electrolyte volume and evolved gas in both cells, and set $S$ from repeated controls.
+
+These results cover only errors that the simulator and the nuisance model can both express. They show that a conventional heat term that grows during the test run alone can mimic the source, and temperature alone cannot separate the two.
 
 \input{tables/table_stage_b_robustness}
 
@@ -271,19 +290,40 @@ Without an added error, all four rules left the $Q_0=0.10$~W input below the amp
   \label{fig:robustness}
 \end{figure}
 
+\section{Why loading must be resolved radially}
+\label{sec:radial}
+A lumped loading is simpler and faster to compute, so we tested whether it suffices. For a 1~mm radius the diffusion time $R_{\mathrm{Pd}}^2/D_{\mathrm D}$ at 298~K is \MetricRadTauDh{}~h. During the 2~h run the surface-to-core difference reaches \MetricRadGradMax{}~D/Pd (Fig.~\ref{fig:radial}). Loading near the surface first passes 0.85 after 10~min, while the core approaches that value only at the end.
+
+The consequence for the source is large. Over the second hour the lumped model predicts \MetricLumpQ{}~W and the radial model \MetricRadQshell{}~W. The lumped source meets the crossing criterion at \MetricLumpTcrit{}~s, the radial one at \MetricBaseTcrit{}~s. Evaluating the source at the mean loading of the radial run does not repair this, since it gives \MetricRadQbulk{}~W. Table~\ref{tab:radial_radius} shows that the lumped model overstates the power at every radius, by 21\% even at 0.25~mm.
+
+Recalibration does not rescue the lumped model either (Table~\ref{tab:lumped_adequacy}). We generated a radial cell and fitted both models to its light-water control. The lumped fit shifted the absorption and desorption constants by \MetricLumpKabsErr{}\% and \MetricLumpKdesErr{}\% and left a resistance residual of \MetricLumpRRrmse{}, 24 times the sensor noise. An experiment would therefore reject it on the control alone. Carried into Stage~B, it produced no false detection, because the conventional heat balance depends little on the loading profile. However, it missed the 0.45~W source in every run while fitting a mean amplitude of \MetricLumpQhatWeak{}~W. The lumped model is thus adequate for the null heat balance and inadequate for any statement about the source. We use the radial model throughout.
+
+The radial results are numerically stable. Refining the grid from 24 to 48 shells and the step from 2 to 0.5~s changes mean source power by \MetricRadRefine{}\%. The crossing time moves by 86~s, because the criterion is met within one pulse or the next. Raising diffusivity by $10^6$ recovers the lumped loading to within $\MetricRadFastErr{}$~D/Pd. Physical uncertainty is much larger. Halving the diffusivity reduces mean source power to \MetricRadQhalfD{}~W and prevents the crossing, while doubling it gives \MetricRadQdoubleD{}~W. Predictions of onset and power need a diffusivity measured on the cathode in use. At 2~mm the cathode does not reach the threshold, and the peak temperature of 91.1$\,^\circ$C exceeds the chosen operating range.
+
+\input{tables/table_lumped_adequacy}
+
+\input{tables/table_radial_radius}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig8_radial_diffusion.pdf}
+  \caption{Radial loading of the nominal cathode ($R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$, 2~h pulsed $\mathrm{D_2O}$ run). (a) Loading against radius and time. (b) Surface, mean and core loading compared with the lumped model. (c) Profiles at selected times. Depletion near the surface at 120~min follows the low-current phase. (d) Source power from the radial model, from the same run evaluated at its mean loading, and from the lumped model.}
+  \label{fig:radial}
+\end{figure}
+
 \section{Timing jitter, mean power, and repeatability}
 To separate mean-level parameter control from noise-induced fragility, we perform a \MetricNmc{}-sample quasi-random Monte Carlo correlation study together with Saltelli--Sobol global variance decomposition \citep{sobol2001global,saltelli2010variance} ($N=\MetricNsobol{}$ base design points, $M=\MetricMinner{}$ inner stochastic realizations per point) across eight uncertain parameters.
 
-The loading threshold has the largest total-order index for mean power ($S_T=0.547$), followed by passivation (0.177) and current density (\MetricJonSTQmean{}). Current density and thermal conductance account for the largest sensitivities of peak temperature (Table~\ref{tab:sobol}). Timing jitter has little association with mean power ($\rho=\MetricSigmaTSpearman{}$, $S_T=\MetricSigmaTSTmean{}$), yet ranks first for the run-to-run standard deviation of mean power ($S_T=\MetricSigmaTSTsd{}$). These estimates include interactions and depend on the sampled parameter ranges and the number of realizations.
+The loading threshold has the largest total-order index for mean power ($S_T=\MetricCcritSTQmean{}$), followed by current density (\MetricJonSTQmean{}) and passivation (\MetricPassSTQmean{}). Current density and thermal conductance account for the largest sensitivities of peak temperature (Table~\ref{tab:sobol}). Timing jitter has little association with mean power ($\rho=\MetricSigmaTSpearman{}$, $S_T=\MetricSigmaTSTmean{}$), yet ranks first for the run-to-run standard deviation of mean power ($S_T=\MetricSigmaTSTsd{}$, 95\% bootstrap interval \MetricSigmaTSTsdLow{}--\MetricSigmaTSTsdHigh{}). A total index cannot exceed one, so the excess reflects sampling error and only the ranking should be read from it. These estimates include interactions and depend on the sampled parameter ranges and the number of realizations.
 
-The distinction matters near the crossing boundary (Fig.~\ref{fig:sobol}). With $j_{\mathrm{on}}=2400$~A\,m$^{-2}$, $d=0.25$ and $\tau=240$~s, increasing $\sigma_t$ from 0 to 30~s changes mean power from 37.2 to 50.1~mW. Over the same range its standard deviation rises from \MetricJitterSDzero{} to \MetricJitterSDthirty{}~mW and $P_{\mathrm{cross}}$ from \MetricJitterPzero{}\% to \MetricJitterPthirty{}\%. Even at zero jitter the peak reaches 346~mW. What fails in that run is the duration criterion. Recording the realized switching times would allow an experiment to distinguish a change in pulse duration from a shift in average power.
+The distinction matters near the crossing boundary (Fig.~\ref{fig:sobol}). We used $j_{\mathrm{on}}=3500$~A\,m$^{-2}$ and $\tau=240$~s with two duty cycles on either side of it. Just below ($d=0.44$), the jitter-free run peaks at \MetricJitterPeakZero{}~mW yet never sustains $Q_{\mathrm{det}}$ for 120~s. Increasing $\sigma_t$ to 30~s lowers mean power from \MetricJitterMeanZero{} to \MetricJitterMeanThirty{}~mW and raises its standard deviation to \MetricJitterSDthirty{}~mW, and $P_{\mathrm{cross}}$ rises from zero to a maximum of \MetricJitterPmax{}\% at $\sigma_t=\MetricJitterSigmaPmax{}$~s. Just above ($d=0.46$), the same jitter reduces $P_{\mathrm{cross}}$ from \MetricJitterAboveZero{}\% to \MetricJitterAboveThirty{}\%. Jitter therefore blurs the boundary in both directions and does not favour crossing. Recording the realized switching times would allow an experiment to distinguish a change in pulse duration from a shift in average power.
 
 \input{tables/table_sobol}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4_sobol_sensitivity_paradox.pdf}
-  \caption{Sensitivity to pulse timing. (a) Pearson and Spearman correlations with mean excess power $\bar{Q}_{\mathrm{ex}}$ place $\sigma_t$ near zero. (b) Saltelli--Sobol total indices $S_T$ reveal that structural/electrochemical parameters control $\mathbb{E}[\bar{Q}_{\mathrm{ex}}]$, whereas $\sigma_t$ strongly drives dispersion $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$. (c) Controlled $\sigma_t$ stress test contrasting a fragile near-boundary protocol with a robust interior protocol.}
+  \caption{Sensitivity to pulse timing. (a) Pearson and Spearman correlations with mean excess power $\bar{Q}_{\mathrm{ex}}$ place $\sigma_t$ near zero. (b) Saltelli--Sobol total indices $S_T$ reveal that structural/electrochemical parameters control $\mathbb{E}[\bar{Q}_{\mathrm{ex}}]$, whereas $\sigma_t$ strongly drives dispersion $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$. (c) Crossing probability and dispersion against $\sigma_t$ just below the crossing boundary ($d=0.44$), just above it ($d=0.46$), and far above it.}
   \label{fig:sobol}
 \end{figure}
 
@@ -299,7 +339,7 @@ Figure~\ref{fig:corr} shows how each input covaries with the thermal, loading, a
 \section{Cooling and pulse selection}
 Increasing $UA$ from 0.12 to 0.50~W\,K$^{-1}$ with the other inputs fixed reduces peak temperature from \MetricCoolTminUA{} to \MetricCoolTmaxUA{}$\,^\circ$C (Fig.~\ref{fig:opt}a). The duty-cycle and period map in panel~(b) holds current density and conductance fixed. The optimization also varies these two quantities, so the plotted locations show only two coordinates of each design.
 
-We compared a boundary protocol with two designs selected by random search followed by local refinement. One objective rewards deterministic mean power. The other rewards the lower decile of power and the probability of crossing, subject to a temperature penalty. In \MetricAuditMC{} runs per design with 12~s jitter and $\pm8\%$ variation in conductance and selected rate constants, the boundary protocol crossed in \MetricBndPcross{}\% of runs (Table~\ref{tab:optimization}). Both optimized designs crossed in all runs. The deterministic design lies at the upper search limits of current density and conductance, so it is an optimum only within those limits. The deterministic design had slightly higher mean power (\MetricDetQmean{} versus \MetricRobQmean{}~W) and a lower 95th percentile of peak temperature (\MetricDetTpf{} versus \MetricRobTpf{}$\,^\circ$C). The crossing frequency therefore provides no basis for preferring the design optimized under uncertainty.
+We compared a boundary protocol with two designs selected by random search followed by local refinement. One objective rewards deterministic mean power. The other rewards the lower decile of power and the probability of crossing, subject to a temperature penalty. In \MetricAuditMC{} runs per design with 12~s jitter and $\pm8\%$ variation in conductance and selected rate constants, the boundary protocol crossed in \MetricBndPcross{}\% of runs (Table~\ref{tab:optimization}). Both optimized designs crossed in all runs. Both lie at the upper search limit of current density, so they are optima only within that limit. The second also lies at the lower limit of conductance. The deterministic design had slightly higher mean power (\MetricDetQmean{} versus \MetricRobQmean{}~W) and a lower 95th percentile of peak temperature (\MetricDetTpf{} versus \MetricRobTpf{}$\,^\circ$C). The crossing frequency therefore provides no basis for preferring the design optimized under uncertainty.
 
 \input{tables/table_optimization}
 
@@ -319,7 +359,7 @@ Table~\ref{tab:prereg} proposes contrasts for prospective registration. Before c
 \section{Calorimetric checks on published data and heater records}
 The empirical analysis uses measured current, voltage, and temperature. After checking timestamps and sampling intervals, we fit heat capacity and conductance on controls. Optional terms account for radiation and changes in electrolyte volume. We then hold the fit fixed and integrate the energy balance over the test interval. A separate calculation assumes complete internal gas recombination to bound the contribution of that process.
 
-Here $B_{10}$ compares a constant positive residual with zero using block averages, an effective sample size adjusted for autocorrelation, and a half-normal prior with a scale of 1~W for the synthetic control and 0.25~W for TCLab. This comparison asks whether power is missing from the balance. It cannot identify the loading-dependent source in Eq.~\eqref{eq:Q_anom}.
+Here $B_{10}$ compares a constant positive residual with zero using block averages, an effective sample size adjusted for autocorrelation, and a half-normal prior with a scale of 1~W for the synthetic control and 0.25~W for TCLab. The noise variance is estimated from the same blocks, so we integrate it out, which gives a Student-$t$ likelihood with $N_{\mathrm{eff}}-1$ degrees of freedom (at least 0.5). This comparison asks whether power is missing from the balance. It cannot identify the loading-dependent source in Eq.~\eqref{eq:Q_anom}.
 
 \subsection{Published summaries and a synthetic control}
 \begin{itemize}[leftmargin=1.8em]
@@ -340,51 +380,45 @@ Here $B_{10}$ compares a constant positive residual with zero using block averag
 \end{figure}
 
 \subsection{Calibration transfer in electrical heater records}
-We analyzed three records from the BYU Temperature Control Laboratory (TCLab) \citep{park2020tclab}, sampled at approximately 1~s intervals. The single-input, single-output (SISO) and multiple-input, multiple-output (MIMO) experiments provide independent temperature measurements on electrical heaters. We used 20~s blocks for SISO and 15~s for MIMO, with a 50~mW amplitude threshold. These records allow us to test calibration transfer under correlated noise without the added uncertainty of electrochemical reactions.
+We analyzed three records from the BYU Temperature Control Laboratory (TCLab) \citep{park2020tclab}, sampled at approximately 1~s intervals: two with a single heater (SISO, 571~s and 850~s) and one with two heaters (MIMO, 599~s). All input power is electrical and recorded, so any residual is calibration error. Power follows from the recorded duty under the nominal 1~W full scale. The fitted heat capacity of the long record is about three times that of the short one, so the scale may differ between devices. Residuals in milliwatts inherit that uncertainty.
 
-Table~\ref{tab:real_timeseries} and Fig.~\ref{fig:real_calorimetry} compare calibration intervals and withheld inputs. We scaled the columns of the least-squares Jacobian to accommodate the different magnitudes of heat capacity and radiative loss coefficients.
+We first applied the auditor with a one-state thermal model (Table~\ref{tab:real_timeseries}).
 \begin{enumerate}[leftmargin=1.8em]
-  \item With heating and cooling represented in calibration, the held-out SISO and MIMO intervals gave mean residuals of $-38.7$ and $-49.7$~mW. Serial correlation reduced nine and nineteen blocks to effective sample sizes of 1.83 and 6.13, respectively. Neither control met the criterion for a positive residual.
-  \item On the same 405--599~s MIMO record, we withheld portions of the recorded heater power from the analysis. Withholding 150~mW gave inconclusive evidence ($2\ln B_{10}=2.06$). Withholding 250 or 350~mW produced scores of 10.40 and 23.50. For nonzero omissions, the software uses its test-cell classification instead of the blank-control rule. The label therefore refers only to the imposed power deficit. The residual rose by exactly the withheld amount from a baseline of $-28.6$~mW. These are correlated reanalyses of one record, so they cannot establish a general detection limit.
-  \item A 100~s MIMO ramp drove the conductance estimate to its lower bound and yielded a residual of $-379.8$~mW. In the longer SISO record, fitting only the heating steps gave a training error of 0.35~K but left $+170.2$~mW during cooling ($2\ln B_{10}=83.73$). The known heater input identifies the result as calibration bias. A large evidence score can therefore coexist with a failed control.
-
+  \item With heating and cooling represented in calibration, the held-out SISO and MIMO intervals gave mean residuals of $-38.7$ and $-49.7$~mW. Serial correlation reduced nine and nineteen blocks to effective sample sizes of 1.83 and 6.13. Neither control met the criterion for a positive residual.
+  \item A 100~s MIMO ramp drove the conductance estimate to its lower bound and yielded a residual of $-379.8$~mW. In the long record, fitting only the heating steps gave a training error of 0.35~K but left $+170.2$~mW during cooling ($2\ln B_{10}=27.5$). A large evidence score can therefore coexist with a failed control.
+  \item On the 405--599~s MIMO interval we withheld part of the heater~1 power from the analysis. The residual rose by exactly the withheld amount from a baseline of $-28.6$~mW. Even 350~mW gave only $2\ln B_{10}=3.4$, because 12 correlated blocks carry 1.68 effective samples. Treating the noise variance as known would have given 23.5 and a confident detection (Fig.~\ref{fig:real_calorimetry}d). During this interval heater~2 also dropped from 80\% to 10\%, which the one-state model ignores.
 \end{enumerate}
 
+We then asked whether a better thermal model removes the bias. We fitted one- and two-state models, with and without radiation and coupling to the second heater, to three calibration windows per record. After freezing each fit, we estimated the constant power needed to explain the remaining data (Table~\ref{tab:heater_transfer}). Three patterns emerge.
+\begin{itemize}[leftmargin=1.8em]
+  \item A sensor that lags the heater accounts for most of the misfit in the SISO record. Training error falls from 1.48 to 0.36~K with the 300~s window, and the held-out bias falls from $-62$ to $+9$~mW.
+  \item A better fit does not guarantee transfer. In the MIMO record, adding the second heater gives the lowest training errors, yet the bias ranges from $+64$ to $-330$~mW depending on the window.
+  \item In the long record the bias is positive in all 12 fits, from $+80$ to $+206$~mW. Including up to 200~s of cooling in the calibration reduces it but does not remove it. Incomplete calibration data therefore do not explain the whole bias. The cause may lie in the thermal model, the assumed power scale, or the surroundings, and the record cannot tell them apart.
+\end{itemize}
+The spread across defensible models, not the fitted standard error, sets the uncertainty here. For these heaters it is of order 100~mW on inputs up to 1~W. A claim of excess power should report the same comparison on its own controls.
+
 \input{tables/table_real_timeseries}
+
+\input{tables/table_heater_transfer}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig10_real_calorimetry_audit.pdf}
-  \caption{Calibration transfer on TCLab heaters \citep{park2020tclab}. (a) SISO fit and held-out temperatures. (b) MIMO fits using 300 or 100~s of calibration data. (c) Evidence as a function of power withheld from one steady interval. (d) Cooling residual after fitting only the heating steps of the 850~s record.}
+  \caption{Calibration transfer on TCLab heaters \citep{park2020tclab}. (a, b) Measured temperature and predictions of models fitted to the shaded window. Legends give the constant power needed afterwards. (c) That bias for every record, window and thermal model; the correct value is zero. (d) Evidence as heater~1 power is withheld from one interval, with the noise variance estimated or treated as known.}
   \label{fig:real_calorimetry}
 \end{figure}
 
 \FloatBarrier
-\section{Radial transport and the choice of loading observable}
-We divide the cylindrical cathode into concentric finite volumes with normalized volume weights $w_i$. The symmetry condition imposes zero flux at the axis. At the outer surface we evaluate the uptake law at the local loading $c_s$. A backward Euler step advances radial diffusion with temperature-dependent diffusivity $D_X(T)$ \citep{flanagan1991palladium,lasser1983solubility}.
-
-For a 1~mm radius and 28 shells, the diffusion time at 298~K is \MetricRadTauDh{}~h, longer than the 2~h run. The maximum surface-to-core loading difference is \MetricRadGradMax{} (Fig.~\ref{fig:radial}). Increasing diffusivity by a factor of $10^6$ reduces the difference between the mean loading trajectory and the lumped solution to $\MetricRadFastErr{}$~D/Pd. The discrete mass and null energy balance errors are $\MetricRadMassErr{}$ and $\MetricRadEnergyErr{}$, respectively. Mass conservation within the rod does not constrain the charge needed to supply the boundary flux.
-
-Evaluating the nonlinear source in each shell and averaging gives \MetricRadQshell{}~W over the second hour. Evaluating it at the mean loading and mean loading rate gives \MetricRadQbulk{}~W. The sign of this difference depends on geometry. In the separate 24-shell sweep (Table~\ref{tab:radial_radius}), shell averaging lowers predicted power by 79~mW at 0.50~mm and raises it by 55~mW at 1.00~mm. A single correction to the bulk estimate would therefore fail across radii. At 2~mm, peak temperature reaches 91.1$\,^\circ$C, outside the chosen operating range.
-
-\input{tables/table_radial_radius}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig8_radial_diffusion.pdf}
-  \caption{Conservative 1D cylindrical radial diffusion inside the nominal Pd cathode ($R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$, $n_r=28$, 2~h pulsed $\mathrm{D_2O}$ run). (a) Space-time loading field $c(r/R_{\mathrm{Pd}},t)$. (b) Surface, volume-average, and core loading compared with the lumped model ($D\to\infty$). (c) Radial concentration profiles at selected times showing exact zero-slope symmetry at $r=0$. (d) Shell-integrated subsurface window power $Q_{\mathrm{anom,shell}}$ versus bulk-evaluated $Q_{\mathrm{anom,bulk}}(\bar{c})$.}
-  \label{fig:radial}
-\end{figure}
-
 \section{What the sensors can resolve}
 We assessed practical identifiability in simulated light-water controls sampled every 20~s. For the base-10 logarithms of the absorption, desorption, and passivation rates, we computed the Fisher information matrix (FIM), its condition number $\kappa$, variance inflation factors (VIFs), and Cram\'er--Rao bounds on relative standard errors (RSEs). The assumed measurement standard deviations were 3~mV, 0.025~K, and 0.004 in $R/R_0$. We also profiled each parameter using a nominal 95\% cutoff of $\Delta\chi^2=3.84$ \citep{raue2009structural}.
 
 Table~\ref{tab:identifiability} and Fig.~\ref{fig:identifiability} compare six designs.
 \begin{itemize}[leftmargin=1.8em]
-  \item \textbf{Individual sensors.} Using $R/R_0(t)$ alone induces severe collinearity between $k_{\mathrm{des},0}$ and $k_{\mathrm{pass,ox}}$ ($\mathrm{VIF}=38.64$ and $868.99$), while $T(t)$ or $V(t)$ alone leave $k_{\mathrm{des},0}$ poorly constrained (RSE $=71.99\%$ and $38.20\%$, respectively).
-  \item Resistance supplies 99.91\% and 99.85\% of the diagonal information for absorption and desorption, respectively. Voltage supplies 94.2\% for passivation. Adding voltage to temperature and resistance reduces the passivation RSE from 0.35\% to 0.08\%, with little change in the other two bounds.
+  \item \textbf{Individual sensors.} With $T(t)$ or $V(t)$ alone, the bounds on both $k_{\mathrm{abs},0}$ and $k_{\mathrm{des},0}$ exceed 100\%. Using $R/R_0(t)$ alone constrains them to about 5\% but leaves $k_{\mathrm{pass,ox}}$ at 10.5\%.
+  \item Resistance supplies more than 99.9\% of the diagonal information for absorption and desorption. Voltage supplies 94.7\% for passivation. Adding voltage to temperature and resistance reduces the passivation RSE from 0.35\% to 0.08\%, with little change in the other two bounds.
+  \item Absorption and desorption are nearly collinear (correlation $0.996$, VIF $114$). In the radial model the bounds are \MetricIdRseAbs{}\% and \MetricIdRseDes{}\%. Diffusion controls most of the resistance transient, so the surface rates are harder to separate than a lumped model would suggest.
   \item Pulsing reduces the passivation RSE from \MetricIdRsePassDC{}\% to \MetricIdRsePass{}\% even as $\kappa$ increases from \MetricIdCondDC{} to \MetricIdCondPulsed{}. A lower condition number alone would have selected the less precise design for this parameter.
-  \item All three profiles cross the nominal cutoff on both sides. The relative half-widths are \MetricIdPlAbs{}\%, \MetricIdPlDes{}\%, and \MetricIdPlPass{}\%, respectively. These are close to the local Gaussian estimates (1.96 times the relative standard error). The widths depend on the simulated data, noise assumptions, and numerical profiling procedure.
+  \item All three profiles cross the nominal cutoff on both sides. The relative half-widths are \MetricIdPlAbs{}\%, \MetricIdPlDes{}\%, and \MetricIdPlPass{}\%, respectively. These are close to the local Gaussian estimates (1.96 times the relative standard error). All of these bounds take the diffusivity as known. The widths depend on the simulated data, noise assumptions, and numerical profiling procedure.
 
 \end{itemize}
 
@@ -400,8 +434,8 @@ Table~\ref{tab:identifiability} and Fig.~\ref{fig:identifiability} compare six d
 \subsection{Radial gradients and thermal uncertainty}
 Table~\ref{tab:physical_extensions} and Fig.~\ref{fig:extensions} examine two assumptions behind these precision estimates.
 \begin{itemize}[leftmargin=1.8em]
-  \item For axial current flowing through parallel shells, we obtain $(R/R_0)_\parallel=[\sum_i w_i/(R/R_0)(c_i,T)]^{-1}$. At 1~mm, the peak falls from 2.1415 for a uniform rod at the mean loading to 2.0444 for the shell model. Inverting the latter with a uniform calibration gives a maximum error of 0.139~D/Pd and a root mean square error of 0.057~D/Pd. The maximum error exceeds the entire 0.08~D/Pd span of the threshold grid. Its timing matters, so a test of threshold crossing should propagate uncertainty in the radial profile at the proposed onset.
-  \item We allowed electrolyte depletion and evaporation (1.8~mL/h) to change $UA$ and estimated both the conductance slope and recombination fraction. With all three sensors, the estimated correlation between these parameters was $-0.933$. Their distinct time dependence helps separate them. Recombination follows current, whereas volume loss accumulates. With temperature alone the desorption RSE rose from 1.01\% to 72.21\%. These estimates concern the lumped control model and do not incorporate radial inversion errors.
+  \item At 1~mm, the peak of the parallel resistance, Eq.~\eqref{eq:parallel}, is 2.049, against 2.140 for a uniform rod at the same mean loading. Inverting the former with a uniform calibration gives a maximum error of 0.135~D/Pd and a root mean square error of 0.054~D/Pd. The maximum error exceeds the entire 0.08~D/Pd span of the threshold grid. Its timing matters, so a test of threshold crossing should propagate uncertainty in the radial profile at the proposed onset.
+  \item We allowed electrolyte depletion and evaporation (1.8~mL/h) to change $UA$ and estimated both the conductance slope and recombination fraction. With all three sensors, the estimated correlation between these parameters was $-0.924$. Their distinct time dependence helps separate them. Recombination follows current, whereas volume loss accumulates. With temperature alone the kinetic constants could not be resolved (RSE above 180\%).
 
 \end{itemize}
 
@@ -410,7 +444,7 @@ Table~\ref{tab:physical_extensions} and Fig.~\ref{fig:extensions} examine two as
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig11_physical_extensions.pdf}
-  \caption{Effects of radial gradients and thermal uncertainties. (a) 1D radial parallel-conductance $(R/R_0)_\parallel$ versus naive bulk $(R/R_0)(\bar{c})$ at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$. (b) Resulting naive uniform-wire loading inversion bias $\hat{c}_{\mathrm{naive}}-\bar{c}$ across cathode radii. (c) Five-parameter FIM-based correlation matrix under pulsed $V+T+R/R_0$ with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$. (d) Nonlinear profile likelihoods for $\eta_{\mathrm{rec}}$ and $dUA/dmL$ versus the quadratic FIM limit ($z^2$) and 95\% confidence threshold ($\Delta\chi^2=3.84$).}
+  \caption{Effects of radial gradients and thermal uncertainties. (a) Resistance ratio of the radially loaded rod, $(R/R_0)_\parallel$, and of a uniform rod at the same mean loading, $(R/R_0)(\bar{c})$, at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$. (b) Resulting naive uniform-wire loading inversion bias $\hat{c}_{\mathrm{naive}}-\bar{c}$ across cathode radii. (c) Five-parameter FIM-based correlation matrix under pulsed $V+T+R/R_0$ with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$. (d) Nonlinear profile likelihoods for $\eta_{\mathrm{rec}}$ and $dUA/dmL$ versus the quadratic FIM limit ($z^2$) and 95\% confidence threshold ($\Delta\chi^2=3.84$).}
   \label{fig:extensions}
 \end{figure}
 
@@ -424,12 +458,16 @@ The distinction between energy and power offers an additional check. With consta
 \end{equation}
 Intervals that return to the same mean loading cancel the net sorption contribution even when instantaneous sorption power is large. Such intervals could complement the transient analysis. Equal resistance readings alone cannot establish equal inventories because the calibration has two branches and radial gradients change the measured resistance. The thermal storage term must also be retained if endpoint temperatures differ.
 
-The radial model omits axial gradients, cracking, and anisotropic trapping. The Stage~B priors are assumed widths, and the nuisance model shares its form with the simulator, which favors the inference. Pairing also assumes that the light- and heavy-water runs share recombination and heat loss to within the stated widths. The recombination fraction is constant within a run, although available gas changes with loading and gas composition can affect loading \citep{higashino2026electrochemical}. The available laboratory time series come from heaters. Testing the proposed source requires synchronized current, voltage, temperature, and loading records from independently calibrated Pd--D and Pd--H cells. Establishing a nuclear origin would additionally require independent, background-calibrated measurements of reaction products.
+The radial model assumes Fickian diffusion with a loading-independent coefficient. Palladium passes through a two-phase region between about 0.01 and 0.6~D/Pd, where a moving phase boundary can change the filling time. Since mean source power changes by a factor of four between half and twice the nominal diffusivity, this is the largest physical uncertainty in the predicted onset. The model also omits axial gradients, cracking, and anisotropic trapping. The assumed threshold near 0.85~D/Pd lies in the range where the thermodynamic model overestimates loading at high pressure by 18.7\% at 360~K. The Stage~B priors are assumed widths, and the nuisance model shares its form with the simulator, which favors the inference. Pairing also assumes that the light- and heavy-water runs share recombination and heat loss to within the stated widths. The recombination fraction is constant within a run, although available gas changes with loading and gas composition can affect loading \citep{higashino2026electrochemical}. The available laboratory time series come from heaters. Testing the proposed source requires synchronized current, voltage, temperature, and loading records from independently calibrated Pd--D and Pd--H cells. Establishing a nuclear origin would additionally require independent, background-calibrated measurements of reaction products.
 
 \section{Conclusions}
-A control-calibrated temperature model recovered prescribed signals in synthetic data, yet a conventional heater also produced strong evidence for unaccounted power after incomplete calibration. The two results address different questions. Signal recovery measures sensitivity under the assumed model. Held-out controls test whether that model accounts for ordinary heat flows. In simulation, measured voltage, uncertainty in recombination and heat loss, and a paired light-water control removed the false positives caused by the tested errors common to both runs. Changes confined to the test run remain a route to false detection.
+Within simulation, a control-calibrated model that resolves loading across the cathode radius recovered prescribed sources of 0.45~W and above. It did so under three conditions: conventional heat was computed from measured voltage, uncertainty in recombination and heat loss was integrated out, and a light-water control was paired with each test. Errors common to both runs then produced no false detection. Errors confined to the test run did. Evaporation in the test cell alone produced one in every run.
 
-The original uptake law exceeded the available charge early in the run. Equation~\eqref{eq:dc_dt} now imposes the charge ceiling, and the revised gas balance is given by Eq.~\eqref{eq:recomb}. The revised simulations satisfy the implemented charge constraint, while the assumed insertion efficiency and gas balance still require independent experimental validation before simulated onset times, power levels, or optimized pulses can be interpreted as experimental predictions. The heater records and charge audit provide checks that can be reused independently of the proposed heat source.
+The radial description is necessary at this geometry. A lumped loading reproduces the null heat balance but fits the control poorly, overstates the source fourfold, and hides a 0.45~W source that the radial analysis finds. Its predicted onset and power should not guide an experiment on a cathode whose diffusion time exceeds the run.
+
+Electrical heaters set a practical limit. With known input power, held-out bias ranged from $-330$ to $+206$~mW across reasonable thermal models and calibration windows, and in one record no model removed it. Strong statistical evidence under a single thermal model is therefore insufficient for a claim of excess heat of this size. Bias on held-out controls should be reported for several models, and the noise variance should be estimated from the effective number of samples.
+
+The predicted onset and power still depend on the assumed diffusivity, insertion efficiency, gas balance, and source law. Independent measurements of loading, electrolyte volume, and evolved gas would test the first three. Without them, the simulated pulses are not experimental predictions, and nothing here supports or excludes a source of anomalous heat in real cells.
 
 \paragraph{Data and reproducibility.}
 The \href{https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model}{project repository} contains the model, tests, reference data, and heater records. The following commands assume an editable installation and the repository root as the working directory. Run the companion analyses before the main pipeline so that it can collect their summary metrics.
@@ -458,7 +496,7 @@ python scripts/build_paper.py
 \clearpage
 
 \section{Numerical integration and verification}
-The nominal lumped model uses a second-order Runge--Kutta (Heun) step of 2~s over 7200~s. The scalar and batch simulations share the same rate equations. Under $\mathcal H_0$, the relative error in the integrated energy balance is \MetricBaseEnergyErr{}. The charge audit uses trapezoidal integration of the recorded current and compares the cumulative charge at every step with net uptake relative to the initial inventory.
+The model uses a second-order (Heun) step of 2~s over 7200~s for the surface uptake, defects, passivation and temperature. Radial diffusion is advanced exactly within each step for a constant surface flux, using the eigenvectors of the finite-volume operator. This conserves the inventory to rounding error and is stable for any shell thickness. A unit test compares the operator with the slowest Bessel mode of a cylinder. The scalar and batch simulations share the same rate equations. Under $\mathcal H_0$, the relative error in the integrated energy balance is \MetricBaseEnergyErr{}. The charge audit uses trapezoidal integration of the recorded current and compares the cumulative charge at every step with net uptake relative to the initial inventory.
 
 \section{Calorimetric residual estimator}
 For the synthetic instantaneous residual, we smooth temperature with a quadratic Savitzky--Golay filter over 25 samples at 2~s spacing and differentiate the smoothed trace by finite differences. The residual is

@@ -148,7 +148,7 @@ def run_operational_window_and_optimization(
     ]
 
     # Stage 1: Sub-threshold boundary state (explicitly near threshold: det_crossed=False, intermediate MC P_cross)
-    stage1_x = (2400.0, 0.25, 240.0, 0.25)
+    stage1_x = (3500.0, 0.44, 240.0, 0.25)
 
     lows = np.array([b[0] for b in bounds], dtype=float)
     highs = np.array([b[1] for b in bounds], dtype=float)

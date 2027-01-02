@@ -6,13 +6,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def write_radial_table(df: pd.DataFrame) -> None:
-    lines = [r'\begin{table}[htbp]', r'\centering', r'\caption{Effect of cathode radius on loading, modeled power, and peak temperature over 2~h ($n_r=24$).}', r'\label{tab:radial_radius}', r'\small', r'\begin{tabular}{rrrrrrr}', r'\toprule', r'$R$ (mm) & $\tau_D$ (s) & $c_{\mathrm{surf},\max}$ & $c_{\mathrm{core},\max}$ & $\bar Q_{\mathrm{shell}}$ (W) & $\bar Q_{\mathrm{bulk}}$ (W) & $T_{\max}$ ($^\circ$C) \\', r'\midrule']
+    def watts(x: float) -> str:
+        return r"$<0.001$" if 0 < x < 0.0005 else f"{x:.3f}"
+
+    lines = [r'\begin{table}[htbp]', r'\centering', r"\caption{Cathode radius, loading and mean source power over the second hour. ``Shells'' evaluates the source in each shell of the radial model; ``mean loading'' evaluates it once, at the volume mean of the same run. The last power column is the lumped model.}", r'\label{tab:radial_radius}', r'\small', r'\begin{tabular}{rrrrrrrr}', r'\toprule', r'& & \multicolumn{2}{c}{Peak loading} & \multicolumn{3}{c}{Source power (W)} & \\', r'\cmidrule(lr){3-4}\cmidrule(lr){5-7}', r'$R$ (mm) & $\tau_D$ (s) & surface & core & shells & mean loading & lumped & $T_{\max}$ ($^\circ$C) \\', r'\midrule']
     for _, r in df.iterrows():
-        shell = r"$<0.001$" if 0 < r.Q_shell_mean_post_W < 0.0005 else f"{r.Q_shell_mean_post_W:.3f}"
-        bulk = r"$<0.001$" if 0 < r.Q_bulk_mean_post_W < 0.0005 else f"{r.Q_bulk_mean_post_W:.3f}"
-        lines.append(f"{r.R_pd_mm:.2f} & {r.tau_D_298K_s:.0f} & {r.c_surf_max:.3f} & {r.c_core_max:.3f} & {shell} & {bulk} & {r.T_max_C:.1f} " + r'\\')
+        lines.append(f"{r.R_pd_mm:.2f} & {r.tau_D_298K_s:.0f} & {r.c_surf_max:.3f} & {r.c_core_max:.3f} & {watts(r.Q_shell_mean_post_W)} & {watts(r.Q_bulk_mean_post_W)} & {watts(r.Q_lumped_mean_post_W)} & {r.T_max_C:.1f} " + r'\\')
     lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
     (ROOT / 'paper/tables/table_radial_radius.tex').write_text('\n'.join(lines) + '\n')
+
+
+def write_adequacy_table(cal: pd.DataFrame, det: pd.DataFrame) -> None:
+    n_rep = int(det.n_replicates.iloc[0])
+    amps = sorted(det.q0_true_W.unique())
+    lines = [r'\begin{table}[htbp]', r'\centering', rf'\caption{{A simulated radial cell analysed with a lumped and with a radial model, each calibrated on the same light-water control. The resistance noise is 0.004. The last columns give the mean fitted amplitude $\hat Q_0$ (W) and the detection rate of the paired rule over {n_rep} runs.}}', r'\label{tab:lumped_adequacy}', r'\small', r'\begin{tabular}{lrrr' + 'r' * len(amps) + '}', r'\toprule', rf'& \multicolumn{{2}}{{c}}{{Rate-constant error (\%)}} & $R/R_0$ & \multicolumn{{{len(amps)}}}{{c}}{{$\hat Q_0$ (detection rate) at true $Q_0$ (W)}} \\', rf'\cmidrule(lr){{2-3}}\cmidrule(lr){{5-{4 + len(amps)}}}', r'Fitted model & absorption & desorption & RMSE & ' + ' & '.join(f'{a:.2f}' for a in amps) + r' \\', r'\midrule']
+    for _, r in cal.iterrows():
+        sub = det[det.inference == r.inference].set_index('q0_true_W')
+        cells = ' & '.join(f"{sub.loc[a, 'q0_hat_mean_W']:.2f} ({100 * sub.loc[a, 'detection_rate']:.0f}\\%)" for a in amps)
+        lines.append(f"{r.inference} & ${r.k_abs_0_rel_err_pct:+.1f}$ & ${r.k_des_0_rel_err_pct:+.1f}$ & {r.h2o_rr_rmse:.3f} & {cells} " + r'\\')
+    lines += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
+    (ROOT / 'paper/tables/table_lumped_adequacy.tex').write_text('\n'.join(lines) + '\n')
 
 
 def write_identifiability_table(df: pd.DataFrame) -> None:
@@ -26,4 +39,5 @@ def write_identifiability_table(df: pd.DataFrame) -> None:
 
 if __name__ == '__main__':
     write_radial_table(pd.read_csv(ROOT / 'results/radial/radial_radius_sweep.csv'))
+    write_adequacy_table(pd.read_csv(ROOT / 'results/radial/lumped_adequacy_calibration.csv'), pd.read_csv(ROOT / 'results/radial/lumped_adequacy_detection.csv'))
     write_identifiability_table(pd.read_csv(ROOT / 'results/identifiability/identifiability_fim_ablation.csv'))

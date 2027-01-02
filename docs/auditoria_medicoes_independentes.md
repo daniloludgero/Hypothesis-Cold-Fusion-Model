@@ -22,6 +22,8 @@ Executei `scripts/run_real_timeseries_audit.py` em uma cópia temporária com os
 
 Esses são valores calculados a partir de observações físicas já registradas, sujeitos às hipóteses do auditor. Os dois primeiros registros são consistentes com os critérios de controle do código, sem demonstrar ausência exata de erro. O último mostra que uma calibração inadequada pode produzir residual positivo em um aquecedor. Os testes que subtraem 150, 250 ou 350 mW do sinal de entrada reutilizam o mesmo registro e constituem reanálises artificiais, não novas medições independentes.
 
+A variância do ruído passou a ser estimada a partir dos mesmos blocos, em vez de tratada como conhecida. Com 1,68 amostras efetivas, nenhum desses testes é conclusivo, nem o de 350 mW (2 ln B₁₀ = 3,4). A comparação entre seis modelos térmicos (`src/pdd_model/heater_transfer.py`) mostra ainda que, no registro longo, todos deixam um excesso aparente de 80 a 206 mW, mesmo quando a calibração inclui parte do resfriamento.
+
 ## O que falta medir nas células Pd–D e Pd–H
 
 | Hipótese ou parâmetro | Dados necessários para uma verificação independente |

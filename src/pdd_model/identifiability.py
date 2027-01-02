@@ -20,6 +20,8 @@ Implements:
 from __future__ import annotations
 
 import json
+import multiprocessing as mp
+import os
 import math
 from dataclasses import replace
 from pathlib import Path
@@ -57,6 +59,27 @@ def _params_from_theta(base: ModelParams, theta: np.ndarray) -> ModelParams:
         k_des_0=float(10.0 ** theta[1]),
         k_pass_ox=float(10.0 ** theta[2]),
     )
+
+
+_FORK_TASK: Any = None
+
+
+def _call_fork_task(item: Any) -> Any:
+    return _FORK_TASK(item)
+
+
+def _parallel_map(task: Any, items: list[Any]) -> list[Any]:
+    """Map a closure over items in forked workers, or serially where fork is unavailable."""
+    global _FORK_TASK
+    workers = min(4, os.cpu_count() or 1, len(items))
+    if workers < 2 or "fork" not in mp.get_all_start_methods() or mp.current_process().daemon:
+        return [task(x) for x in items]
+    _FORK_TASK = task
+    try:
+        with mp.get_context("fork").Pool(workers) as pool:
+            return pool.map(_call_fork_task, items, chunksize=1)
+    finally:
+        _FORK_TASK = None
 
 
 def compute_fim_analysis(
@@ -150,6 +173,16 @@ def compute_fim_analysis(
         "vif": {PARAM_NAMES[i]: float(vif[i]) for i in range(d)},
         "channel_info_share": ch_shares,
     }
+
+
+def _crossing_fraction(inner: float, outer: float) -> float:
+    """Where delta chi2 crosses the 95% level between two grid points.
+
+    The profile is close to a parabola, so its square root is close to a straight
+    line. Interpolating delta chi2 itself would narrow the interval on coarse grids.
+    """
+    lo, hi = math.sqrt(inner), math.sqrt(outer)
+    return (math.sqrt(CHI2_95_1DOF) - lo) / max(hi - lo, 1.0e-12)
 
 
 def compute_profile_likelihoods(
@@ -261,28 +294,41 @@ def compute_profile_likelihoods(
     profiles: dict[str, dict[str, Any]] = {}
     profile_rows: list[dict[str, Any]] = []
 
+    def _profile_grid(i: int) -> np.ndarray:
+        sd_i = fim_res["sd_log10"][PARAM_NAMES[i]]
+        half_span = float(np.clip(span_factor * sd_i, min_half_span_log10, max_half_span_log10))
+        grid = np.linspace(theta_mle[i] - half_span, theta_mle[i] + half_span, n_grid)
+        grid[n_grid // 2] = theta_mle[i]
+        return grid
+
+    def _walk(job: tuple[int, int]) -> list[tuple[int, np.ndarray, float]]:
+        """Refit the other parameters along one side of a profile, warm-started outward."""
+        i, direction = job
+        grid, mid = _profile_grid(i), n_grid // 2
+        free = [k for k in range(3) if k != i]
+        th, out = theta_mle.copy(), []
+        for g in range(mid + 1, n_grid) if direction > 0 else range(mid - 1, -1, -1):
+            th[i] = float(grid[g])
+            th, c2 = _fit_gn(th, free, max_iter=6)
+            out.append((g, th.copy(), c2))
+        return out
+
+    jobs = [(i, direction) for i in range(3) for direction in (+1, -1)]
+    walks = dict(zip(jobs, _parallel_map(_walk, jobs)))
+
     for i, nm in enumerate(PARAM_NAMES):
         sd_i = fim_res["sd_log10"][nm]
-        half_span = float(np.clip(span_factor * sd_i, min_half_span_log10, max_half_span_log10))
-        grid_vals = np.linspace(theta_mle[i] - half_span, theta_mle[i] + half_span, n_grid)
+        grid_vals = _profile_grid(i)
         mid = n_grid // 2
-        grid_vals[mid] = theta_mle[i]
-
         nuis_idx = [k for k in range(3) if k != i]
         chi2_vals = np.empty(n_grid, dtype=float)
         nuis_trajs = np.empty((n_grid, 2), dtype=float)
 
-        # Warm-start outward from MLE in both directions
         chi2_vals[mid] = chi2_mle
         nuis_trajs[mid] = theta_mle[nuis_idx]
 
         for direction in (+1, -1):
-            prev_th = theta_mle.copy()
-            indices = range(mid + 1, n_grid) if direction > 0 else range(mid - 1, -1, -1)
-            for idx_g in indices:
-                prev_th[i] = float(grid_vals[idx_g])
-                th_opt, c2_opt = _fit_gn(prev_th, nuis_idx, max_iter=6)
-                prev_th = th_opt
+            for idx_g, th_opt, c2_opt in walks[(i, direction)]:
                 chi2_vals[idx_g] = c2_opt
                 nuis_trajs[idx_g] = th_opt[nuis_idx]
 
@@ -299,7 +345,7 @@ def compute_profile_likelihoods(
             # Walk left from MLE until crossing
             for k in range(mid - 1, -1, -1):
                 if left_d[k] >= CHI2_95_1DOF and left_d[k + 1] < CHI2_95_1DOF:
-                    frac = (CHI2_95_1DOF - left_d[k + 1]) / max(left_d[k] - left_d[k + 1], 1.0e-12)
+                    frac = _crossing_fraction(left_d[k + 1], left_d[k])
                     ci_lo = float(left_g[k + 1] + frac * (left_g[k] - left_g[k + 1]))
                     break
 
@@ -307,7 +353,7 @@ def compute_profile_likelihoods(
         if np.any(right_d >= CHI2_95_1DOF):
             for k in range(1, len(right_d)):
                 if right_d[k] >= CHI2_95_1DOF and right_d[k - 1] < CHI2_95_1DOF:
-                    frac = (CHI2_95_1DOF - right_d[k - 1]) / max(right_d[k] - right_d[k - 1], 1.0e-12)
+                    frac = _crossing_fraction(right_d[k - 1], right_d[k])
                     ci_hi = float(right_g[k - 1] + frac * (right_g[k] - right_g[k - 1]))
                     break
 
@@ -653,28 +699,34 @@ def compute_extended_identifiability_analysis(
     th_mle, chi2_min = _lm_opt(theta_true, [0, 1, 2, 3, 4], max_iter=12)
 
     profiles: dict[str, dict[str, Any]] = {}
-    for p_idx, pname in ((3, "eta_rec"), (4, "dUA_dmL")):
-        sd_i = fim_5p_pulsed["sd"][pname]
-        half_span = float(np.clip(3.2 * sd_i, 1.0e-4, 0.20 if p_idx == 3 else 8.0))
-        grid = np.linspace(
-            max(lo_all[p_idx], th_mle[p_idx] - half_span),
-            min(hi_all[p_idx], th_mle[p_idx] + half_span),
-            n_grid,
-        )
+    nuisance = ((3, "eta_rec"), (4, "dUA_dmL"))
+    mid = n_grid // 2
+
+    def _grid5(p_idx: int, pname: str) -> np.ndarray:
+        half_span = float(np.clip(3.2 * fim_5p_pulsed["sd"][pname], 1.0e-4, 0.20 if p_idx == 3 else 8.0))
+        return np.linspace(max(lo_all[p_idx], th_mle[p_idx] - half_span),
+                           min(hi_all[p_idx], th_mle[p_idx] + half_span), n_grid)
+
+    def _walk5(job: tuple[int, str, int]) -> list[tuple[int, float]]:
+        p_idx, pname, direction = job
+        grid = _grid5(p_idx, pname)
         free_idx = [k for k in range(5) if k != p_idx]
+        th, out = th_mle.copy(), []
+        for g in range(mid, n_grid) if direction > 0 else range(mid - 1, -1, -1):
+            th[p_idx] = float(grid[g])
+            th, cost = _lm_opt(th, free_idx, max_iter=8)
+            out.append((g, max(0.0, cost - chi2_min)))
+        return out
+
+    jobs = [(p_idx, pname, direction) for p_idx, pname in nuisance for direction in (+1, -1)]
+    walks = dict(zip(jobs, _parallel_map(_walk5, jobs)))
+    for p_idx, pname in nuisance:
+        sd_i = fim_5p_pulsed["sd"][pname]
+        grid = _grid5(p_idx, pname)
         dchi2 = np.empty(n_grid, dtype=float)
-        # Warm-start outward from center
-        mid = n_grid // 2
-        th_cur = th_mle.copy()
-        for idx_g in range(mid, n_grid):
-            th_cur[p_idx] = float(grid[idx_g])
-            th_cur, c_val = _lm_opt(th_cur, free_idx, max_iter=8)
-            dchi2[idx_g] = max(0.0, c_val - chi2_min)
-        th_cur = th_mle.copy()
-        for idx_g in range(mid - 1, -1, -1):
-            th_cur[p_idx] = float(grid[idx_g])
-            th_cur, c_val = _lm_opt(th_cur, free_idx, max_iter=8)
-            dchi2[idx_g] = max(0.0, c_val - chi2_min)
+        for direction in (+1, -1):
+            for idx_g, val in walks[(p_idx, pname, direction)]:
+                dchi2[idx_g] = val
 
         left_cross = bool(np.max(dchi2[: mid + 1]) >= CHI2_95_1DOF)
         right_cross = bool(np.max(dchi2[mid:]) >= CHI2_95_1DOF)

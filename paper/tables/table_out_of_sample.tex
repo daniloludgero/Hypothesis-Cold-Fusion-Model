@@ -1,9 +1,9 @@
 \begin{table}[htbp]
   \centering
-  \caption{Partial out-of-calibration validation of equilibrium thermodynamics (\texttt{thermodynamics.py}) and bulk diffusivity (\texttt{radial\_diffusion.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\eta_{\mathrm{rec}}$), or anomalous heat ($\mathcal{H}_1$).}
+  \caption{Partial out-of-calibration validation of equilibrium thermodynamics (\texttt{thermodynamics.py}) and bulk diffusivity (\texttt{transport.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\eta_{\mathrm{rec}}$), or anomalous heat ($\mathcal{H}_1$).}
   \label{tab:out_of_sample}
   \footnotesize
-  \begin{tabular}{@{}lcccccc@{}}
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccccc@{}}
     \toprule
     Observable (source) & Iso. & Condition & Exp. & Model & Rel.\ err. & Status \\
     \midrule
@@ -17,5 +17,5 @@
     Supercrit.\ $c$ (PMC6160979) & H & 613~K, 7~bar & $\approx 0.020$ & $0.0293$ & $+46.3\%$ & Discrepancy \\
     Diff.\ barrier $E_D$ (Kimizuka 2018) & H / D & 298.15~K & $0.230$ / $0.206$~eV & $0.2301$ / $0.2135$~eV & $+0.0\%$ / $+3.6\%$ & Within 5\% \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}

@@ -1,13 +1,16 @@
-"""Run Stage A -> Stage B empirical calorimetry audit on real raw laboratory time-series data.
+"""Calibration transfer on electrical heater records (TCLab, Park et al. 2020).
 
-Uses unmodified verbatim downloads from the open-source BYU Temperature Control Lab (TCLab,
-Park et al. 2020, Processes 8(9):1095) archived in `data/empirical/raw/` to stress-test the
-frozen Layer-1 auditor under real hardware noise, autocorrelation (rho1 > 0.5), radiative
-heat loss, sensor thermal lag, and calibration-protocol failure modes.
+All input power is electrical and recorded, so any residual is calibration error.
+Two analyses use the unmodified files in `data/empirical/raw/`:
+  1. the Stage A -> Stage B auditor, with a one-state thermal model;
+  2. a comparison of thermal models with sensor lag, radiation and coupling to the
+     second heater, each fitted to three calibration windows per record.
 
 Outputs:
   - results/empirical/real_timeseries_audit.json
   - results/empirical/real_timeseries_audit.csv
+  - results/empirical/heater_transfer.csv
+  - paper/tables/table_heater_transfer.tex
   - paper/tables/table_real_timeseries.tex
   - paper/figures/fig10_real_calorimetry_audit.{pdf,png}
 """
@@ -30,10 +33,12 @@ from pdd_model.empirical import (
     EmpiricalRun,
     StageACalibration,
     StageBAuditResult,
-    _integrate_thermal_ode,
+    _halfnormal_bayes_factor,
     audit_stage_b_empirical,
     calibrate_stage_a_empirical,
 )
+
+from pdd_model.heater_transfer import MODELS, HeaterRecord, TransferResult, fit_and_transfer
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = REPO_ROOT / "data" / "empirical" / "raw"
@@ -77,6 +82,55 @@ def _make_run(
             "is_uniform_dt": bool(dt_spread < 1.0e-3),
         },
     )
+
+
+SPLITS_S = {"SISO": (200.0, 300.0, 390.0), "MIMO": (200.0, 300.0, 400.0), "Long SISO": (505.0, 605.0, 705.0)}
+
+
+def load_heater_records() -> dict[str, HeaterRecord]:
+    """Heater records in SI units; full-scale power is taken as 1 W, as in the source repository."""
+    a = np.loadtxt(RAW_DIR / "tclab_siso_step_test.csv", delimiter=",")
+    m = np.loadtxt(RAW_DIR / "tclab_mimo_energy_balance.txt", delimiter=",", skiprows=1)
+    b = np.loadtxt(RAW_DIR / "tclab_siso_long_850s.csv", delimiter=",", skiprows=1)
+    T_m, T_b = m[:, 3] + 273.15, (b[:, 2] - 32.0) * 5.0 / 9.0 + 273.15
+    return {
+        "SISO": HeaterRecord("SISO", a[:, 0], a[:, 1] / 255.0, a[:, 2], float(np.mean(a[:10, 2]))),
+        "MIMO": HeaterRecord("MIMO", m[:, 0], 0.010 * m[:, 1], T_m, float(np.mean(T_m[:10])), m[:, 4] + 273.15),
+        "Long SISO": HeaterRecord("Long SISO", b[:, 0], b[:, 1] / 255.0, T_b, float(np.mean(T_b[:60]))),
+    }
+
+
+def run_transfer_comparison() -> list[TransferResult]:
+    """Every thermal model on every calibration window."""
+    return [
+        fit_and_transfer(rec, model, split)
+        for name, rec in load_heater_records().items()
+        for split in SPLITS_S[name]
+        for model in MODELS
+        if "coupled" not in model or rec.T_neighbour_K is not None
+    ]
+
+
+def _write_transfer_table(results: list[TransferResult]) -> None:
+    by = {(r.record, r.split_s, r.model): r for r in results}
+    lines = [
+        r"\begin{table}[htbp]", r"\centering",
+        r"\caption{Calibration bias (mW) in held-out heater data: the constant power that each thermal model needs after the end of its calibration window. All input power is recorded, so the correct value is zero. Parentheses give the training error (K). Two-state models add a sensor that lags the heater.}",
+        r"\label{tab:heater_transfer}", r"\small", r"\setlength{\tabcolsep}{4pt}",
+        r"\begin{tabular}{lrcccccc}", r"\toprule",
+        r"& & \multicolumn{2}{c}{One state} & \multicolumn{4}{c}{Two states} \\",
+        r"\cmidrule(lr){3-4}\cmidrule(lr){5-8}",
+        r"Record & Window (s) & linear & radiation & linear & radiation & heater 2 & both \\", r"\midrule",
+    ]
+    for name, splits in SPLITS_S.items():
+        for i, split in enumerate(splits):
+            cells = []
+            for model in MODELS:
+                r = by.get((name, split, model))
+                cells.append("--" if r is None else f"${1e3 * r.bias_W:+.0f}$ ({r.train_rmse_K:.2f})")
+            lines.append(f"{name if i == 0 else ''} & 0--{split:.0f} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    (TAB_DIR / "table_heater_transfer.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def run_all_real_benchmarks() -> dict[str, Any]:
@@ -123,7 +177,8 @@ def run_all_real_benchmarks() -> dict[str, Any]:
     cal_mimo = calibrate_stage_a_empirical(run_mimo_a, fit_radiation=False, block_s=15.0)
     aud_mimo_null = audit_stage_b_empirical(run_mimo_b, cal_mimo, block_s=15.0, Q_det=0.05, prior_sigma_W=0.25)
 
-    # 2c. Positive-control detection curve on steady-power real hardware window (405..599 s, P1=0.70 W)
+    # 2c. Withheld power on 405..599 s. Heater 1 is constant there, but heater 2 drops from
+    #     80% to 10% at 501 s, so this is not a steady thermal state.
     i_steady = int(np.searchsorted(t_mimo, 405.0))
     pos_curve: list[dict[str, Any]] = []
     for hidden_mW in (0, 50, 100, 150, 200, 250, 300, 350):
@@ -140,6 +195,8 @@ def run_all_real_benchmarks() -> dict[str, Any]:
             "n_eff": aud_pos.n_eff,
             "n_blocks": aud_pos.n_blocks,
             "two_ln_B10": aud_pos.two_ln_B10,
+            "two_ln_B10_known_variance": _halfnormal_bayes_factor(
+                aud_pos.traces["q_blocks_W"], aud_pos.sigma_block_W, aud_pos.n_eff, 0.25, known_variance=True)[0],
             "verdict": aud_pos.verdict,
         })
 
@@ -178,17 +235,17 @@ def run_all_real_benchmarks() -> dict[str, Any]:
     pos_by_mw = {r["hidden_mW"]: r for r in pos_curve}
 
     summary_rows = [
-        _row("SISO Null (linear Stage A, 0-390 s)", "tclab_siso_step_test.csv", cal_siso_lin, aud_siso_lin),
-        _row("SISO Null (radiative Stage A, 0-390 s)", "tclab_siso_step_test.csv", cal_siso_rad, aud_siso_rad),
-        _row("MIMO Null (well-ID Stage A, 0-300 s)", "tclab_mimo_energy_balance.txt", cal_mimo, aud_mimo_null),
-        _row("MIMO Ramp-only Trap (under-ID, 0-100 s)", "tclab_mimo_energy_balance.txt", cal_mimo_short, aud_mimo_short),
-        _row("SISO 850 s Heat-only Trap (0-505 s)", "tclab_siso_long_850s.csv", cal_long, aud_long),
+        _row("SISO, linear loss (fit 0-390 s)", "tclab_siso_step_test.csv", cal_siso_lin, aud_siso_lin),
+        _row("SISO, radiative loss (fit 0-390 s)", "tclab_siso_step_test.csv", cal_siso_rad, aud_siso_rad),
+        _row("MIMO (fit 0-300 s)", "tclab_mimo_energy_balance.txt", cal_mimo, aud_mimo_null),
+        _row("MIMO, heating ramp only (fit 0-100 s)", "tclab_mimo_energy_balance.txt", cal_mimo_short, aud_mimo_short),
+        _row("Long SISO, heating only (fit 0-505 s)", "tclab_siso_long_850s.csv", cal_long, aud_long),
     ]
 
     for mw in (0, 150, 250, 350):
         r = pos_by_mw[mw]
         summary_rows.append({
-            "benchmark": f"MIMO Steady +{mw} mW unrecorded (405-599 s)",
+            "benchmark": f"MIMO 405-599 s, {mw} mW withheld",
             "dataset": "tclab_mimo_energy_balance.txt",
             "C_th_hat_J_K": cal_mimo.C_th_hat,
             "UA_hat_W_K": cal_mimo.UA_hat,
@@ -215,146 +272,69 @@ def run_all_real_benchmarks() -> dict[str, Any]:
         },
         "summary_rows": summary_rows,
         "positive_control_curve": pos_curve,
-        "_plot_data": {
-            "t_siso": t_siso, "P_siso": P_siso, "T_siso": T_siso, "Tamb_siso": Tamb_siso, "sp_siso": sp_siso,
-            "cal_siso_lin": cal_siso_lin, "cal_siso_rad": cal_siso_rad, "aud_siso_lin": aud_siso_lin,
-            "t_mimo": t_mimo, "P1_mimo": P1_mimo, "T1_mimo": T1_mimo, "Tamb_mimo": Tamb_mimo,
-            "sp_mimo": sp_mimo, "sp_mimo_short": sp_mimo_short,
-            "cal_mimo": cal_mimo, "cal_mimo_short": cal_mimo_short,
-            "aud_mimo_null": aud_mimo_null, "aud_mimo_short": aud_mimo_short,
-            "t_long": t_long, "P_long": P_long, "T_long": T_long, "Tamb_long": Tamb_long, "sp_long": sp_long,
-            "cal_long": cal_long, "aud_long": aud_long,
-        },
     }
 
 
-def _plot_figure(res: dict[str, Any]) -> None:
+def _plot_figure(res: dict[str, Any], transfer: list[TransferResult]) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    d = res["_plot_data"]
+    plt.rcParams.update({"font.size": 9, "axes.titlesize": 9.5, "legend.fontsize": 7.5})
+    recs = load_heater_records()
+    by = {(r.record, r.split_s, r.model): r for r in transfer}
+    fig, axes = plt.subplots(2, 2, figsize=(11.0, 7.6), dpi=220, constrained_layout=True)
 
-    plt.rcParams.update({
-        "font.size": 9,
-        "axes.titlesize": 9.5,
-        "axes.labelsize": 9,
-        "legend.fontsize": 7.5,
-        "xtick.labelsize": 8,
-        "ytick.labelsize": 8,
-    })
+    for ax, name, split, title in (
+        (axes[0, 0], "SISO", 300.0, "(a) SISO, calibrated on 0\u2013300 s"),
+        (axes[0, 1], "Long SISO", 605.0, "(b) Long SISO, calibrated on 0\u2013605 s"),
+    ):
+        rec = recs[name]
+        ax.axvspan(0, split, color="#e8f1fa", lw=0)
+        ax.plot(rec.t_s, rec.T_K - 273.15, color="black", lw=1.8, label="Measured")
+        for model, color, ls, label in (("one_state", "#0072B2", "--", "One state"),
+                                        ("two_state", "#D55E00", "-", "Two states (sensor lag)")):
+            r = by[(name, split, model)]
+            ax.plot(rec.t_s, r.prediction_K - 273.15, ls, color=color, lw=1.3,
+                    label=f"{label}: bias {1e3 * r.bias_W:+.0f} mW")
+        ax.set_title(title)
+        ax.set_xlabel("Time (s)")
+        ax.set_ylabel(r"Temperature ($^\circ$C)")
+        ax.set_ylim(top=ax.get_ylim()[1] + 0.28 * np.ptp(ax.get_ylim()))
+        ax.legend(loc="upper left", framealpha=0.95)
+        ax.grid(alpha=0.25)
 
-    fig, axes = plt.subplots(2, 2, figsize=(11.0, 7.6), dpi=220)
-    ax1, ax2, ax3, ax4 = axes.ravel()
+    ax = axes[1, 0]
+    styles = {"one_state": ("#0072B2", "o", "One state"), "one_state_rad": ("#56B4E9", "s", "One state, radiation"),
+              "two_state": ("#D55E00", "D", "Two states"), "two_state_rad": ("#E69F00", "^", "Two states, radiation"),
+              "two_state_coupled": ("#009E73", "v", "Two states, heater 2"),
+              "two_state_rad_coupled": ("#CC79A7", "P", "Two states, both")}
+    windows = [(name, sp) for name, sps in SPLITS_S.items() for sp in sps]
+    for j, (model, (color, marker, label)) in enumerate(styles.items()):
+        pts = [(i + 0.11 * (j - 2.5), 1e3 * by[w + (model,)].bias_W) for i, w in enumerate(windows) if w + (model,) in by]
+        ax.plot(*zip(*pts), marker, color=color, ms=5.5, mec="black", mew=0.4, label=label)
+    ax.axhline(0.0, color="black", lw=0.9)
+    for x in (2.5, 5.5):
+        ax.axvline(x, color="#999999", lw=0.8)
+    ax.set_xticks(range(len(windows)), [f"{sp:.0f}" for _, sp in windows])
+    for x, name in zip((1, 4, 7), SPLITS_S):
+        ax.text(x, 0.96, name, transform=ax.get_xaxis_transform(), ha="center", va="top")
+    ax.set_ylim(-620, 300)
+    ax.set_xlabel("End of calibration window (s)")
+    ax.set_ylabel("Held-out bias (mW)")
+    ax.set_title("(c) Bias by record, window and thermal model")
+    ax.legend(loc="lower right", ncol=2, framealpha=0.95, fontsize=7)
+    ax.grid(axis="y", alpha=0.25)
 
-    # Panel (a): SISO real hardware Stage A (0-390s) -> Blind Stage B (390-572s)
-    t = d["t_siso"]
-    T = d["T_siso"] - 273.15
-    Tamb = d["Tamb_siso"]
-    cal_lin: StageACalibration = d["cal_siso_lin"]
-    cal_rad: StageACalibration = d["cal_siso_rad"]
-    T_lin = _integrate_thermal_ode(t, d["P_siso"], np.full_like(t, Tamb), float(d["T_siso"][0]), cal_lin.C_th_hat, cal_lin.UA_hat) - 273.15
-    T_rad = _integrate_thermal_ode(t, d["P_siso"], np.full_like(t, Tamb), float(d["T_siso"][0]), cal_rad.C_th_hat, cal_rad.UA_hat, k_rad=cal_rad.k_rad_hat) - 273.15
-
-    ax1.axvspan(0, 390, color="#e8f1fa", alpha=0.55, label="Stage A calibration (0–390 s)")
-    ax1.axvspan(390, t[-1], color="#eef7ee", alpha=0.55, label="Stage B blind null (390–572 s)")
-    ax1.plot(t, T, "k-", lw=1.6, label="Measured $T(t)$ (TCLab)")
-    ax1.plot(t, T_lin, "--", color="#1f77b4", lw=1.3, label=f"Linear $H_0$ ($UA={cal_lin.UA_hat*1e3:.2f}$ mW/K)")
-    ax1.plot(t, T_rad, ":", color="#d62728", lw=1.5, label=f"Radiative $H_0$ ($k_{{rad}}={cal_rad.k_rad_hat:.1e}$)")
-    ax1.axvline(390, color="#444444", ls="-.", lw=1.0)
-    aud_lin: StageBAuditResult = d["aud_siso_lin"]
-    ax1.text(
-        0.03, 0.06,
-        f"Stage B Null: $Q_{{\\mathrm{{ex}}}}^{{\\mathrm{{int}}}} = {aud_lin.Q_ex_integral_W*1e3:+.1f}$ mW "
-        f"($\\mathrm{{SE}}_{{\\mathrm{{eff}}}}={aud_lin.Q_ex_se_eff_W*1e3:.1f}$ mW)\n"
-        f"$\\rho_1={aud_lin.lag1_autocorr:.2f}$, $N_{{\\mathrm{{eff}}}}={aud_lin.n_eff:.2f}/{aud_lin.n_blocks}$, "
-        f"$2\\ln B_{{10}}={aud_lin.two_ln_B10:.2f}$ ({aud_lin.verdict})",
-        transform=ax1.transAxes, fontsize=7.3,
-        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#888888", alpha=0.92),
-    )
-    ax1.set_title("(a) Real Hardware SISO Null Control (TCLab, 571 s)")
-    ax1.set_xlabel("Time $t$ [s]")
-    ax1.set_ylabel("Temperature [$^\\circ$C]")
-    ax1.legend(loc="upper left", framealpha=0.9)
-    ax1.grid(True, alpha=0.25)
-
-    # Panel (b): MIMO Stage A Identifiability (well-ID 0-300s vs ramp-only 0-100s)
-    tm = d["t_mimo"]
-    Tm = d["T1_mimo"] - 273.15
-    Tamb_m = d["Tamb_mimo"]
-    cal_m: StageACalibration = d["cal_mimo"]
-    cal_ms: StageACalibration = d["cal_mimo_short"]
-    Tm_well = _integrate_thermal_ode(tm, d["P1_mimo"], np.full_like(tm, Tamb_m), float(d["T1_mimo"][0]), cal_m.C_th_hat, cal_m.UA_hat) - 273.15
-    Tm_short = _integrate_thermal_ode(tm, d["P1_mimo"], np.full_like(tm, Tamb_m), float(d["T1_mimo"][0]), cal_ms.C_th_hat, cal_ms.UA_hat) - 273.15
-
-    ax2.plot(tm, Tm, "k-", lw=1.6, label="Measured $T_1(t)$ (MIMO)")
-    ax2.plot(tm, Tm_well, "--", color="#2ca02c", lw=1.4, label=f"Well-ID Stage A (0–300 s): CONTROL_PASS")
-    ax2.plot(tm, np.minimum(Tm_short, 95.0), ":", color="#d62728", lw=1.5, label=f"Ramp-only Stage A (0–100 s): UA collapsed")
-    ax2.axvline(100, color="#d62728", ls=":", lw=1.0, alpha=0.7)
-    ax2.axvline(300, color="#2ca02c", ls="-.", lw=1.0, alpha=0.8)
-    aud_mn: StageBAuditResult = d["aud_mimo_null"]
-    aud_ms: StageBAuditResult = d["aud_mimo_short"]
-    ax2.text(
-        0.03, 0.06,
-        f"Well-ID (300–599 s): $Q_{{\\mathrm{{ex}}}}={aud_mn.Q_ex_integral_W*1e3:+.1f}$ mW, $2\\ln B_{{10}}={aud_mn.two_ln_B10:.2f}$ (PASS)\n"
-        f"Ramp-only (100–599 s): $Q_{{\\mathrm{{ex}}}}={aud_ms.Q_ex_integral_W*1e3:+.1f}$ mW ($UA\\to 10^{{-4}}$ W/K)",
-        transform=ax2.transAxes, fontsize=7.3,
-        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#888888", alpha=0.92),
-    )
-    ax2.set_ylim(18, 92)
-    ax2.set_title("(b) Stage A Identifiability: Equilibrated vs. Ramp-Only")
-    ax2.set_xlabel("Time $t$ [s]")
-    ax2.set_ylabel("Temperature $T_1$ [$^\\circ$C]")
-    ax2.legend(loc="upper left", framealpha=0.9)
-    ax2.grid(True, alpha=0.25)
-
-    # Panel (c): Positive-control detection curve on real colored hardware noise
+    ax = axes[1, 1]
     pc = res["positive_control_curve"]
-    xs = [r["hidden_mW"] for r in pc]
-    b10 = [r["two_ln_B10"] for r in pc]
-    qint = [r["Q_ex_integral_mW"] for r in pc]
-    qse = [r["Q_ex_se_eff_mW"] for r in pc]
+    x = [r["hidden_mW"] for r in pc]
+    ax.plot(x, [r["two_ln_B10"] for r in pc], "-o", color="#0072B2", label="Noise variance estimated from the blocks")
+    ax.plot(x, [r["two_ln_B10_known_variance"] for r in pc], "--s", color="#999999", label="Noise variance treated as known")
+    ax.axhline(6.0, color="#D55E00", ls=":", label=r"Decision threshold, $2\ln B_{10}=6$")
+    ax.set_xlabel("Heater 1 power withheld from the analysis (mW)")
+    ax.set_ylabel(r"$2\ln B_{10}$")
+    ax.set_title(rf"(d) Evidence for withheld power, MIMO 405–599 s ($N_{{\mathrm{{eff}}}}={pc[0]['n_eff']:.2f}$)")
+    ax.legend(loc="upper left", framealpha=0.95)
+    ax.grid(alpha=0.25)
 
-    ax3.axhline(6.0, color="#d62728", ls="--", lw=1.1, label="$H_1$ decision threshold ($2\\ln B_{10}=6$)")
-    ax3.axhline(0.0, color="#666666", ls=":", lw=0.9)
-    colors = ["#2ca02c" if r["verdict"] in ("CONTROL_PASS", "CONSISTENT_WITH_H0") else ("#ff7f0e" if r["verdict"] == "INCONCLUSIVE" else "#d62728") for r in pc]
-    ax3.plot(xs, b10, "-", color="#1f77b4", lw=1.4, zorder=2)
-    ax3.scatter(xs, b10, c=colors, s=46, edgecolors="k", linewidths=0.6, zorder=3)
-    ax3_r = ax3.twinx()
-    ax3_r.errorbar(xs, qint, yerr=qse, fmt="s--", color="#7f7f7f", ms=4, lw=1.0, capsize=2.5, alpha=0.75, label="$Q_{\\mathrm{ex}}^{\\mathrm{int}} \\pm \\mathrm{SE}_{\\mathrm{eff}}$ [mW]")
-    ax3_r.set_ylabel("Inferred $Q_{\\mathrm{ex}}^{\\mathrm{int}}$ [mW]", color="#555555")
-    ax3_r.tick_params(axis="y", labelcolor="#555555")
-    ax3.set_title("(c) Real-Noise Detection Curve ($\\rho_1=0.75$, $N_{\\mathrm{eff}}=1.68/12$)")
-    ax3.set_xlabel("Unrecorded Auxiliary Power $Q_{\\mathrm{hidden}}$ [mW]")
-    ax3.set_ylabel("Bayes Factor $2\\ln B_{10}$")
-    ax3.legend(loc="upper left", framealpha=0.9)
-    ax3.grid(True, alpha=0.25)
-
-    # Panel (d): Unidirectional-calibration false-positive trap (850 s SISO)
-    tl = d["t_long"]
-    Tl = d["T_long"] - 273.15
-    Tamb_l = d["Tamb_long"]
-    cal_l: StageACalibration = d["cal_long"]
-    aud_l: StageBAuditResult = d["aud_long"]
-    Tl_mod = _integrate_thermal_ode(tl, d["P_long"], np.full_like(tl, Tamb_l), float(d["T_long"][0]), cal_l.C_th_hat, cal_l.UA_hat) - 273.15
-
-    ax4.axvspan(0, 505, color="#e8f1fa", alpha=0.55, label="Heat-only Stage A (0–505 s, RMSE=0.35 K)")
-    ax4.axvspan(505, tl[-1], color="#fdecea", alpha=0.55, label="Cooling-tail Stage B (505–850 s)")
-    ax4.plot(tl, Tl, "k-", lw=1.6, label="Measured $T(t)$ (passive Joule)")
-    ax4.plot(tl, Tl_mod, "--", color="#d62728", lw=1.4, label="Frozen Stage A $H_0$ prediction")
-    ax4.axvline(505, color="#444444", ls="-.", lw=1.0)
-    ax4.text(
-        0.03, 0.06,
-        f"Spurious excess heat on passive resistor:\n"
-        f"$Q_{{\\mathrm{{ex}}}}^{{\\mathrm{{int}}}}={aud_l.Q_ex_integral_W*1e3:+.1f}$ mW, "
-        f"$2\\ln B_{{10}}={aud_l.two_ln_B10:+.1f}$ $\\rightarrow$ {aud_l.verdict}",
-        transform=ax4.transAxes, fontsize=7.3,
-        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#c0392b", alpha=0.92),
-    )
-    ax4.set_title("(d) Unidirectional-Calibration Trap Caught by Blank Gate")
-    ax4.set_xlabel("Time $t$ [s]")
-    ax4.set_ylabel("Temperature [$^\\circ$C]")
-    ax4.legend(loc="upper left", framealpha=0.9)
-    ax4.grid(True, alpha=0.25)
-
-    fig.tight_layout()
     fig.savefig(FIG_DIR / "fig10_real_calorimetry_audit.pdf", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig10_real_calorimetry_audit.png", bbox_inches="tight")
     plt.close(fig)
@@ -365,12 +345,12 @@ def _write_latex_table(rows: list[dict[str, Any]]) -> None:
     lines = [
         r"\begin{table*}[htbp]",
         r"\centering",
-        r"\caption{TCLab heater records \citep{park2020tclab}. The last four rows reuse one interval with different amounts of input power withheld. The verdict concerns residual power alone.}",
+        r"\caption{TCLab heater records \citep{park2020tclab}. One-state model; each row gives the calibration window. The last four rows reuse one interval with different amounts of heater~1 power withheld. The verdict concerns residual power alone.}",
         r"\label{tab:real_timeseries}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}",
         r"\toprule",
-        r"Real Hardware Benchmark & $C_{\mathrm{th}}$ [J/K] & $UA$ [mW/K] & $Q_{\mathrm{ex}}^{\mathrm{int}}$ [mW] & $\mathrm{SE}_{\mathrm{eff}}$ [mW] & $\rho_1$ ($N_{\mathrm{eff}}/N_b$) & $2\ln B_{10}$ & Verdict \\",
+        r"Record and calibration window & $C_{\mathrm{th}}$ [J/K] & $UA$ [mW/K] & $Q_{\mathrm{ex}}^{\mathrm{int}}$ [mW] & $\mathrm{SE}_{\mathrm{eff}}$ [mW] & $\rho_1$ ($N_{\mathrm{eff}}/N_b$) & $2\ln B_{10}$ & Verdict \\",
         r"\midrule",
     ]
     for r in rows:
@@ -393,11 +373,19 @@ def _write_latex_table(rows: list[dict[str, Any]]) -> None:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     res = run_all_real_benchmarks()
-    _plot_figure(res)
+    transfer = run_transfer_comparison()
+    _plot_figure(res, transfer)
+    _write_transfer_table(transfer)
     _write_latex_table(res["summary_rows"])
 
-    export = {k: v for k, v in res.items() if k != "_plot_data"}
-    (OUT_DIR / "real_timeseries_audit.json").write_text(json.dumps(export, indent=2), encoding="utf-8")
+    with open(OUT_DIR / "heater_transfer.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["record", "calibration_end_s", "model", "train_rmse_K", "heldout_bias_mW", "heldout_rmse_K", "parameters"])
+        for r in transfer:
+            w.writerow([r.record, r.split_s, r.model, f"{r.train_rmse_K:.4f}", f"{1e3 * r.bias_W:.2f}",
+                        f"{r.heldout_rmse_K:.4f}", json.dumps({k: float(f"{v:.5g}") for k, v in r.params.items()})])
+
+    (OUT_DIR / "real_timeseries_audit.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
     csv_path = OUT_DIR / "real_timeseries_audit.csv"
     fieldnames = list(res["summary_rows"][0].keys())

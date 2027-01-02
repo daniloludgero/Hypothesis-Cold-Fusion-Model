@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import numpy as np
 import pandas as pd
@@ -70,6 +74,8 @@ def _fmt(v: float, digits: int = 3) -> str:
 def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) -> None:
     rows = [
         (r"$A_{\mathrm{Pd}}$", f"{p.A_pd:.4e}", r"$\mathrm{m^2}$", "Cathode active area (1 mm radius, 3 cm length)"),
+        (r"$D_{\mathrm{D}}(298\,\mathrm{K}),\,D_{\mathrm{H}}(298\,\mathrm{K})$", r"$4.18\times 10^{-11},\,3.74\times 10^{-11}$", r"$\mathrm{m^2\,s^{-1}}$", "Bulk diffusivities"),
+        (r"$n_r$", f"{p.n_shells}", "--", "Radial shells, graded towards the surface"),
         (r"$n_{\mathrm{Pd}}$", f"{p.n_pd:.4f}", r"$\mathrm{mol}$", "Moles of Pd in reference cathode"),
         (r"$C_{\mathrm{th}}$", f"{p.C_th:.1f}", r"$\mathrm{J\,K^{-1}}$", "Effective calorimeter thermal capacitance"),
         (r"$UA$", f"{p.UA:.2f}", r"$\mathrm{W\,K^{-1}}$", "Overall heat-transfer conductance"),
@@ -98,7 +104,7 @@ def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) ->
         r"\caption{Nominal SI parameter set for the unified Pd--D / Pd--H dynamical model.}",
         r"\label{tab:si_params}",
         r"\small",
-        r"\begin{tabular}{llll}",
+        r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{llll}",
         r"\toprule",
         r"Symbol & Value & Unit & Physical meaning \\",
         r"\midrule",
@@ -253,7 +259,7 @@ def _write_table_preregistered(out_path: Path) -> None:
         r"T1. Isotope & Match heavy- and light-water cells & Residual power & Additional source only in heavy water & Comparable residuals after controls \\",
         r"T2. Loading & Vary $j_{\mathrm{on}}$ at matched rate and surface state & Loading and residual power & Smooth increase near $c=0.85$ & Onset inconsistent with the predicted range \\",
         r"T3. Passivation & Vary active area at matched loading and rate & Surface coverage and residual power & Less power at lower active fraction & No response to verified loss of active area \\",
-        r"T4. Timing & Vary jitter from 0 to 30~s near the boundary & Dispersion and crossing frequency & Both increase & No increase in dispersion \\",
+        r"T4. Timing & Vary jitter from 0 to 30~s near the boundary & Dispersion and crossing frequency & Dispersion increases; crossing frequency moves away from 0 or 1 & No increase in dispersion \\",
         r"T5. Cooling & Vary $UA$ at fixed drive & Peak temperature and residual power & Stronger cooling reduces peak temperature & Peak temperature increases reproducibly \\",
         r"\bottomrule",
         r"\end{tabular}}",
@@ -328,6 +334,18 @@ def _write_generated_metrics(
         "MetricSigmaTSTsd": f"{sm['sigma_t_ST_Q_ex_mean_SD']:.3f}",
         "MetricSigmaTSDrank": f"{sm['sigma_t_top_ST_SD_rank']}",
         "MetricUASTTmax": f"{sm['UA_ST_T_max_C']:.3f}",
+        "MetricSigmaTSTsdLow": f"{sm['sigma_t_ST_SD_low']:.2f}",
+        "MetricSigmaTSTsdHigh": f"{sm['sigma_t_ST_SD_high']:.2f}",
+        "MetricCcritSTQmean": f"{sm['c_crit_ST_Q_ex_mean_E']:.3f}",
+        "MetricPassSTQmean": f"{sm['k_pass_ox_ST_Q_ex_mean_E']:.3f}",
+        "MetricJonSTTmax": f"{sm['j_on_ST_T_max_C']:.3f}",
+        "MetricJitterMeanZero": f"{1000.0 * sm['jitter_nb_mean_at_0']:.1f}",
+        "MetricJitterMeanThirty": f"{1000.0 * sm['jitter_nb_mean_at_30']:.1f}",
+        "MetricJitterPeakZero": f"{1000.0 * sm['jitter_nb_peak_at_0']:.0f}",
+        "MetricJitterPmax": f"{100.0 * sm['jitter_nb_pcross_max']:.1f}",
+        "MetricJitterSigmaPmax": f"{sm['jitter_nb_sigma_at_pcross_max']:.0f}",
+        "MetricJitterAboveZero": f"{100.0 * sm['jitter_above_pcross_at_0']:.1f}",
+        "MetricJitterAboveThirty": f"{100.0 * sm['jitter_above_pcross_at_30']:.1f}",
         "MetricJonSTQmean": f"{sm['j_on_ST_Q_ex_mean_E']:.3f}",
         "MetricJitterSDzero": f"{1000.0 * sm['jitter_nb_sd_at_0']:.2f}",
         "MetricJitterSDthirty": f"{1000.0 * sm['jitter_nb_sd_at_30']:.2f}",
@@ -382,7 +400,18 @@ def _write_generated_metrics(
             "MetricRadGradMax": f"{r1['grad_c_max']:.3f}",
             "MetricRadQshell": f"{r1['Q_shell_mean_post_W']:.3f}",
             "MetricRadQbulk": f"{r1['Q_bulk_mean_post_W']:.3f}",
-            "MetricRadMassErr": f"{r1['mass_balance_abs_err']:.2e}",
+            "MetricLumpQ": f"{rad['lumped_Q_mean_post_W']:.3f}",
+            "MetricLumpTcrit": f"{rad['lumped_t_crit_s']:.0f}",
+            "MetricLumpRatio": f"{rad['lumped_Q_mean_post_W'] / r1['Q_shell_mean_post_W']:.1f}",
+            "MetricLumpKabsErr": f"{rad['lumped_fit']['k_abs_0_rel_err_pct']:+.0f}",
+            "MetricLumpKdesErr": f"{rad['lumped_fit']['k_des_0_rel_err_pct']:+.0f}",
+            "MetricLumpRRrmse": f"{rad['lumped_fit']['h2o_rr_rmse']:.3f}",
+            "MetricRadRRrmse": f"{rad['radial_fit']['h2o_rr_rmse']:.3f}",
+            "MetricLumpQhatWeak": f"{rad['lumped_fit']['q0_hat_weak']:.2f}",
+            "MetricLumpQhatStrong": f"{rad['lumped_fit']['q0_hat_strong']:.2f}",
+            "MetricRadQhalfD": f"{rad['Q_mean_D_half_W']:.3f}",
+            "MetricRadQdoubleD": f"{rad['Q_mean_D_double_W']:.3f}",
+            "MetricRadRefine": f"{rad['Q_mean_refinement_spread_pct']:.1f}",
             "MetricRadEnergyErr": f"{r0['energy_rel_err']:.2e}",
             "MetricRadFastErr": f"{rad['fast_diff_limit_max_err_c']:.2e}",
         })
@@ -449,31 +478,18 @@ def main() -> None:
         "R_R0_D_H1": sim_d1["R_R0"],
     }).to_csv(results_dir / "base_case_timeseries.csv", index=False)
 
-    print("[3/6] Running control-only calibration and blind H0 vs H1 falsification suite...")
-    n_rep = 12 if args.fast else 25
-    falsif = run_blind_falsification_suite(bp, bu, n_replicates=n_rep, seed=args.seed, output_dir=results_dir)
-
-    print("[4/6] Running MC correlations, Saltelli-Sobol sensitivity, jitter & cooling sweeps...")
-    sens = run_sensitivity_suite(
-        bp, bu,
-        n_mc=128 if args.fast else 512,
-        n_sobol=32 if args.fast else 128,
-        m_inner_sobol=4 if args.fast else 8,
-        n_jitter_mc=60 if args.fast else 200,
-        seed=args.seed,
-        output_dir=results_dir,
-    )
-
-    print("[5/6] Running 2D (duty, period) operational window and 3-stage robust optimization...")
-    opt = run_operational_window_and_optimization(
-        bp, bu,
-        n_duty=9 if args.fast else 15,
-        n_period=9 if args.fast else 13,
-        m_grid_mc=6 if args.fast else 12,
-        n_audit_mc=80 if args.fast else 300,
-        seed=args.seed,
-        output_dir=results_dir,
-    )
+    print("[3-5/6] Running falsification, sensitivity and optimization suites in parallel...")
+    fast = args.fast
+    with ProcessPoolExecutor(max_workers=min(3, os.cpu_count() or 1)) as pool:
+        f_falsif = pool.submit(run_blind_falsification_suite, bp, bu, n_replicates=12 if fast else 25,
+                               seed=args.seed, output_dir=results_dir)
+        f_sens = pool.submit(run_sensitivity_suite, bp, bu, n_mc=128 if fast else 512, n_sobol=32 if fast else 128,
+                             m_inner_sobol=4 if fast else 8, n_jitter_mc=60 if fast else 200,
+                             seed=args.seed, output_dir=results_dir)
+        f_opt = pool.submit(run_operational_window_and_optimization, bp, bu, n_duty=9 if fast else 15,
+                            n_period=9 if fast else 13, m_grid_mc=6 if fast else 12, n_audit_mc=80 if fast else 300,
+                            seed=args.seed, output_dir=results_dir)
+        falsif, sens, opt = f_falsif.result(), f_sens.result(), f_opt.result()
 
     print("[6/6] Rendering vector PDF figures and generating LaTeX tables & metrics...")
     plot_fig1_thermodynamics_benchmarks(bench, fig_dir)

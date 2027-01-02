@@ -530,16 +530,19 @@ def _block_average(t_s: np.ndarray, y: np.ndarray, block_s: float) -> np.ndarray
     return np.asarray(means, dtype=float)
 
 
-def _exact_halfnormal_bf(
+def _halfnormal_bayes_factor(
     q_blocks: np.ndarray,
     sigma_blk: float,
     n_eff: float,
     prior_sigma_W: float = 1.0,
+    known_variance: bool = False,
 ) -> tuple[float, float, float]:
-    """Exact marginal-likelihood Bayes factor 2 ln B10 for H1 (Q_ex > 0) vs H0 (Q_ex = 0).
+    """Bayes factor 2 ln B10 for a constant positive power against zero.
 
-    Uses autocorrelation-adjusted effective sample size `n_eff` so serial correlation
-    cannot artificially inflate evidence.
+    The noise variance is estimated from the same few blocks, so it is integrated out
+    under a Jeffreys prior. This gives a Student-t likelihood with n_eff - 1 degrees of
+    freedom (at least 0.5) and tends to the Gaussian result when n_eff is large.
+    `known_variance=True` gives that Gaussian limit for comparison.
     """
     n_b = len(q_blocks)
     if n_b < 2 or sigma_blk <= 0.0:
@@ -559,9 +562,13 @@ def _exact_halfnormal_bf(
 
     # Prior-averaged marginal likelihood over Q ~ HalfNormal(0, prior_sigma_W)
     q_grid = np.linspace(0.0, 6.0 * prior_sigma_W, 1201)
-    # Log-likelihood ratio relative to H0 at each grid point (depends only on sufficient stat q_bar)
-    # ll(mu) - ll(0) = n_eff * (q_bar * mu - 0.5 * mu^2) / sigma_blk^2
-    log_lr = n_eff * (q_bar * q_grid - 0.5 * q_grid**2) / (sigma_blk**2)
+    nu = max(0.5, n_eff - 1.0)
+    t2_grid = n_eff * (q_bar - q_grid) ** 2 / sigma_blk**2
+    t2_zero = n_eff * q_bar**2 / sigma_blk**2
+    if known_variance:
+        log_lr = -0.5 * (t2_grid - t2_zero)
+    else:
+        log_lr = -0.5 * (nu + 1.0) * (np.log1p(t2_grid / nu) - np.log1p(t2_zero / nu))
     prior_pdf = np.sqrt(2.0 / np.pi) / prior_sigma_W * np.exp(-0.5 * (q_grid / prior_sigma_W) ** 2)
     log_prior = np.log(np.maximum(prior_pdf, 1.0e-300))
 
@@ -674,7 +681,7 @@ def audit_stage_b_empirical(
     # Detection threshold: user-specified or max(Q_DET_W, 3 * q_se_eff)
     q_det_eff = float(Q_det) if Q_det is not None else float(max(Q_DET_W, 3.0 * q_se_eff))
 
-    two_ln_B10, delta_aic, delta_bic = _exact_halfnormal_bf(
+    two_ln_B10, delta_aic, delta_bic = _halfnormal_bayes_factor(
         q_blocks, sigma_blk=sigma_blk, n_eff=n_eff, prior_sigma_W=prior_sigma_W
     )
 
