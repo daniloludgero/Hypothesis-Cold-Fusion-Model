@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdd-model"
-version = "1.0.0"
+version = "1.5.0"
 description = "Physically grounded, SI-unit, and falsifiable dynamical model for pulsed electrochemical Pd-D systems."
 readme = "README.md"
 license = "MIT"
