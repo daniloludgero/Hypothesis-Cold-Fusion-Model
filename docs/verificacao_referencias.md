@@ -29,6 +29,12 @@ Fleischmann et al. citam D = 10⁻⁷ cm²/s para a fase α a 300 K, sem fonte. 
 
 Lidos e citados na discussão da fronteira móvel: Dyck et al. 2024, Souza et al. 2018, Adhoum et al. 2003. Nenhum traz dados que escolham entre os três modelos de transporte.
 
+Völkl & Alefeld 1978: lidas só as duas primeiras páginas do capítulo 12 (321–322). Elas confirmam a referência e a relação D* = Mρ ∂μ/∂ρ (eqs. 12.1–12.4), que fundamenta o fator termodinâmico da fronteira móvel. Os valores para o paládio não estão nessas páginas. Segundo o sumário, estão em:
+
+- 12.3.1, p. 324–326: paládio em baixa concentração;
+- 12.4, p. 334–337: altas concentrações (pode ajudar a escolher a lei de transporte);
+- 12.5, p. 337–341: dependência do isótopo.
+
 ## Não verificado
 
 O autor não conseguiu acesso a estes textos. Os números continuam em uso, marcados com † no artigo e com `UNVERIFIED` no código.
