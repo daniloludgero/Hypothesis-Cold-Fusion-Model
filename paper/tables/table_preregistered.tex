@@ -1,18 +1,18 @@
 \begin{table}[htbp]
 \centering
-\caption{Pre-registered experimental falsification protocol for pulsed Pd--D electrochemical calorimetry. Each prediction specifies an observable manipulation and an explicit criterion that refutes $\mathcal{H}_1$.}
+\caption{Proposed tests for prospective registration. Interpret departures only after verifying the calibration, loading history, and sensitivity to the predicted effect.}
 \label{tab:prereg}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{p{2.3cm}p{2.8cm}p{3.5cm}p{3.7cm}p{3.2cm}}
 \toprule
-Test & Manipulation & Observable signature & $\mathcal{H}_1$ prediction & Falsification criterion \\
+Test & Manipulation & Observable signature & Prediction & Departure to investigate \\
 \midrule
-T1. Isotope control & Matched $\mathrm{D_2O}$ vs.\ $\mathrm{H_2O}$ cells & Calorimetric residual $\bar{Q}_{\mathrm{ex}}$ & Excess in $\mathrm{D_2O}$ only; $\mathrm{H_2O}$ null & Comparable excess in $\mathrm{H_2O}$ or $2\ln B_{10}\le 6$ in $\mathrm{D_2O}$ \\
-T2. Loading threshold & Sub- vs.\ super-critical $j_{\mathrm{on}}$ & In-situ $R/R_0$ + $\bar{Q}_{\mathrm{ex}}$ & Step onset only for $c \gtrsim 0.85$ & Signal at $c<0.75$ or absent for $c>0.90$ \\
-T3. Passivation lever & Add CO / $\mathrm{O_2}$ or oxide film & $\theta_{\mathrm{pass}}$ shift + $\bar{Q}_{\mathrm{ex}}$ & Reduced $\theta_{\mathrm{act}}$ suppresses $\bar{Q}_{\mathrm{ex}}$ & Excess unchanged by active-area loss \\
-T4. Timing-jitter stress & Add $\sigma_t \in [0, 30]$ s near boundary & $\mathrm{SD}[\bar{Q}_{\mathrm{ex}}]$ and $P_{\mathrm{cross}}$ & Rising dispersion and boundary flips & Zero variance growth under pulse jitter \\
-T5. Cooling decoupling & Vary thermostat $UA$ at fixed $j_{\mathrm{on}}$ & $T_{\max}$ vs.\ $\bar{Q}_{\mathrm{ex}}$ & $T_{\max}$ shifts monotonically; $\bar{Q}_{\mathrm{ex}}$ weakly coupled & Excess scales solely with $T_{\max}$ at fixed $c$ \\
+T1. Isotope & Match heavy- and light-water cells & Residual power & Additional source only in heavy water & Comparable residuals after controls \\
+T2. Loading & Vary $j_{\mathrm{on}}$ at matched rate and surface state & Loading and residual power & Smooth increase near $c=0.85$ & Onset inconsistent with the predicted range \\
+T3. Passivation & Vary active area at matched loading and rate & Surface coverage and residual power & Less power at lower active fraction & No response to verified loss of active area \\
+T4. Timing & Vary jitter from 0 to 30~s near the boundary & Dispersion and crossing frequency & Both increase & No increase in dispersion \\
+T5. Cooling & Vary $UA$ at fixed drive & Peak temperature and residual power & Stronger cooling reduces peak temperature & Peak temperature increases reproducibly \\
 \bottomrule
 \end{tabular}}
 \end{table}

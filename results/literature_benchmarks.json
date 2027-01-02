@@ -1,8 +1,8 @@
 {
-  "pct_rmse_log10_D": 0.0013420733458836323,
+  "pct_rmse_log10_D": 0.0013420733458836339,
   "pct_rmse_log10_H": 0.002576405132108817,
   "pct_max_abs_rel_err_pct": 1.3073096898197818,
-  "pct_mean_abs_rel_err_pct": 0.27524655258106157,
+  "pct_mean_abs_rel_err_pct": 0.2752465525810625,
   "phase_max_abs_rel_err_pct": 3.227296304222337,
   "rr_max_abs_rel_err_pct": 0.0,
   "isotope_ratio_p_D_over_H_298K": 3.7499998358720137,

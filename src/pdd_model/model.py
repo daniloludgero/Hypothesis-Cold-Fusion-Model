@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from .charge_balance import recombination_current
 from .constants import (
     DEFAULT_A_PD,
     DEFAULT_C_TH,
@@ -61,7 +62,7 @@ class ModelParams:
     R_sol_0: float = 32.0               # Ohm solution resistance at 298.15 K
     alpha_T: float = 0.5                # Butler-Volmer charge-transfer symmetry factor
     j_ex: float = 10.0                  # A m^-2 exchange current density
-    eta_rec: float = 0.12               # fraction of H2/D2+O2 gas recombining inside cell
+    eta_rec: float = 0.12               # fraction of instantaneous stoichiometric gas pairs recombining
 
     # Electrochemical loading kinetics
     k_abs_0: float = 1.2e-2             # s^-1 base absorption rate constant at 298.15 K
@@ -228,6 +229,8 @@ def _rhs_vec(
     rate_in = k_abs * theta_act * phi_trap * (j / p_dict["j_ref"]) * (1.0 - c_safe) ** 2 * drive_in
     drive_out = np.exp(np.clip((mu_X - p_dict["mu_ref"]) / (2.0 * R_GAS * T_safe), -30.0, 30.0))
     rate_out = k_des * psi_degas * c_safe * drive_out
+    # At most one inserted atom per electron, with unit insertion efficiency as an upper bound.
+    rate_in = np.minimum(rate_in, np.maximum(j, 0.0) * p_dict["A_pd"] / (FARADAY * p_dict["n_pd"]))
     dc_dt = rate_in - rate_out
 
     # Passivation coverage evolution (enhanced during low/off phase)
@@ -243,7 +246,8 @@ def _rhs_vec(
     R_sol = p_dict["R_sol_0"] * (1.0 + 0.15 * tp_safe) * np.maximum(0.4, 1.0 - 0.012 * (T_safe - T_REF_K))
     eta_bv = (R_GAS * T_safe / (p_dict["alpha_T"] * FARADAY)) * np.arcsinh(j / (2.0 * p_dict["j_ex"]))
     V_cell = np.where(j > 0.0, iso_props["E_rev"] + eta_bv + I_cell * R_sol, 0.0)
-    P_conv = I_cell * (V_cell - (1.0 - p_dict["eta_rec"]) * iso_props["E_th"])
+    I_rec = recombination_current(I_cell, dc_dt, p_dict["n_pd"], p_dict["eta_rec"])
+    P_conv = I_cell * V_cell - (I_cell - I_rec) * iso_props["E_th"]
     P_sorp = (-iso_props["delta_H_abs"]) * p_dict["n_pd"] * dc_dt
 
     # Anomalous thermal source (strictly 0 under H0 or H2O control)
@@ -319,6 +323,8 @@ def simulate_batch(
     t = np.linspace(0.0, t_end, n_steps)
 
     p_dict = _params_to_batch_dict(p_list)
+    if np.any(~np.isfinite(p_dict["eta_rec"])) or np.any((p_dict["eta_rec"] < 0) | (p_dict["eta_rec"] > 1)):
+        raise ValueError("eta_rec must be between 0 and 1")
     rng = np.random.default_rng(seed)
 
     # Pre-generate pulse trains (matching per-trajectory RNG draws when uniform)
@@ -345,9 +351,9 @@ def simulate_batch(
     else:
         hp = None
 
-    # Pre-draw continuous noise if any trajectory has sigma_proc > 0
-    has_proc = bool(np.any(p_dict["sigma_proc"] > 0.0))
-    sqrt_dt = math.sqrt(dt)
+    # Direct state noise has no associated charge, mass or heat balance.
+    if np.any(p_dict["sigma_proc"] != 0.0):
+        raise ValueError("sigma_proc is unsupported by the charge-conserving energy balance; use pulse timing jitter instead")
 
     c = p_dict["c0"].copy()
     tp = p_dict["theta_pass0"].copy()
@@ -385,6 +391,7 @@ def simulate_batch(
         Qa_tr = np.empty((n_steps, n_batch), dtype=float)
         dc_tr = np.empty((n_steps, n_batch), dtype=float)
         E_ex_tr = np.empty((n_steps, n_batch), dtype=float)
+        dV_tr = np.empty((n_steps, n_batch), dtype=float)
 
     # Molar volume of liquid H2O/D2O ~ 18.07 mL/mol (2e- per mol water)
     faraday_mL_per_C = 18.07 / (2.0 * FARADAY)
@@ -395,7 +402,7 @@ def simulate_batch(
         dc1, dtp1, ddf1, dT1, V1, Pc1, Ps1, Qa1 = _rhs_vec(
             c, tp, df, T, ji, p_dict, iso, iso_props, hyp, j_low_ref, hpi, dV_mL
         )
-        dV1 = -((1.0 - p_dict["eta_rec"]) * (ji * p_dict["A_pd"]) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
+        dV1 = -((ji * p_dict["A_pd"] - recombination_current(ji * p_dict["A_pd"], dc1, p_dict["n_pd"], p_dict["eta_rec"])) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
 
         # Update summaries at time t[i]
         c_max = np.maximum(c_max, c)
@@ -425,6 +432,7 @@ def simulate_batch(
             Qa_tr[i] = Qa1
             dc_tr[i] = dc1
             E_ex_tr[i] = E_ex
+            dV_tr[i] = dV_mL
 
         if i == n_steps - 1:
             break
@@ -441,12 +449,14 @@ def simulate_batch(
         dc2, dtp2, ddf2, dT2, _, Pc2, Ps2, Qa2 = _rhs_vec(
             c_pred, tp_pred, df_pred, T_pred, j_next, p_dict, iso, iso_props, hyp, j_low_ref, hp_next, dV_pred
         )
-        dV2 = -((1.0 - p_dict["eta_rec"]) * (j_next * p_dict["A_pd"]) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
+        dV2 = -((j_next * p_dict["A_pd"] - recombination_current(j_next * p_dict["A_pd"], dc2, p_dict["n_pd"], p_dict["eta_rec"])) * faraday_mL_per_C + p_dict["evap_rate_mL_s"])
 
         T_prev = T.copy()
         dV_prev = dV_mL.copy()
-        noise_c = rng.normal(0.0, 1.0, size=n_batch) * p_dict["sigma_proc"] * sqrt_dt if has_proc else 0.0
-        c = np.clip(c + 0.5 * dt * (dc1 + dc2) + noise_c, 1.0e-6, 1.0 - 1.0e-6)
+        # The discrete loading increment cannot exceed the charge supplied.
+        charge_increment = 0.5 * dt * (np.maximum(ji, 0.0) + np.maximum(j_next, 0.0)) * p_dict["A_pd"] / (FARADAY * p_dict["n_pd"])
+        loading_increment = np.minimum(0.5 * dt * (dc1 + dc2), charge_increment)
+        c = np.clip(c + loading_increment, 1.0e-6, 1.0 - 1.0e-6)
         tp = np.clip(tp + 0.5 * dt * (dtp1 + dtp2), 0.0, 1.0)
         df = np.clip(df + 0.5 * dt * (ddf1 + ddf2), 0.0, 1.0)
         T = np.clip(T + 0.5 * dt * (dT1 + dT2), 250.0, 420.0)
@@ -494,6 +504,9 @@ def simulate_batch(
             "t": t,
             "j": j_mat,
             "I": I_tr,
+            "I_rec": recombination_current(I_tr, dc_tr, p_dict["n_pd"], p_dict["eta_rec"]),
+            "I_gas": np.maximum(I_tr - FARADAY * p_dict["n_pd"] * dc_tr, 0.0),
+            "delta_volume_mL": dV_tr,
             "V": V_tr,
             "c": c_tr,
             "theta_pass": tp_tr,

@@ -363,12 +363,12 @@ def _plot_figure(res: dict[str, Any]) -> None:
 def _write_latex_table(rows: list[dict[str, Any]]) -> None:
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     lines = [
-        r"\begin{table*}[t]",
+        r"\begin{table*}[htbp]",
         r"\centering",
-        r"\caption{Frozen Stage~A $\rightarrow$ Stage~B calorimetric audit on raw physical laboratory time series (BYU TCLab hardware \cite{park2020tclab}, $\Delta t \approx 1\,\mathrm{s}$). Well-identified heating+cooling calibrations pass blind null controls despite strong colored noise ($\rho_1 \in [0.51, 0.75]$), whereas ramp-only or heat-only calibrations produce large systematic artifacts immediately flagged by the blank-control gate.}",
+        r"\caption{TCLab heater records \citep{park2020tclab}. The last four rows reuse one interval with different amounts of input power withheld. The verdict concerns residual power alone.}",
         r"\label{tab:real_timeseries}",
         r"\scriptsize",
-        r"\begin{tabular}{lccccccc}",
+        r"\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}",
         r"\toprule",
         r"Real Hardware Benchmark & $C_{\mathrm{th}}$ [J/K] & $UA$ [mW/K] & $Q_{\mathrm{ex}}^{\mathrm{int}}$ [mW] & $\mathrm{SE}_{\mathrm{eff}}$ [mW] & $\rho_1$ ($N_{\mathrm{eff}}/N_b$) & $2\ln B_{10}$ & Verdict \\",
         r"\midrule",
@@ -384,7 +384,7 @@ def _write_latex_table(rows: list[dict[str, Any]]) -> None:
         )
     lines += [
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}}",
         r"\end{table*}",
     ]
     (TAB_DIR / "table_real_timeseries.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -402,7 +402,7 @@ def main() -> None:
     csv_path = OUT_DIR / "real_timeseries_audit.csv"
     fieldnames = list(res["summary_rows"][0].keys())
     with open(csv_path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=fieldnames)
+        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
         w.writeheader()
         w.writerows(res["summary_rows"])
 

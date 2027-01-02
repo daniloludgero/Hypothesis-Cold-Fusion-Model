@@ -213,12 +213,12 @@ def _plot_figure(out: dict[str, Any]) -> None:
 def _write_latex_table(df_radial: pd.DataFrame, df_id: pd.DataFrame) -> None:
     TAB_DIR.mkdir(parents=True, exist_ok=True)
     lines = [
-        r"\begin{table*}[t]",
+        r"\begin{table*}[htbp]",
         r"\centering",
-        r"\caption{Physical extensions (v1.5): (Top) 1D radial parallel-conductance $R/R_0$ peak flattening and naive uniform-wire loading inversion bias across cathode radii $R_{\mathrm{Pd}}$; (Bottom) 5-parameter extended practical identifiability jointly estimating $[k_{\mathrm{abs},0}, k_{\mathrm{des},0}, k_{\mathrm{pass,ox}}, \eta_{\mathrm{rec}}, dUA/dmL]$ under conventional $\mathcal{H}_0$ $\mathrm{H_2O}$ control dynamics ($dUA/dmL = 2.0\;\mathrm{mW\,K^{-1}\,mL^{-1}}$, $\dot{V}_{\mathrm{evap}}=1.8\;\mathrm{mL\,h^{-1}}$).}",
+        r"\caption{Effects of radius on resistance and inferred loading (A) and of the sensor set on parameter uncertainty (B). The five-parameter fits include recombination and conductance drift.}",
         r"\label{tab:physical_extensions}",
         r"\scriptsize",
-        r"\begin{tabular}{lccccccc}",
+        r"\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}",
         r"\toprule",
         r"\multicolumn{8}{l}{\textbf{Part A: 1D Radial Parallel-Conductance $R/R_0$ Shunting Bias ($n_r=28$, 2~h pulsed $\mathrm{D_2O}$)}} \\",
         r"\midrule",
@@ -252,7 +252,7 @@ def _write_latex_table(df_radial: pd.DataFrame, df_id: pd.DataFrame) -> None:
 
     lines += [
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}}",
         r"\end{table*}",
     ]
     (TAB_DIR / "table_physical_extensions.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")

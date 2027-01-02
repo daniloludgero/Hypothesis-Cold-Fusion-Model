@@ -82,3 +82,12 @@ def test_parallel_resistance_ratio_shunting_and_uniform_limit():
     assert res["summary"]["RR_peak_parallel"] < res["summary"]["RR_peak_bulk"]
     assert res["summary"]["max_abs_c_inversion_bias"] > 0.05
 
+
+
+def test_radial_charge_budget_for_multiple_geometries():
+    from pdd_model.constants import FARADAY, RHO_PD, M_PD
+    for radius in (0.00025, 0.001, 0.002):
+        r = simulate_radial_1d(ModelParams(t_end=600.0), PulseProtocol(sigma_t=8.0), R_pd=radius, n_r=24, isotope="D", hypothesis="H0")
+        n_pd = RHO_PD * np.pi * radius**2 * 0.03 / M_PD
+        charge = np.cumsum(r["I"][:-1] * np.diff(r["t"]))
+        assert np.all(FARADAY * n_pd * (r["c_bar"][1:] - r["c_bar"][0]) <= charge + 1e-8)

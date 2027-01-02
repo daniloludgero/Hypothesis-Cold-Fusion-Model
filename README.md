@@ -1,5 +1,8 @@
 # Hypothesis Cold Fusion Model (v1.5)
 
+
+> **Revision in progress:** The uptake kinetics now apply a one-electron-per-atom charge ceiling. The manuscript figures and numerical results have been recalculated for the charge-constrained model. The revised sensitivity and identifiability estimates differ from the earlier values. The gas balance now limits recombination by instantaneous hydrogen and oxygen availability, assuming no gas storage or external supply. The calorimetric equation accounts for full water-splitting enthalpy and hydride sorption relative to gas. These assumptions require experimental validation. Additive concentration process noise is unavailable until its energy and charge accounting are modeled consistently.
+
 [![CI](https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model/actions/workflows/ci.yml/badge.svg)](https://github.com/daniloludgero/Hypothesis-Cold-Fusion-Model/actions/workflows/ci.yml)
 
 A **physically grounded, SI-unit, and statistically falsifiable** dynamical modeling framework for pulsed electrochemical palladium–deuterium (Pd–D) systems, paired with a reproducible LaTeX manuscript (`paper/main.tex` → `paper/main.pdf`), an **empirical calorimetry audit engine** (`src/pdd_model/empirical.py`), a **conservative 1D cylindrical radial diffusion solver** (`src/pdd_model/radial_diffusion.py`), and a **practical identifiability suite** (`src/pdd_model/identifiability.py`).
@@ -14,9 +17,14 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 - **1D radial diffusion PDE (`v1.2`):** Conservative cylindrical Finite-Volume solver (`simulate_radial_1d`) with unconditionally stable Backward-Euler banded solve, exact mass conservation (`~1e-15`), lumped-limit convergence as $D_X \to \infty$, and subsurface skin-window vs. bulk-threshold comparison (`fig8_radial_diffusion.pdf`).
 - **Practical identifiability (`v1.3`):** Scale-invariant $\log_{10}$ Fisher Information Matrix (FIM), Cramér–Rao bounds, VIF/collinearity analysis across sensor subsets (`V`, `T`, `R/R0`), pulsed vs. steady-DC comparison, and nonlinear Profile Likelihoods (`fig9_practical_identifiability.pdf`).
 - **Raw laboratory time-series validation (`v1.4`):** Stress-tested the frozen Stage A → Stage B auditor against three unmodified verbatim ~1 Hz hardware logs from the open-source BYU Temperature Control Laboratory (`data/empirical/raw/`, Park et al. 2020 *Processes*), fixed mixed-scale radiation fitting (`x_scale="jac"`), confirmed blind null controls pass under colored noise ($\rho_1 \in [0.51, 0.75]$), mapped the real-noise detection curve, and empirically caught ramp-only / heat-only calibration traps (`fig10_real_calorimetry_audit.pdf`).
-- **Physical extensions (`v1.5`):** Added exact concentric-shell parallel-conductance $(R/R_0)_\parallel$ coupling (quantifying outer-shell current shunting and naive uniform-wire inversion bias up to `0.149 D/Pd` at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$), Faraday/evaporative electrolyte-volume conductance drift (`dUA_dmL`, `evap_rate_mL_s`), and 5-parameter FIM + exact nonlinear Profile Likelihoods with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$ (`fig11_physical_extensions.pdf`).
+- **Physical extensions (`v1.5`):** Added exact concentric-shell parallel-conductance $(R/R_0)_\parallel$ coupling (quantifying outer-shell current shunting and naive uniform-wire inversion bias up to `0.139 D/Pd` at $R_{\mathrm{Pd}}=1.0\;\mathrm{mm}$), Faraday/evaporative electrolyte-volume conductance drift (`dUA_dmL`, `evap_rate_mL_s`), and 5-parameter FIM + exact nonlinear Profile Likelihoods with free $\eta_{\mathrm{rec}}$ and $dUA/dmL$ (`fig11_physical_extensions.pdf`).
 - **Resolved sensitivity paradox:** Saltelli–Sobol global variance decomposition separates mean-output sensitivity from trajectory dispersion ($\mathrm{SD}[\bar{Q}_{\text{ex}}]$) and crossing fragility ($P_{\text{cross}}$).
-- **100% reproducible manuscript:** Every number, table, and vector figure in `paper/main.pdf` (11 figures, 7 tables, 25 automated tests) is deterministically reproduced by the repository scripts.
+- **Manuscript and verification:** The repository includes the simulation outputs, 11 figures, 11 tables, and 32 automated tests. The full workflow below regenerates the reported results. Numerical output and PDF rendering may vary with dependencies and platform.
+
+## Audit and physical assumptions
+
+- [Independent-measurement audit](docs/auditoria_medicoes_independentes.md) describes the available heater records and the measurements still required for Pd–D validation.
+- [Charge and energy balance](docs/balanco_carga_energia.md) explains the insertion ceiling, gas balance, and calorimetric assumptions.
 
 ## Repository Layout
 
@@ -31,13 +39,16 @@ Hypothesis-Cold-Fusion-Model/
 │   ├── run_radial.py              # 1D cylindrical radial diffusion study, lumped-limit convergence & radius sweep (Fig 8)
 │   ├── run_identifiability.py     # 3-param practical identifiability: FIM ablation + Profile Likelihoods (Fig 9)
 │   ├── run_physical_extensions.py # v1.5 radial parallel R/R0 shunting + 5-param identifiability (Table 7, Fig 11)
+│   ├── audit_charge.py            # Checks simulated uptake against supplied charge
+│   ├── analysis_tables.py         # Regenerates radial and identifiability tables
 │   └── build_paper.py             # Compiles paper/main.tex -> paper/main.pdf with strict log audit
 ├── data/empirical/
 │   ├── raw/                       # Verbatim BYU TCLab hardware logs + SHA-256 PROVENANCE.md
 │   └── ...                        # Standardized CSV/JSON schema and laboratory templates
-├── tests/                         # Automated pytest verification suite (25 tests)
+├── tests/                         # Automated pytest verification suite (32 tests)
 ├── results/                       # Generated CSV/JSON outputs (pipeline, empirical, radial, identifiability, extensions)
 ├── paper/                         # LaTeX manuscript (main.tex, references.bib, generated_metrics.tex, figures/, tables/)
+├── docs/                          # Charge/energy balance and independent-measurement audit
 ├── legacy/                        # Archived v0 exploratory prototypes
 ├── run_all.py                     # Convenience root entry point invoking scripts/run_pipeline.py
 ├── pyproject.toml                 # Package configuration (v1.5.0) & pytest settings
@@ -49,23 +60,32 @@ Hypothesis-Cold-Fusion-Model/
 
 ```bash
 # 1. Install dependencies and package (editable)
-pip install -r requirements.txt
-pip install --no-build-isolation --no-deps -e .
+python3 -m pip install --upgrade "setuptools>=77"
+python3 -m pip install -r requirements.txt
+python3 -m pip install --no-build-isolation --no-deps -e .
 
-# 2. Run the automated verification suite (25 tests)
-pytest -v
+# 2. Run the automated verification suite
+python3 -m pytest -v
 
-# 3. Reproduce core benchmarks, simulations, figures, LaTeX tables & metrics
-python3 run_all.py
-
-# 4. Run empirical, raw-hardware, radial, identifiability, and v1.5 extension suites
+# 3. Generate empirical templates, audit reports, and the empirical figure
 python3 scripts/run_empirical.py --archival --export-templates
+python3 scripts/run_empirical.py \
+  --heater data/empirical/template_stage_a_heater.csv \
+  --h2o data/empirical/template_stage_a_h2o_control.csv \
+  --test data/empirical/template_stage_b_d2o_null.csv \
+  --meta data/empirical/template_metadata.json
+cp results/empirical/audit_template_d2o_null.pdf paper/figures/fig7_empirical_audit.pdf
+cp results/empirical/audit_template_d2o_null.png paper/figures/fig7_empirical_audit.png
+
+# 4. Generate the companion analyses before the main pipeline reads their results
 python3 scripts/run_real_timeseries_audit.py
 python3 scripts/run_radial.py
 python3 scripts/run_identifiability.py
 python3 scripts/run_physical_extensions.py
+python3 run_all.py
+python3 scripts/audit_charge.py
 
-# 5. Compile the LaTeX manuscript and audit for zero errors / undefined refs
+# 5. Compile the manuscript
 python3 scripts/build_paper.py
 ```
 

@@ -58,3 +58,58 @@ def test_deterministic_reproducibility():
     assert np.array_equal(r1["c"], r2["c"])
     assert np.array_equal(r1["T_K"], r2["T_K"])
     assert not np.array_equal(r1["j"], r3["j"])
+
+
+def test_charge_budget_at_every_step():
+    from pdd_model.constants import FARADAY
+    p = ModelParams(t_end=1200.0, dt=2.0)
+    for isotope in ("D", "H"):
+        r = simulate_single(p, PulseProtocol(sigma_t=8.0), isotope=isotope, hypothesis="H0", seed=42)
+        charge = np.cumsum(0.5 * (r["j"][:-1] + r["j"][1:]) * p.A_pd * np.diff(r["t"]))
+        assert np.all(FARADAY * p.n_pd * (r["c"][1:] - r["c"][0]) <= charge + 1e-9)
+        assert np.all(FARADAY * p.n_pd * np.diff(r["c"]) <= np.diff(np.r_[0.0, charge]) + 1e-9)
+
+
+def test_process_noise_requires_consistent_energy_model():
+    import pytest
+    with pytest.raises(ValueError, match="sigma_proc"):
+        simulate_single(ModelParams(t_end=10.0, sigma_proc=0.01), PulseProtocol())
+    from pdd_model.radial_diffusion import simulate_radial_1d
+    with pytest.raises(ValueError, match="sigma_proc"):
+        simulate_radial_1d(ModelParams(t_end=10.0, sigma_proc=0.01), PulseProtocol())
+
+
+def test_recombination_respects_both_gas_inventories():
+    from pdd_model.charge_balance import recombination_current
+    from pdd_model.constants import FARADAY
+    n = 0.01
+    current = np.array([1., 1., 1., 0.])
+    # Full insertion, no net uptake, desorption and no applied current.
+    rates = np.array([1., 0., -1., -1.]) / (FARADAY * n)
+    assert np.allclose(recombination_current(current, rates, n, 1.), [0., 1., 1., 0.])
+    assert np.allclose(recombination_current(current, rates, n, 0.25), [0., 0.25, 0.25, 0.])
+
+
+def test_recombination_heat_uses_net_uptake():
+    from pdd_model.charge_balance import recombination_current
+    from pdd_model.constants import get_isotope_props
+    p = ModelParams(t_end=600., dt=2., eta_rec=0.4)
+    r = simulate_single(p, PulseProtocol(), isotope="D", hypothesis="H0")
+    i_rec = recombination_current(r["I"], r["dc_dt"], p.n_pd, p.eta_rec)
+    assert np.allclose(r["I_rec"], i_rec)
+    assert np.all(i_rec <= r["I"] + 1e-12)
+    assert np.all(i_rec <= r["I_gas"] + 1e-12)
+    assert np.all(np.diff(r["delta_volume_mL"]) <= 1e-12)
+    expected = r["I"] * r["V"] - (r["I"] - i_rec) * get_isotope_props("D")["E_th"]
+    assert np.allclose(r["P_conv"], expected)
+    assert r["energy_rel_err"] < 0.005
+
+
+def test_invalid_recombination_fraction_is_rejected():
+    import pytest
+    from pdd_model.radial_diffusion import simulate_radial_1d
+    for fraction in (-0.01, 1.01):
+        with pytest.raises(ValueError, match="eta_rec"):
+            simulate_single(ModelParams(t_end=10., eta_rec=fraction), PulseProtocol())
+        with pytest.raises(ValueError, match="eta_rec"):
+            simulate_radial_1d(ModelParams(t_end=10., eta_rec=fraction), PulseProtocol())

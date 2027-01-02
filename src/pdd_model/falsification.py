@@ -23,6 +23,7 @@ import pandas as pd
 from scipy.optimize import least_squares
 from scipy.signal import savgol_filter
 
+from .charge_balance import recombination_current
 from .constants import DEFAULT_T_BATH_K, Q_DET_W, T_ZERO_C_K, get_isotope_props
 from .model import ModelParams, PulseProtocol, simulate_batch, simulate_single
 
@@ -94,7 +95,9 @@ def estimate_excess_power(
     T_smooth = savgol_filter(T_meas, window_length=win, polyorder=2)
     dT_dt_hat = np.gradient(T_smooth, dt)
 
-    P_conv_hat = I_meas * (V_meas - (1.0 - eta_rec) * iso_props["E_th"])
+    estimated_rate = dc_dt_hat if dc_dt_hat is not None else np.zeros_like(I_meas)
+    I_rec = recombination_current(I_meas, estimated_rate, n_pd, eta_rec)
+    P_conv_hat = I_meas * V_meas - (I_meas - I_rec) * iso_props["E_th"]
     if include_sorption and dc_dt_hat is not None:
         P_sorp_hat = (-iso_props["delta_H_abs"]) * n_pd * dc_dt_hat
     else:

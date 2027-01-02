@@ -1,28 +1,28 @@
-\begin{table*}[t]
+\begin{table*}[htbp]
 \centering
-\caption{Physical extensions (v1.5): (Top) 1D radial parallel-conductance $R/R_0$ peak flattening and naive uniform-wire loading inversion bias across cathode radii $R_{\mathrm{Pd}}$; (Bottom) 5-parameter extended practical identifiability jointly estimating $[k_{\mathrm{abs},0}, k_{\mathrm{des},0}, k_{\mathrm{pass,ox}}, \eta_{\mathrm{rec}}, dUA/dmL]$ under conventional $\mathcal{H}_0$ $\mathrm{H_2O}$ control dynamics ($dUA/dmL = 2.0\;\mathrm{mW\,K^{-1}\,mL^{-1}}$, $\dot{V}_{\mathrm{evap}}=1.8\;\mathrm{mL\,h^{-1}}$).}
+\caption{Effects of radius on resistance and inferred loading (A) and of the sensor set on parameter uncertainty (B). The five-parameter fits include recombination and conductance drift.}
 \label{tab:physical_extensions}
 \scriptsize
-\begin{tabular}{lccccccc}
+\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}
 \toprule
 \multicolumn{8}{l}{\textbf{Part A: 1D Radial Parallel-Conductance $R/R_0$ Shunting Bias ($n_r=28$, 2~h pulsed $\mathrm{D_2O}$)}} \\
 \midrule
 $R_{\mathrm{Pd}}$ [mm] & $\tau_D(298\,\mathrm{K})$ [s] & $\max|\Delta c|$ & $(R/R_0)_{\mathrm{bulk}}^{\max}$ & $(R/R_0)_{\parallel}^{\max}$ & $\max|\Delta(R/R_0)|$ & $\max|\hat{c}_{\mathrm{naive}}-\bar{c}|$ & $\mathrm{RMSE}(\Delta c)$ \\
 \midrule
-0.25 & 1494 & 0.605 & 2.0085 & 1.9948 & 0.0394 & 0.0412 & 0.0073 \\
-0.50 & 5977 & 0.749 & 2.0437 & 1.9864 & 0.0941 & 0.1113 & 0.0276 \\
-1.00 & 23906 & 0.844 & 2.1415 & 2.0434 & 0.1347 & 0.1493 & 0.0616 \\
-1.50 & 53789 & 0.859 & 2.2276 & 2.1285 & 0.1358 & 0.1417 & 0.0751 \\
-2.00 & 95626 & 0.859 & 2.3348 & 2.2504 & 0.1244 & 0.1265 & 0.0744 \\
+0.25 & 1494 & 0.592 & 2.0088 & 1.9866 & 0.0359 & 0.0612 & 0.0075 \\
+0.50 & 5977 & 0.744 & 2.0439 & 1.9867 & 0.0936 & 0.0994 & 0.0252 \\
+1.00 & 23906 & 0.834 & 2.1415 & 2.0444 & 0.1327 & 0.1395 & 0.0565 \\
+1.50 & 53789 & 0.790 & 2.2277 & 2.1394 & 0.1249 & 0.1394 & 0.0660 \\
+2.00 & 95626 & 0.678 & 2.2723 & 2.2361 & 0.0507 & 0.1554 & 0.0276 \\
 \midrule
 \multicolumn{8}{l}{\textbf{Part B: 5-Parameter Extended Practical Identifiability (Free $\eta_{\mathrm{rec}}$ and $dUA/dmL$)}} \\
 \midrule
 Experimental Design & $\kappa(\mathrm{FIM})$ & RSE $k_{\mathrm{abs},0}$ [\%] & RSE $k_{\mathrm{des},0}$ [\%] & RSE $k_{\mathrm{pass,ox}}$ [\%] & SE $\eta_{\mathrm{rec}}$ & SE $\frac{dUA}{dmL}$ [$\frac{\mathrm{mW}}{\mathrm{K\,mL}}$] & VIF ($\eta_{\mathrm{rec}}, \frac{dUA}{dmL}$) \\
 \midrule
-3-param Pulsed V+T+R/R0 (fixed nuisances) & 24.8 & 0.25 & 0.32 & 0.08 & --- & --- & --- \\
-5-param Pulsed V+T+R/R0 (eta\_rec, dUA/dmL free) & 1033.1 & 0.25 & 0.33 & 0.11 & 0.0008 & 0.01 & 5.1, 4.1 \\
-5-param Steady-DC V+T+R/R0 (eta\_rec, dUA/dmL free) & 694.3 & 0.28 & 0.36 & 0.25 & 0.0006 & 0.01 & 5.4, 4.1 \\
-5-param Pulsed T-only (eta\_rec, dUA/dmL free) & 8.25e+04 & 3.75 & 43.69 & 4.06 & 0.0079 & 0.03 & 114.5, 9.0 \\
+3-param Pulsed V+T+R/R0 (fixed nuisances) & 301.6 & 0.98 & 0.98 & 0.08 & --- & --- & --- \\
+5-param Pulsed V+T+R/R0 (eta\_rec, dUA/dmL free) & 2606.8 & 1.01 & 1.01 & 0.10 & 0.0019 & 0.02 & 13.5, 13.3 \\
+5-param Steady-DC V+T+R/R0 (eta\_rec, dUA/dmL free) & 1212.2 & 1.54 & 1.55 & 0.23 & 0.0009 & 0.01 & 9.9, 9.0 \\
+5-param Pulsed T-only (eta\_rec, dUA/dmL free) & 3.09e+05 & 91.16 & 72.21 & 1.34 & 0.0070 & 0.03 & 48.0, 13.9 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}

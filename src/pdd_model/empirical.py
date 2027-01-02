@@ -30,6 +30,7 @@ import pandas as pd
 from scipy.optimize import least_squares
 from scipy.signal import savgol_filter
 
+from .charge_balance import recombination_current
 from .constants import (
     DEFAULT_A_PD,
     DEFAULT_N_PD,
@@ -49,7 +50,7 @@ class EmpiricalMetadata:
     isotope: str = "D"  # "D" (D2O), "H" (H2O), or "blank" (Joule heater only)
     A_pd: float = DEFAULT_A_PD  # Cathode active area [m^2]
     n_pd: float = DEFAULT_N_PD  # Moles of Pd in cathode [mol]
-    eta_rec: float = 0.0  # Assumed internal gas recombination fraction (0 = open cell, 1 = closed)
+    eta_rec: float = 0.0  # Fraction of instantaneous available stoichiometric gas pairs that recombines
     T_bath_default_K: float = DEFAULT_T_BATH_K  # Fallback bath temperature [K] if column absent
     T_cell_offset_K: float = 0.0  # Additive calibration offset applied to T_cell [K]
     T_bath_offset_K: float = 0.0  # Additive calibration offset applied to T_bath [K]
@@ -120,6 +121,7 @@ class StageBAuditResult:
     delta_AIC: float
     delta_BIC: float
     verdict: str
+    loading_rate_source: str = "unknown"
     traces: dict[str, np.ndarray] = field(default_factory=dict)
 
     def to_summary_dict(self) -> dict[str, Any]:
@@ -376,14 +378,19 @@ def _integrate_thermal_ode(
     return T
 
 
-def _conventional_power_W(run: EmpiricalRun, eta_rec_override: float | None = None) -> np.ndarray:
-    """Compute conventional thermal input power P_heater + I * (V - (1 - eta_rec) * E_th)."""
+def _conventional_power_W(run: EmpiricalRun, eta_rec_override: float | None = None, loading_rate: np.ndarray | None = None) -> np.ndarray:
+    """Compute thermal input using net uptake. Missing loading defaults to zero."""
     iso = run.meta.isotope.upper()
     eta = run.meta.eta_rec if eta_rec_override is None else eta_rec_override
+    if not np.isfinite(eta) or not 0.0 <= eta <= 1.0:
+        raise ValueError("eta_rec must be between 0 and 1")
     if iso == "BLANK" or np.all(run.I_A == 0.0):
         return run.P_heater_W.copy()
     props = get_isotope_props("D" if iso.startswith("D") else "H")
-    return run.P_heater_W + run.I_A * (run.V_V - (1.0 - eta) * props["E_th"])
+    if loading_rate is None:
+        loading_rate = np.zeros_like(run.I_A)
+    i_rec = recombination_current(run.I_A, loading_rate, run.meta.n_pd, eta)
+    return run.P_heater_W + run.I_A * run.V_V - (run.I_A - i_rec) * props["E_th"]
 
 
 def _estimate_sorption_power_W(run: EmpiricalRun) -> tuple[np.ndarray, np.ndarray]:
@@ -582,9 +589,10 @@ def audit_stage_b_empirical(
     duration_s = float(t_s[-1] - t_s[0])
 
     # Conventional power and sorption power
-    P_conv = _conventional_power_W(test_run, eta_rec_override=eta_rec)
-    P_app = test_run.P_heater_W + test_run.I_A * test_run.V_V
     c_hat, P_sorp_full = _estimate_sorption_power_W(test_run)
+    dc_dt = np.gradient(c_hat, t_s) if test_run.R_R0 is not None and test_run.meta.isotope.upper() != "BLANK" else None
+    P_conv = _conventional_power_W(test_run, eta_rec_override=eta_rec, loading_rate=dc_dt)
+    P_app = test_run.P_heater_W + test_run.I_A * test_run.V_V
     P_sorp = P_sorp_full if include_sorption else np.zeros(n, dtype=float)
 
     # Heat loss term (with optional radiation & volume drift)
@@ -712,6 +720,7 @@ def audit_stage_b_empirical(
         delta_AIC=delta_aic,
         delta_BIC=delta_bic,
         verdict=verdict,
+        loading_rate_source="resistance_estimate" if dc_dt is not None else "assumed_zero",
         traces={
             "t_s": t_s,
             "T_cell_C": T_cell - T_ZERO_C_K,

@@ -21,6 +21,11 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.analysis_tables import write_radial_table
+
 from pdd_model.model import ModelParams, PulseProtocol, simulate_single
 from pdd_model.radial_diffusion import DiffusivityParams, simulate_radial_1d
 
@@ -141,6 +146,7 @@ def main() -> None:
         })
     df_radius = pd.DataFrame(rad_rows)
     df_radius.to_csv(out_dir / "radial_radius_sweep.csv", index=False)
+    write_radial_table(df_radius)
 
     summary = {
         "nominal_H1": rad_d1["summary"],

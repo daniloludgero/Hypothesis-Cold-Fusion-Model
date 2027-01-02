@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 from scipy.linalg import solve_banded
 
+from .charge_balance import recombination_current
 from .constants import (
     DEFAULT_CATHODE_LENGTH_M,
     DEFAULT_CATHODE_RADIUS_M,
@@ -159,6 +160,10 @@ def simulate_radial_1d(
 ) -> dict[str, Any]:
     """Simulate coupled 1D radial diffusion + electrochemistry + calorimetry in cylindrical Pd."""
     p = params if params is not None else ModelParams()
+    if p.sigma_proc != 0.0:
+        raise ValueError("sigma_proc is unsupported by the charge-conserving energy balance; use pulse timing jitter instead")
+    if not np.isfinite(p.eta_rec) or not 0.0 <= p.eta_rec <= 1.0:
+        raise ValueError("eta_rec must be between 0 and 1")
     u = pulse if pulse is not None else PulseProtocol()
     dp = diff_params if diff_params is not None else DiffusivityParams()
     iso_props = get_isotope_props(isotope)
@@ -245,6 +250,7 @@ def simulate_radial_1d(
         drive_in = 1.0 / (1.0 + math.exp(float(np.clip((mu_X - mu_surf) / (R_GAS * T_safe), -40.0, 40.0))))
         rate_in = k_abs * theta_act * phi_trap * (j_val / p.j_ref) * ((1.0 - c_s_safe) ** 2) * drive_in
         drive_out = math.exp(float(np.clip((mu_X - p.mu_ref) / (2.0 * R_GAS * T_safe), -30.0, 30.0)))
+        rate_in = min(rate_in, max(j_val, 0.0) * A_pd / (FARADAY * n_pd))
         rate_out = k_des * psi_degas * c_s_safe * drive_out
         r_net = rate_in - rate_out
 
@@ -257,7 +263,7 @@ def simulate_radial_1d(
         R_sol = p.R_sol_0 * (1.0 + 0.15 * tp_safe) * max(0.4, 1.0 - 0.012 * (T_safe - T_REF_K))
         eta_bv = (R_GAS * T_safe / (p.alpha_T * FARADAY)) * math.asinh(j_val / (2.0 * p.j_ex))
         V_cell = (iso_props["E_rev"] + eta_bv + I_cell * R_sol) if j_val > 0.0 else 0.0
-        P_conv = I_cell * (V_cell - (1.0 - p.eta_rec) * iso_props["E_th"])
+        P_conv = I_cell * V_cell - (I_cell - recombination_current(I_cell, r_net, n_pd, p.eta_rec)) * iso_props["E_th"]
         return r_net, dtp_dt, ddf_dt, V_cell, P_conv
 
     def _q_anom_values(
@@ -321,6 +327,8 @@ def simulate_radial_1d(
         c_star[-1] = float(np.clip(c_star[-1] + dt * r_net_i / w_surf, 1.0e-6, 1.0 - 1.0e-6))
         actual_dr_bar = float(np.dot(w_vol, c_star - c)) / dt
         cum_uptake_frac += actual_dr_bar * dt
+        I_i = j_i * A_pd
+        P_conv_i += iso_props["E_th"] * (recombination_current(I_i, actual_dr_bar, n_pd, p.eta_rec) - recombination_current(I_i, r_net_i, n_pd, p.eta_rec))
 
         # Unconditionally stable Backward-Euler cylindrical radial diffusion step
         D_X_i = dp.diffusivity(T, isotope=isotope)

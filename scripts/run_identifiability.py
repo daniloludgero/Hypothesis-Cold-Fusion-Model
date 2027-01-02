@@ -20,6 +20,11 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.analysis_tables import write_identifiability_table
+
 from pdd_model.identifiability import (
     CHI2_95_1DOF,
     PARAM_LABELS,
@@ -140,6 +145,7 @@ def main() -> None:
     print("[Identifiability] Running FIM ablation (6 designs) + Profile Likelihoods (V, T, R/R0)...")
     res = run_identifiability_suite(isotope="H", stride_s=20.0, n_grid=13, seed=2026, output_dir=out_dir)
 
+    write_identifiability_table(res["df_ablation"])
     fig_stem = fig_dir / "fig9_practical_identifiability"
     _plot_fig9_identifiability(res, fig_stem)
     elapsed = time.perf_counter() - t0

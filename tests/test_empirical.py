@@ -67,6 +67,10 @@ def test_empirical_stage_a_and_b_blind_discrimination(tmp_path: Path):
 
     # D2O null run must be consistent with H0
     audit_null = audit_stage_b_empirical(d2o_null_run, cal)
+    assert audit_null.loading_rate_source == "resistance_estimate"
+    from dataclasses import replace
+    no_resistance = audit_stage_b_empirical(replace(d2o_null_run, R_R0=None), cal)
+    assert no_resistance.to_summary_dict()["loading_rate_source"] == "assumed_zero"
     assert audit_null.verdict == "CONSISTENT_WITH_H0"
     assert audit_null.two_ln_B10 < 0.0
     assert abs(audit_null.Q_ex_integral_W) < 0.05
@@ -140,3 +144,22 @@ def test_real_hardware_tclab_stage_a_and_b_audit():
     assert by_name["MIMO Steady +250 mW unrecorded (405-599 s)"]["verdict"] == "H1_SUPPORTED"
     assert by_name["MIMO Steady +250 mW unrecorded (405-599 s)"]["two_ln_B10"] > 10.0
 
+
+
+def test_empirical_power_accounts_for_hydrogen_retained_in_metal():
+    from types import SimpleNamespace
+    from pdd_model.constants import FARADAY, get_isotope_props
+    from pdd_model.empirical import _conventional_power_W
+    n = 0.01
+    sample = SimpleNamespace(
+        meta=SimpleNamespace(isotope="D", eta_rec=1.0, n_pd=n),
+        I_A=np.array([1.0, 1.0, 1.0]), V_V=np.full(3, 2.0),
+        P_heater_W=np.zeros(3),
+    )
+    rate = np.array([1.0, 0.0, -1.0]) / (FARADAY * n)
+    result = _conventional_power_W(sample, loading_rate=rate)
+    # Complete uptake leaves no gas to recombine, equilibrium and desorption
+    # permit all electrolysis oxygen to recombine in this zero-storage model.
+    eth = get_isotope_props("D")["E_th"]
+    assert np.allclose(result, [2.0 - eth, 2.0, 2.0])
+    assert np.allclose(_conventional_power_W(sample), np.full(3, 2.0))
