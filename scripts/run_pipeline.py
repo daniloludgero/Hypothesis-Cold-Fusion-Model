@@ -74,7 +74,7 @@ def _fmt(v: float, digits: int = 3) -> str:
 def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) -> None:
     rows = [
         (r"$A_{\mathrm{Pd}}$", f"{p.A_pd:.4e}", r"$\mathrm{m^2}$", "Cathode active area (1 mm radius, 3 cm length)"),
-        (r"$D_{\mathrm{D}}(298\,\mathrm{K}),\,D_{\mathrm{H}}(298\,\mathrm{K})$", r"$4.18\times 10^{-11},\,3.74\times 10^{-11}$", r"$\mathrm{m^2\,s^{-1}}$", "Bulk diffusivities"),
+        (r"$D_{\mathrm{D}}(298\,\mathrm{K}),\,D_{\mathrm{H}}(298\,\mathrm{K})$", r"$4.18\times 10^{-11},\,3.74\times 10^{-11}$", r"$\mathrm{m^2\,s^{-1}}$", r"Bulk diffusivities$^{\dagger}$"),
         (r"$n_r$", f"{p.n_shells}", "--", "Radial shells, graded towards the surface"),
         (r"$n_{\mathrm{Pd}}$", f"{p.n_pd:.4f}", r"$\mathrm{mol}$", "Moles of Pd in reference cathode"),
         (r"$C_{\mathrm{th}}$", f"{p.C_th:.1f}", r"$\mathrm{J\,K^{-1}}$", "Effective calorimeter thermal capacitance"),
@@ -111,7 +111,7 @@ def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) ->
     ]
     for sym, val, unit, desc in rows:
         lines.append(f"{sym} & {val} & {unit} & {desc} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\par\smallskip\footnotesize $^{\dagger}$ Literature magnitudes not checked against the original publication.", r"\end{table}"]
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -135,12 +135,12 @@ def _write_table_benchmarks(bench: dict, out_path: Path) -> None:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Comparison of the calibrated Redlich--Kister--Lacher thermodynamic model and $R/R_0$ observable against published Pd--D and Pd--H benchmarks.}",
+        r"\caption{Comparison of the calibrated Redlich--Kister--Lacher thermodynamic model and $R/R_0$ observable against published Pd--D and Pd--H benchmarks. None of the literature values has been checked against the original publication$^{\dagger}$.}",
         r"\label{tab:benchmarks}",
         r"\small",
         r"\begin{tabular}{lllrrc}",
         r"\toprule",
-        r"Isotope & Observable & Condition & Literature & Model & Rel.\ error (\%) \\",
+        r"Isotope & Observable & Condition & Literature$^{\dagger}$ & Model & Rel.\ error (\%) \\",
         r"\midrule",
     ]
     for _, r in sub.iterrows():

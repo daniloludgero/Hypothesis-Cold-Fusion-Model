@@ -66,6 +66,7 @@ PHASE_BOUNDARY_BENCHMARKS: list[dict[str, Any]] = [
     {"isotope": "H", "metric": "dH_plat_X2", "exp_value": -39.0, "unit": "kJ/mol H2", "source": "Flanagan & Oates (1991)"},
 ]
 
+# UNVERIFIED: the literature values in these benchmark lists were not checked against the original publications.
 # Electrical resistance ratio R/R0 landmarks at 298.15 K (Baranowski / SRI / Zhang; McKubre & Tanzella 2006)
 RESISTIVITY_BENCHMARKS: list[dict[str, Any]] = [
     {"isotope": "D", "metric": "RR_max", "exp_value": 2.00, "c_ref": 0.75, "source": "Baranowski / McKubre & Tanzella (2006)"},

@@ -29,6 +29,8 @@ Os pontos experimentais estão registrados em [`data/validation/independent_pdd_
 | Solubilidade supercrítica (PMC6160979 Fig. 4) | H | 613,15 K, 7 bar | $\approx 0{,}020$ | $0{,}0293$ | $+46{,}3\%$ | **Discrepância exposta** |
 | Barreira de difusão $E_D$ (Kimizuka 2018) | H / D | 298,15 K | $0{,}230$ / $0{,}206\ \mathrm{eV}$ | $0{,}2301$ / $0{,}2135\ \mathrm{eV}$ | $+0{,}04\%$ / $+3{,}6\%$ | Consistente ($D_{\mathrm{D}}/D_{\mathrm{H}} = 1{,}12$ a 298 K) |
 
+**Não verificados:** os valores de referência de Sharpe, Gillespie & Galstaun, PMC6160979 e Kimizuka não foram conferidos no texto original. Ver [`verificacao_referencias.md`](verificacao_referencias.md).
+
 ## Principais achados técnicos
 
 1. **Fronteiras da cúpula de miscibilidade a 360 K (Pd–D):** embora `thermodynamics.py` tenha sido calibrado apenas em $c_\alpha, c_\beta$ a $298{,}15\ \mathrm{K}$ e $T_c$, a previsão fora da calibração a $360\ \mathrm{K}$ reproduz $c_\alpha = 0{,}0377$ vs. $0{,}033(4)$ e $c_\beta = 0{,}5480$ vs. $0{,}560(5)$ dentro de $3\sigma$ das medições diretas de difração de nêutrons.

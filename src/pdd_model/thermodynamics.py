@@ -60,7 +60,8 @@ THERMO_PARAMS: dict[str, ThermoParams] = {
     ),
 }
 
-# Verified Baranowski / SRI / Zhang / McKubre-Tanzella (2006) R/R0(c) anchor points at 298.15 K
+# R/R0(c) anchor points at 298.15 K attributed to Baranowski / SRI / Zhang / McKubre-Tanzella (2006).
+# UNVERIFIED: not checked against the original publications (docs/verificacao_referencias.md).
 _RR_ANCHORS: dict[str, tuple[np.ndarray, np.ndarray, float]] = {
     "D": (
         np.array([0.00, 0.02, 0.10, 0.20, 0.35, 0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00]),

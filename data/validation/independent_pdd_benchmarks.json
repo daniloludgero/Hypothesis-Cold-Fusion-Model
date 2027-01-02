@@ -9,6 +9,7 @@
   ],
   "datasets": {
     "finger2022_neutron_pdd_360k": {
+      "verified_against_original": true,
       "citation": "Finger, R., Hansen, T. C. & Kohlmann, H. (2022). J. Appl. Crystallogr. 55(Pt 1), 67-73.",
       "doi": "10.1107/S1600576721012048",
       "pmcid": "PMC8805162",
@@ -58,6 +59,7 @@
       ]
     },
     "sharpe2025_hysteresis_vant_hoff": {
+      "verified_against_original": false,
       "citation": "Sharpe, M. (2025). J. Phys. Chem. C 129(6), 3234-3243.",
       "doi": "10.1021/acs.jpcc.4c06976",
       "pmcid": "PMC11831661",
@@ -84,6 +86,7 @@
       }
     },
     "critical_and_supercritical_pdh": {
+      "verified_against_original": false,
       "citation": "Gillespie, L. J. & Galstaun, L. S. (1936), J. Am. Chem. Soc. 58, 2565; compiled with room-temperature phase boundaries and 340 C solubility in Al-Mufachi et al. / Membranes (2018) 8(3), 79.",
       "pmcid": "PMC6160979",
       "license": "CC-BY 4.0",
@@ -125,6 +128,7 @@
       ]
     },
     "kimizuka2018_diffusivity_barriers": {
+      "verified_against_original": false,
       "citation": "Kimizuka, H., Ogata, S. & Shiga, M. (2018). Phys. Rev. B 97, 014102 (experimental consensus barriers for unstrained FCC Pd).",
       "doi": "10.1103/PhysRevB.97.014102",
       "points": [

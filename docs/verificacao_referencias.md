@@ -29,11 +29,16 @@ Fleischmann et al. citam D = 10⁻⁷ cm²/s para a fase α a 300 K, sem fonte. 
 
 Lidos e citados na discussão da fronteira móvel: Dyck et al. 2024, Souza et al. 2018, Adhoum et al. 2003. Nenhum traz dados que escolham entre os três modelos de transporte.
 
-## Não confirmado: conferir no texto original antes de submeter
+## Não verificado
 
-1. Völkl & Alefeld 1978: D0 e energia de ativação para H e D.
-2. Miskelly et al. 1989: Tabela 2 (calorimetria do Caltech), e as tensões e correntes da Tabela 1.
-3. Sharpe 2025: inversão do cabeçalho "% H2" na Tabela 1 e coeficientes de Van 't Hoff.
-4. McKubre & Tanzella 2006: marcos de resistência R/R0.
-5. Kimizuka et al. 2018: energia de ativação de 0,206 eV para o deutério.
-6. Gillespie & Galstaun 1936: ponto crítico.
+O autor não conseguiu acesso a estes textos. Os números continuam em uso, marcados com † no artigo e com `UNVERIFIED` no código.
+
+| Fonte | Números afetados | Onde estão |
+|---|---|---|
+| Völkl & Alefeld 1978 (e Flanagan & Oates 1991, Lässer & Klatt 1983) | D0 e energia de ativação de H e D; fronteiras de fase, Tc, entalpias e pressões de platô | `transport.py`, `benchmarks.py`, tabelas de parâmetros e de benchmarks |
+| McKubre & Tanzella 2006 | Marcos de resistência R/R0 | `thermodynamics.py`, `benchmarks.py` |
+| Miskelly et al. 1989 | Tabela 2; tensões e potências da reconstrução de Fleischmann–Pons | `empirical.py`, tabela de arquivo |
+| Sharpe 2025 | Coeficientes de Van 't Hoff e inversão do cabeçalho "% H2" | JSON de validação, tabela fora da calibração |
+| Kimizuka et al. 2018 | Barreiras de 0,230 e 0,206 eV (a de H aparece no resumo) | JSON de validação, tabela fora da calibração |
+| Gillespie & Galstaun 1936 | Pressão crítica | JSON de validação, tabela fora da calibração |
+| PMC6160979 | Fronteiras a 293 K e solubilidade supercrítica | JSON de validação, tabela fora da calibração |

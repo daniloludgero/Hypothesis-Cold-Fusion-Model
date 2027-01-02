@@ -8,11 +8,12 @@
 \toprule
 Dataset / source & Regime / control & Key quantitative metric & Audit finding \\
 \midrule
-Miskelly et al.\ (1989)~\citep{miskelly1989analysis}, Tab.~2 & Caltech $\mathrm{D_2O}$ / $\mathrm{H_2O}$ (epoch-matched $UA$) & $\max|\hat{Q}_{\mathrm{ex}}|=\MetricArchMiskellyD{}$~mW ($\mathrm{D_2O}$), $\MetricArchMiskellyH{}$~mW ($\mathrm{H_2O}$) & All matched points within 2\% of $P_{\mathrm{tot}}$ (\texttt{CONSISTENT\_WITH\_H0}) \\
-Miskelly et al.\ (1989)~\citep{miskelly1989analysis}, Tab.~2 & Caltech $\mathrm{D_2O}$ (frozen epoch-1 $UA$) & Max drift artifact $=\MetricArchMiskellyDrift{}$~mW & Uncalibrated $UA$ drift mimics apparent excess/deficit \\
-Fleischmann et al.\ (1989)~\citep{fleischmann1989electrochemically}, Tab.~1 & Reconstructed open-cell bound ($P_{\mathrm{meas}}$ vs.\ $P_{\mathrm{app}}$) & \MetricArchFphExplain{}/\MetricArchFphTotal{} points with $P_{\mathrm{meas}} \le P_{\mathrm{app}}$ & Only \MetricArchFphExceed{}/\MetricArchFphTotal{} exceed full-recombination bound \\
+Miskelly et al.\ (1989)~\citep{miskelly1989analysis}, Tab.~2$^{\dagger}$ & Caltech $\mathrm{D_2O}$ / $\mathrm{H_2O}$ (epoch-matched $UA$) & $\max|\hat{Q}_{\mathrm{ex}}|=\MetricArchMiskellyD{}$~mW ($\mathrm{D_2O}$), $\MetricArchMiskellyH{}$~mW ($\mathrm{H_2O}$) & All matched points within 2\% of $P_{\mathrm{tot}}$ (\texttt{CONSISTENT\_WITH\_H0}) \\
+Miskelly et al.\ (1989)~\citep{miskelly1989analysis}, Tab.~2$^{\dagger}$ & Caltech $\mathrm{D_2O}$ (frozen epoch-1 $UA$) & Max drift artifact $=\MetricArchMiskellyDrift{}$~mW & Uncalibrated $UA$ drift mimics apparent excess/deficit \\
+Fleischmann et al.\ (1989)~\citep{fleischmann1989electrochemically}, Tab.~1 & Reconstructed open-cell bound ($P_{\mathrm{meas}}$ vs.\ $P_{\mathrm{app}}$)$^{\dagger}$ & \MetricArchFphExplain{}/\MetricArchFphTotal{} points with $P_{\mathrm{meas}} \le P_{\mathrm{app}}$ & Only \MetricArchFphExceed{}/\MetricArchFphTotal{} exceed full-recombination bound \\
 Berlinguette et al.\ (2019)~\citep{berlinguette2019revisiting} & Ni--H null campaign, high temperature & 0/\MetricArchBerlRuns{} above $3\sigma$ COP LOD (\MetricArchBerlLOD{}) & Null campaign below detection floor \\
 Template CLI log (\texttt{template\_d2o\_null}) & Blind Stage~A $\to$ Stage~B test & $\hat{Q}_{\mathrm{ex,int}}=\MetricEmpDemoQ{}$~W, $2\ln B_{10}=\MetricEmpDemoBF{}$ & \texttt{CONSISTENT\_WITH\_H0} ($N_{\mathrm{eff}}=\MetricEmpDemoNeff{}$) \\
 \bottomrule
 \end{tabular}}
+\par\smallskip\footnotesize $^{\dagger}$ Not checked against the original publication. For Fleischmann et al., the excess powers were checked; the voltages and reconstructed powers were not.
 \end{table}

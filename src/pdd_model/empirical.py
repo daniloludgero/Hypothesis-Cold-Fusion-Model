@@ -748,6 +748,8 @@ def audit_stage_b_empirical(
 # Curated published archival calorimetry benchmarks
 # ---------------------------------------------------------------------------
 
+# UNVERIFIED: Table 2 below, and the voltages and powers of the FPH reconstruction, were not checked
+# against Miskelly et al. The FPH excess powers (P_ex_K1_W) were checked against the FPH paper.
 # Miskelly et al., Science 246, 793-796 (1989), Table 2 (T_bath = 27.000 +- 0.005 C)
 MISKELLY_1989_TABLE2: list[dict[str, Any]] = [
     # 0.1 M LiOH / H2O control (Pd rod 0.21-0.22 x 2.1 cm)
