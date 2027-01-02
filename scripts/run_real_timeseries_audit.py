@@ -312,9 +312,9 @@ def _plot_figure(res: dict[str, Any]) -> None:
     qint = [r["Q_ex_integral_mW"] for r in pc]
     qse = [r["Q_ex_se_eff_mW"] for r in pc]
 
-    ax3.axhline(10.0, color="#d62728", ls="--", lw=1.1, label="Pre-registered $H_1$ threshold ($2\\ln B_{10}=10$)")
+    ax3.axhline(6.0, color="#d62728", ls="--", lw=1.1, label="$H_1$ decision threshold ($2\\ln B_{10}=6$)")
     ax3.axhline(0.0, color="#666666", ls=":", lw=0.9)
-    colors = ["#2ca02c" if r["verdict"] == "CONTROL_PASS" else ("#ff7f0e" if r["verdict"] == "INCONCLUSIVE" else "#d62728") for r in pc]
+    colors = ["#2ca02c" if r["verdict"] in ("CONTROL_PASS", "CONSISTENT_WITH_H0") else ("#ff7f0e" if r["verdict"] == "INCONCLUSIVE" else "#d62728") for r in pc]
     ax3.plot(xs, b10, "-", color="#1f77b4", lw=1.4, zorder=2)
     ax3.scatter(xs, b10, c=colors, s=46, edgecolors="k", linewidths=0.6, zorder=3)
     ax3_r = ax3.twinx()

@@ -313,6 +313,8 @@ def _write_generated_metrics(
         "MetricBFweak": f"{fm['median_2lnB10_H1_weak']:.2f}",
         "MetricBFstrong": f"{fm['median_2lnB10_H1_strong']:.2f}",
         "MetricBFhtwo": f"{fm['median_2lnB10_H2O_control']:.2f}",
+        "MetricBFartifact": f"{fm['median_2lnB10_H0_artifact']:.2f}",
+        "MetricQzeroRMSEweak": f"{fm['q0_rmse_H1_weak_W']:.3f}",
         "MetricQzeroRMSE": f"{fm['q0_rmse_H1_strong_W']:.3f}",
         "MetricROCStrong": f"{fm['roc_auc_strong']:.3f}",
         "MetricROCAll": f"{fm['roc_auc_all']:.3f}",

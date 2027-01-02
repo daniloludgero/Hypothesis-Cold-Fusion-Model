@@ -161,7 +161,7 @@ def compute_profile_likelihoods(
     stride_s: float = 20.0,
     n_grid: int = 13,
     span_factor: float = 4.5,
-    min_half_span_log10: float = 0.03,
+    min_half_span_log10: float = 1.0e-4,
     max_half_span_log10: float = 0.35,
     seed: int = 2026,
 ) -> dict[str, Any]:

@@ -43,6 +43,10 @@ def test_profile_likelihoods_practically_identifiable_with_three_channels():
         assert np.isfinite(pr["ci95_pl_hi_log10"])
         assert pr["ci95_pl_lo_log10"] < pr["theta_mle_log10"] < pr["ci95_pl_hi_log10"]
         assert min(pr["delta_chi2"]) == 0.0
+        # The scan window must resolve the interval: it should agree with the
+        # local Gaussian (Cramer-Rao) estimate for this near-linear problem.
+        gauss_half = 1.96 * pr["rse_fim_pct"]
+        assert abs(pr["ci95_pl_rel_pct_half"] / gauss_half - 1.0) < 0.25
 
 
 def test_extended_5param_identifiability_nuisances():

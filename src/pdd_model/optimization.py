@@ -2,7 +2,7 @@
 
 Replaces the ungrounded Table 2 narrative stages of the v0 preprint with three
 strictly reproducible, thermally constrained optimization stages evaluated under
-300-run Monte Carlo audits with timing jitter (sigma_t = 12 s) and +-10% parametric
+300-run Monte Carlo audits with timing jitter (sigma_t = 12 s) and +-8% parametric
 uncertainty:
   1. Sub-threshold boundary state (demonstrating proximity alone is insufficient).
   2. Nominal deterministic optimum (constrained by T_max <= 85 C).
@@ -19,7 +19,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import differential_evolution
 
 from .constants import T_SAFE_MAX_C
 from .model import ModelParams, PulseProtocol, simulate_batch

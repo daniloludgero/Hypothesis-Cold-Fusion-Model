@@ -212,6 +212,8 @@ def plot_fig3_blind_falsification(falsif: dict[str, Any], out_dir: Path) -> None
         palette=palette, hue="scenario", legend=False, width=0.58, ax=ax,
         fliersize=2.5,
     )
+    ax.set_yscale("symlog", linthresh=10.0)
+    ax.set_ylim(-30.0, 3.0 * float(df_runs["two_ln_B10"].max()))
     ax.axhline(6.0, color="#990000", ls="--", lw=1.2, label=r"Strong evidence ($2\ln B_{10}=6$)")
     ax.set_xticks(range(len(order)))
     ax.set_xticklabels(short_labels, fontsize=7.6)

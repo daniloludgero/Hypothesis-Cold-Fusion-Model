@@ -5,6 +5,7 @@
 \usepackage{mathptmx}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
 \usepackage{graphicx}
 \usepackage{placeins}
 \setlength{\emergencystretch}{2em}
@@ -42,14 +43,14 @@
 \begin{abstract}
 A positive calorimetric residual in a pulsed palladium--deuterium cell can arise from an incomplete account of sorption or heat loss. We ask how well a control-calibrated model can distinguish these effects from a hypothetical source of heat that depends on loading, loading rate, structural defects, and surface activity. We combine hydride thermodynamics, electrical resistance, and a calorimetric energy balance, then test the inference procedure on simulated cells and examine calibration errors in independent electrical heater records.
 
-At each of two prescribed signal levels, the decision rule detected the source in all \MetricFalsifNrep{} simulations. No null or light-water control met both detection criteria. Omitting sorption gave a median $2\ln B_{10}$ of 1.32 and a fitted amplitude below the decision threshold. In a separate heater record, calibration on heating alone produced an apparent excess of 170.2~mW during cooling. An earlier uptake law exceeded the charge available during the first 2~s by a factor of 18.4. We impose a charge ceiling and account for gas availability in recombination. The corrected simulations remain conditional on the assumed insertion efficiency and gas balance. The results identify checks for future experiments. They provide no experimental evidence of anomalous heat in palladium--deuterium cells.
+At each of two prescribed signal levels, the decision rule detected the source in all \MetricFalsifNrep{} simulations. No null or light-water control met both detection criteria. The rule uses measured current and voltage, integrates over uncertainty in recombination and heat loss, and conditions on a paired light-water control. A rule with model voltage and fixed calibration constants reported a source in every source-free run after a 2\% error in conductance, whereas the paired rule reported none in the same test. The paired rule still failed when the recombination fraction changed by 0.18 or more between the control and the test run. In a separate heater record, calibration on heating alone produced an apparent excess of 170.2~mW during cooling. An earlier uptake law exceeded the charge available during the first 2~s by a factor of 18.4. We impose a charge ceiling and account for gas availability in recombination. The corrected simulations remain conditional on the assumed insertion efficiency and gas balance. The results identify checks for future experiments. They provide no experimental evidence of anomalous heat in palladium--deuterium cells.
 
 \end{abstract}
 
 \noindent\textbf{Keywords:} palladium--deuterium; pulsed electrochemistry; isoperibol calorimetry; Redlich--Kister--Lacher thermodynamics; falsifiability; Bayes factors; Saltelli--Sobol sensitivity; stochastic timing jitter.
 
 \section{Introduction}
-When a pulsed electrochemical cell warms, how much of the temperature rise can be attributed to electrical dissipation, gas recombination, and uptake of deuterium by palladium? This accounting problem has shaped the debate over excess heat since the first report in heavy water \citep{fleischmann1989electrochemically} and subsequent unsuccessful replications \citep{lewis1989searches,berlinguette2019revisiting,storms2007science}. A useful test must specify how to estimate each contribution and how to recognize a failure of the calibration.
+When a pulsed electrochemical cell warms, how much of the temperature rise can be attributed to electrical dissipation, gas recombination, and uptake of deuterium by palladium? This accounting problem has shaped the debate over excess heat since the first report in heavy water \citep{fleischmann1989electrochemically} and subsequent unsuccessful replications \citep{lewis1989searches,berlinguette2019revisiting}; \citet{storms2007science} reviews the literature from a position favourable to the effect. A useful test must specify how to estimate each contribution and how to recognize a failure of the calibration.
 
 Electrochemical loading depends on the state of the metal and its environment \citep{benck2019producing,higashino2026electrochemical}. Loading can also affect deuterium fusion rates in targets irradiated by a keV beam \citep{chen2025electrochemical}. That experiment supplies incident particles with an external beam. Its results do not establish a nuclear source of heat in an electrochemical cell.
 
@@ -182,10 +183,11 @@ We count a \emph{crossing} when modeled power stays at or above $Q_{\mathrm{det}
 We separate calibration from evaluation \citep{kennedy2001bayesian,sung2024review}.
 \begin{enumerate}[leftmargin=1.8em]
   \item In Stage~A, we fit $C_{\mathrm{th}}$ and $UA$ to the response of a 3~W heater with zero cell current. We then estimate $k_{\mathrm{abs},0}$ and $k_{\mathrm{des},0}$ from resistance and temperature in a pulsed light-water control sampled every 20~s.
-  \item In Stage~B, we freeze these estimates and drive the null model with each simulated current trace. We average temperature residuals over nonoverlapping 60~s blocks. The Gaussian likelihood treats blocks as independent and adds a 0.04~K discrepancy term in quadrature to the standard error from measurement noise. Blocking can reduce serial dependence without eliminating it.
-
+  \item In Stage~B, we freeze these estimates. Each heavy-water test run is paired with a source-free light-water run of the same cell and protocol. For both, the conventional heat is computed from the measured current and voltage, and the calibrated kinetics supply $\dot c$ for the measured current. We average temperature residuals over nonoverlapping 60~s blocks.
 \end{enumerate}
-For each of five equally weighted $c_{\mathrm{crit}}$ values from 0.81 to 0.89, we compute a heavy-water temperature response at $Q_0=1$~W without jitter. We scale this template linearly over 14 equally spaced amplitudes from 0.05 to 2.20~W, with normalized half-normal weights of scale 1~W. The Bayes factor $B_{10}$ compares the weighted likelihood on this grid with the null likelihood. It depends on the grid, the linear approximation, and the assumed noise. Applying the same template to light water tests for a spurious signal, since the physical source vanishes there under both hypotheses.
+Four quantities that Stage~A does not fix are treated as nuisance parameters $\bm\theta$: the recombination fraction, relative errors in $UA$ and $C_{\mathrm{th}}$, and a linear drift of $UA$ over the run. We linearize the temperature about the Stage~A values, $\mathbf T(\bm\theta)\simeq\mathbf T(0)+J\bm\theta$, and assign independent zero-mean Gaussian priors with standard deviations 0.10, 3\%, 2\% and 3\%. The control residual updates this prior to a Gaussian posterior with mean $\bm\mu$ and covariance $P$. For the test run, the prior is $\mathcal N(\bm\mu, P+S)$, where $S$ allows for changes between runs, with standard deviations 0.01, 0.5\%, 0.2\% and 0.5\%. The residual covariance is then $\sigma^2 I+J(P+S)J^{\mathsf T}$, where $\sigma$ combines the standard error of a block mean with a 0.04~K discrepancy term. These widths are design assumptions, not measurements. Serial dependence beyond what $J$ describes is neglected.
+
+For each of five equally weighted $c_{\mathrm{crit}}$ values from 0.81 to 0.89, we compute the calorimeter response to the source at $Q_0=1$~W without jitter. We scale this template linearly over 110 equally spaced amplitudes from 0.02 to 2.20~W, with normalized half-normal weights of scale 1~W. The Bayes factor $B_{10}$ compares the weighted likelihood on this grid with the null likelihood. It depends on the priors, the linear approximation, and the assumed noise. Applying the same template to light water tests for a spurious signal, since the physical source vanishes there under both hypotheses.
 
 We require both $2\ln B_{10}>6$ \citep{kass1995bayes} and a best-fit amplitude $\hat Q_0>Q_{\mathrm{det}}$. The fitted amplitude is a scale parameter, distinct from instantaneous source power.
 \section{Comparison with Pd--H and Pd--D reference data}
@@ -238,17 +240,35 @@ Figure~\ref{fig:dynamics}(d) isolates the sorption term in a noiseless null calc
 \end{figure}
 
 \subsection{What the decision rule detects}
-The Stage~A relative errors were $\MetricCalCthErr\%$ for heat capacity, $\MetricCalUAErr\%$ for conductance, $\MetricCalKabsErr\%$ for absorption and $\MetricCalKdesErr\%$ for desorption. We used this single calibration in all \MetricFalsifNrep{} replicates per scenario (Table~\ref{tab:falsification}, Fig.~\ref{fig:falsif}). Both signal levels were detected in every replicate. The weaker signal was harder to quantify. Its mean fitted amplitude was 0.533~W for a 0.45~W input. The root mean square recovery error for the 1.20~W input was \MetricQzeroRMSE{}~W.
+The Stage~A relative errors were $\MetricCalCthErr\%$ for heat capacity, $\MetricCalUAErr\%$ for conductance, $\MetricCalKabsErr\%$ for absorption and $\MetricCalKdesErr\%$ for desorption. We used this single calibration in all \MetricFalsifNrep{} replicates per scenario (Table~\ref{tab:falsification}, Fig.~\ref{fig:falsif}). Both signal levels were detected in every replicate. The root mean square recovery error for the 0.45~W input was \MetricQzeroRMSEweak{}~W and for the 1.20~W input it was \MetricQzeroRMSE{}~W.
 
-No null run met both criteria. When the baseline omitted sorption, however, the median $2\ln B_{10}$ was 1.32 and the fitted amplitude remained at the lowest positive grid value, 0.05~W. Both the evidence and fitted amplitude fell below their respective detection thresholds in this scenario. Even zero detections in 25 independent trials would give a one-sided 95\% binomial upper bound of $1-0.05^{1/25}\simeq11.3\%$ on the scenario-specific false-positive probability. These trials share a simulator and a calibration, so they cannot establish an error rate for laboratory cells.
+No null run met both criteria. When the baseline omitted sorption, the median $2\ln B_{10}$ was \MetricBFartifact{}, so this omission did not produce a detection under the paired rule. Even zero detections in 25 independent trials would give a one-sided 95\% binomial upper bound of $1-0.05^{1/25}\simeq11.3\%$ on the scenario-specific false-positive probability. These trials share a simulator and a calibration, so they cannot establish an error rate for laboratory cells.
 
 \input{tables/table_falsification}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_blind_falsification.pdf}
-  \caption{Control calibration and synthetic signal recovery. (a) Stage~A blank Joule heater fit recovering $(C_{\mathrm{th}},UA)$ from noisy temperature measurements. (b) Distribution of marginal-likelihood evidence $2\ln B_{10}$ across all five blind scenarios relative to the strong-evidence threshold ($2\ln B_{10}=6$). (c) Estimated amplitude $\hat{Q}_0$ vs.\ true $Q_0$.}
+  \caption{Control calibration and synthetic signal recovery. (a) Stage~A blank Joule heater fit recovering $(C_{\mathrm{th}},UA)$ from noisy temperature measurements. (b) Distribution of marginal-likelihood evidence $2\ln B_{10}$ (symmetric logarithmic scale) across all five blind scenarios relative to the strong-evidence threshold ($2\ln B_{10}=6$). (c) Estimated amplitude $\hat{Q}_0$ vs.\ true $Q_0$.}
   \label{fig:falsif}
+\end{figure}
+
+\subsection{Robustness to errors that Stage~A misses}
+The scenarios above perturb only quantities that Stage~A estimates. We therefore added errors in quantities it holds fixed, either to both runs or to the test run alone, and compared four rules: model voltage with fixed nuisances; measured current and voltage with fixed nuisances; nuisances integrated over the calibration prior, without a control; and the paired rule (Table~\ref{tab:stage_b_robustness}, Fig.~\ref{fig:robustness}).
+
+With fixed nuisances, a conductance error of 2\% or more made every source-free run a detection. An increase of 0.18 in $\eta_{\mathrm{rec}}$, or unmodeled evaporation, did the same. Using the measured voltage removed the sensitivity to electrolyte resistance but not to these errors. Both integrating rules reported no detection for errors common to the two runs, up to 0.28 in $\eta_{\mathrm{rec}}$ and 10\% in $UA$.
+
+The control has a cost and a benefit. At $Q_0=0.20$~W with $\eta_{\mathrm{rec}}$ raised by 0.28 in both runs, the mean fitted amplitude was 0.20~W with the control and 0.26~W without it. However, the paired rule trusts the control to within $S$. When $\eta_{\mathrm{rec}}$ rose in the test run alone, it reported a source in 60\% of runs at $+0.18$ and in all runs at $+0.28$, while integration over the wider calibration prior reported none. A prospective study should therefore verify that recombination is stable between paired runs, or measure the evolved gas directly.
+
+Without an added error, all four rules left the $Q_0=0.10$~W input below the amplitude threshold. Both integrating rules detected 0.20~W in every run, including cases in which the added error removed heat. These results cover only errors that the simulator and the nuisance model can both express. A conventional heat term that switches on late in the test run alone would mimic the source, and calorimetry with this design could not separate them.
+
+\input{tables/table_stage_b_robustness}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig13_stage_b_robustness.pdf}
+  \caption{False-positive rate on source-free heavy-water runs as a function of the error in (a) recombination fraction and (b) conductance. Solid lines apply the error to both runs; dashed lines apply it to the test run alone and are shown for the paired rule. (c) Detection rate of the paired rule against source amplitude. Each point uses 25 simulated runs.}
+  \label{fig:robustness}
 \end{figure}
 
 \section{Timing jitter, mean power, and repeatability}
@@ -279,7 +299,7 @@ Figure~\ref{fig:corr} shows how each input covaries with the thermal, loading, a
 \section{Cooling and pulse selection}
 Increasing $UA$ from 0.12 to 0.50~W\,K$^{-1}$ with the other inputs fixed reduces peak temperature from \MetricCoolTminUA{} to \MetricCoolTmaxUA{}$\,^\circ$C (Fig.~\ref{fig:opt}a). The duty-cycle and period map in panel~(b) holds current density and conductance fixed. The optimization also varies these two quantities, so the plotted locations show only two coordinates of each design.
 
-We compared a boundary protocol with two designs selected by differential evolution. One objective rewards deterministic mean power. The other rewards the lower decile of power and the probability of crossing, subject to a temperature penalty. In \MetricAuditMC{} runs per design with 12~s jitter and $\pm8\%$ variation in conductance and selected rate constants, the boundary protocol crossed in \MetricBndPcross{}\% of runs (Table~\ref{tab:optimization}). Both optimized designs crossed in all runs. The deterministic design had slightly higher mean power (\MetricDetQmean{} versus \MetricRobQmean{}~W) and a lower 95th percentile of peak temperature (\MetricDetTpf{} versus \MetricRobTpf{}$\,^\circ$C). The crossing frequency therefore provides no basis for preferring the design optimized under uncertainty.
+We compared a boundary protocol with two designs selected by random search followed by local refinement. One objective rewards deterministic mean power. The other rewards the lower decile of power and the probability of crossing, subject to a temperature penalty. In \MetricAuditMC{} runs per design with 12~s jitter and $\pm8\%$ variation in conductance and selected rate constants, the boundary protocol crossed in \MetricBndPcross{}\% of runs (Table~\ref{tab:optimization}). Both optimized designs crossed in all runs. The deterministic design lies at the upper search limits of current density and conductance, so it is an optimum only within those limits. The deterministic design had slightly higher mean power (\MetricDetQmean{} versus \MetricRobQmean{}~W) and a lower 95th percentile of peak temperature (\MetricDetTpf{} versus \MetricRobTpf{}$\,^\circ$C). The crossing frequency therefore provides no basis for preferring the design optimized under uncertainty.
 
 \input{tables/table_optimization}
 
@@ -364,7 +384,7 @@ Table~\ref{tab:identifiability} and Fig.~\ref{fig:identifiability} compare six d
   \item \textbf{Individual sensors.} Using $R/R_0(t)$ alone induces severe collinearity between $k_{\mathrm{des},0}$ and $k_{\mathrm{pass,ox}}$ ($\mathrm{VIF}=38.64$ and $868.99$), while $T(t)$ or $V(t)$ alone leave $k_{\mathrm{des},0}$ poorly constrained (RSE $=71.99\%$ and $38.20\%$, respectively).
   \item Resistance supplies 99.91\% and 99.85\% of the diagonal information for absorption and desorption, respectively. Voltage supplies 94.2\% for passivation. Adding voltage to temperature and resistance reduces the passivation RSE from 0.35\% to 0.08\%, with little change in the other two bounds.
   \item Pulsing reduces the passivation RSE from \MetricIdRsePassDC{}\% to \MetricIdRsePass{}\% even as $\kappa$ increases from \MetricIdCondDC{} to \MetricIdCondPulsed{}. A lower condition number alone would have selected the less precise design for this parameter.
-  \item All three profiles cross the nominal cutoff on both sides. The relative half-widths are \MetricIdPlAbs{}\%, \MetricIdPlDes{}\%, and \MetricIdPlPass{}\%, respectively. These differ from the local Gaussian estimates, especially for passivation. The widths depend on the simulated data, noise assumptions, and numerical profiling procedure.
+  \item All three profiles cross the nominal cutoff on both sides. The relative half-widths are \MetricIdPlAbs{}\%, \MetricIdPlDes{}\%, and \MetricIdPlPass{}\%, respectively. These are close to the local Gaussian estimates (1.96 times the relative standard error). The widths depend on the simulated data, noise assumptions, and numerical profiling procedure.
 
 \end{itemize}
 
@@ -404,10 +424,10 @@ The distinction between energy and power offers an additional check. With consta
 \end{equation}
 Intervals that return to the same mean loading cancel the net sorption contribution even when instantaneous sorption power is large. Such intervals could complement the transient analysis. Equal resistance readings alone cannot establish equal inventories because the calibration has two branches and radial gradients change the measured resistance. The thermal storage term must also be retained if endpoint temperatures differ.
 
-The radial model omits axial gradients, cracking, and anisotropic trapping. The recombination fraction is constant within a run, although available gas changes with loading and gas composition can affect loading \citep{higashino2026electrochemical}. The available laboratory time series come from heaters. Testing the proposed source requires synchronized current, voltage, temperature, and loading records from independently calibrated Pd--D and Pd--H cells. Establishing a nuclear origin would additionally require independent, background-calibrated measurements of reaction products.
+The radial model omits axial gradients, cracking, and anisotropic trapping. The Stage~B priors are assumed widths, and the nuisance model shares its form with the simulator, which favors the inference. Pairing also assumes that the light- and heavy-water runs share recombination and heat loss to within the stated widths. The recombination fraction is constant within a run, although available gas changes with loading and gas composition can affect loading \citep{higashino2026electrochemical}. The available laboratory time series come from heaters. Testing the proposed source requires synchronized current, voltage, temperature, and loading records from independently calibrated Pd--D and Pd--H cells. Establishing a nuclear origin would additionally require independent, background-calibrated measurements of reaction products.
 
 \section{Conclusions}
-A control-calibrated temperature model recovered prescribed signals in synthetic data, yet a conventional heater also produced strong evidence for unaccounted power after incomplete calibration. The two results address different questions. Signal recovery measures sensitivity under the assumed model. Held-out controls test whether that model accounts for ordinary heat flows.
+A control-calibrated temperature model recovered prescribed signals in synthetic data, yet a conventional heater also produced strong evidence for unaccounted power after incomplete calibration. The two results address different questions. Signal recovery measures sensitivity under the assumed model. Held-out controls test whether that model accounts for ordinary heat flows. In simulation, measured voltage, uncertainty in recombination and heat loss, and a paired light-water control removed the false positives caused by the tested errors common to both runs. Changes confined to the test run remain a route to false detection.
 
 The original uptake law exceeded the available charge early in the run. Equation~\eqref{eq:dc_dt} now imposes the charge ceiling, and the revised gas balance is given by Eq.~\eqref{eq:recomb}. The revised simulations satisfy the implemented charge constraint, while the assumed insertion efficiency and gas balance still require independent experimental validation before simulated onset times, power levels, or optimized pulses can be interpreted as experimental predictions. The heater records and charge audit provide checks that can be reused independently of the proposed heat source.
 
@@ -426,6 +446,7 @@ python scripts/run_real_timeseries_audit.py
 python scripts/run_radial.py
 python scripts/run_identifiability.py
 python scripts/run_physical_extensions.py
+python scripts/run_stage_b_robustness.py
 python run_all.py
 python scripts/audit_charge.py
 python scripts/build_paper.py

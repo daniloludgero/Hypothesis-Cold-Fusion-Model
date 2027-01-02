@@ -12,7 +12,7 @@ A **physically grounded, SI-unit, and statistically falsifiable** dynamical mode
 ## Evolution from v0 to v1.5
 
 - **Unified SI physics (`v1.0`, `src/pdd_model/`):** Replaced the broken v0 prototype (`legacy/`) with a coupled Redlich–Kister–Lacher thermodynamic model (exact Maxwell $\alpha/\beta$ coexistence), calibrated $R/R_0(c,T)$ observable mapping, explicit pulse-edge timing jitter ($\sigma_t$), passivation and dual-role defect ODEs, and a first-principles isoperibol calorimetric energy balance (including hydride sorption enthalpy $P_{\text{sorp}}$).
-- **Real falsifiability (`v1.0`):** Stage A control-only calibration (blank Joule heater + $\mathrm{H_2O}$ control) followed by Stage B blind $\mathcal{H}_0$ vs. $\mathcal{H}_1$ discrimination using block-averaged residuals and exact prior-averaged Bayes factors ($2\ln B_{10}$).
+- **Real falsifiability (`v1.0`):** Stage A control-only calibration (blank Joule heater + $\mathrm{H_2O}$ control) followed by Stage B blind $\mathcal{H}_0$ vs. $\mathcal{H}_1$ discrimination using measured current and voltage, block-averaged residuals, marginalization over recombination and heat-loss uncertainty, a paired $\mathrm{H_2O}$ control, and prior-averaged Bayes factors ($2\ln B_{10}$). `scripts/run_stage_b_robustness.py` reports false-positive and detection rates when conventional errors escape Stage A; large changes between the control and the test run can still produce false detections.
 - **Empirical validation engine (`v1.1`):** Standardized CSV/TSV/XLSX ingestion (`load_empirical_run`), Stage A thermal calibration (including optional radiative loss and electrolyte-level drift), autocorrelation-adjusted Stage B blind audits with recombination upper-bound checks, and curated archival literature audits (Miskelly et al. 1989 *Science*, Fleischmann–Pons–Hawkins 1989, Berlinguette et al. 2019 *Nature*).
 - **1D radial diffusion PDE (`v1.2`):** Conservative cylindrical Finite-Volume solver (`simulate_radial_1d`) with unconditionally stable Backward-Euler banded solve, exact mass conservation (`~1e-15`), lumped-limit convergence as $D_X \to \infty$, and subsurface skin-window vs. bulk-threshold comparison (`fig8_radial_diffusion.pdf`).
 - **Practical identifiability (`v1.3`):** Scale-invariant $\log_{10}$ Fisher Information Matrix (FIM), Cramér–Rao bounds, VIF/collinearity analysis across sensor subsets (`V`, `T`, `R/R0`), pulsed vs. steady-DC comparison, and nonlinear Profile Likelihoods (`fig9_practical_identifiability.pdf`).
@@ -84,6 +84,7 @@ python3 scripts/run_real_timeseries_audit.py
 python3 scripts/run_radial.py
 python3 scripts/run_identifiability.py
 python3 scripts/run_physical_extensions.py
+python3 scripts/run_stage_b_robustness.py
 python3 run_all.py
 python3 scripts/audit_charge.py
 
