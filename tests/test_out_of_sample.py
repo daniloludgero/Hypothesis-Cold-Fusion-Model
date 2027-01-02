@@ -48,3 +48,18 @@ def test_raw_tclab_provenance_hashes_complete():
     ):
         digest = hashlib.sha256((root / "data" / "empirical" / "raw" / fname).read_bytes()).hexdigest()
         assert digest in prov, f"Missing SHA-256 digest for {fname} in PROVENANCE.md"
+
+
+def test_diffusivity_against_digitised_volkl1971_data():
+    """Model D(T) stays within 20% of the measured points of Volkl et al. (1971) above 250 K."""
+    import numpy as np
+    import pandas as pd
+
+    from pdd_model.transport import DiffusivityParams
+
+    path = Path(__file__).resolve().parents[1] / "data" / "validation" / "volkl1971_pd_diffusivity_digitised.csv"
+    data = pd.read_csv(path)
+    data = data[data["T_K"] >= 250.0]
+    for isotope, group in data.groupby("isotope"):
+        ratio = DiffusivityParams().diffusivity(group["T_K"].to_numpy(), isotope) / group["D_m2_s"].to_numpy()
+        assert np.all(np.abs(ratio - 1.0) < 0.20), (isotope, ratio)

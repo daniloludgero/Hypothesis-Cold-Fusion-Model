@@ -11,7 +11,7 @@ Os pontos experimentais estão registrados em [`data/validation/independent_pdd_
 1. **Finger, Hansen & Kohlmann (2022)**, *J. Appl. Crystallogr.* 55(Pt 1), 67–73 (DOI `10.1107/S1600576721012048`, PMCID `PMC8805162`, dados brutos ILL `10.5291/ILL-DATA.5-22-767`): difração de nêutrons *in situ* (D20, ILL Grenoble) com refinamento de Rietveld de $\mathrm{PdD}_x$ a $360(2)\ \mathrm{K}$ entre $0{,}085$ e $2{,}0\ \mathrm{MPa}$ de $\mathrm{D_2}$.
 2. **Sharpe (2025)**, *J. Phys. Chem. C* 129(6), 3234–3243 (DOI `10.1021/acs.jpcc.4c06976`, PMCID `PMC11831661`, Tabela 1): isotermas simultâneas de absorção e dessorção de $\mathrm{H_2}$ e $\mathrm{D_2}$ em pó de Pd ($20\text{--}120\ ^\circ\mathrm{C}$). *Nota de auditoria da Tabela 1:* o cabeçalho `% H2` da Tabela 1 está invertido numericamente em relação ao texto da Seção V do próprio artigo (a linha rotulada `0 % H2` tem $A_{\mathrm{abs}} = -36{,}6\ \mathrm{kJ/mol}$ e $p(20\ ^\circ\mathrm{C}) = 0{,}015\ \mathrm{bar}$, correspondentes a $\mathrm{H_2}$ puro, enquanto `100 % H2` tem $A_{\mathrm{abs}} = -33{,}7\ \mathrm{kJ/mol}$ e $p(20\ ^\circ\mathrm{C}) = 0{,}075\ \mathrm{bar}$, correspondentes a $\mathrm{D_2}$ puro).
 3. **Gillespie & Galstaun (1936) / Al-Mufachi et al. (2018)** (*Membranes* 8(3), 79, PMCID `PMC6160979`): pressão crítica experimental $p_c(\mathrm{Pd\text{--}H}) = 19{,}8\ \mathrm{atm} = 20{,}06\ \mathrm{bar}$ (não usada na calibração), fronteiras $\alpha/\beta$ a $20\ ^\circ\mathrm{C}$ e solubilidade supercrítica de $\mathrm{Pd\text{--}H}$ a $340\ ^\circ\mathrm{C}$ e $7\ \mathrm{bar}$ ($c \approx 0{,}020$).
-4. **Kimizuka, Ogata & Shiga (2018)**, *Phys. Rev. B* 97, 014102 (DOI `10.1103/PhysRevB.97.014102`): barreiras experimentais de difusão de H ($0{,}230\ \mathrm{eV}$) e D ($0{,}206\ \mathrm{eV}$) em Pd FCC sem deformação.
+4. **Völkl et al. (1971)**, dados lidos da Fig. 5(b) de Kimizuka, Ogata & Shiga (2019), *Phys. Rev. B* 100, 024104: barreiras ajustadas de 0,225 eV (H) e 0,207 eV (D).
 
 ## Resultados quantitativos (acertos e discrepâncias expostas)
 
@@ -27,9 +27,9 @@ Os pontos experimentais estão registrados em [`data/validation/independent_pdd_
 | Pressão crítica $p_c$ (Gillespie & Galstaun 1936) | H | 568,45 K | $20{,}06\ \mathrm{bar}$ | $33{,}30\ \mathrm{bar}$ | $+66{,}0\%$ | **Discrepância exposta** |
 | Fronteira $c_\beta$ (PMC6160979 Tabela 1) | H | 293,15 K | $0{,}607$ | $0{,}6022$ | $-0{,}8\%$ | Consistente ($< 10\%$) |
 | Solubilidade supercrítica (PMC6160979 Fig. 4) | H | 613,15 K, 7 bar | $\approx 0{,}020$ | $0{,}0293$ | $+46{,}3\%$ | **Discrepância exposta** |
-| Barreira de difusão $E_D$ (Kimizuka 2018) | H / D | 298,15 K | $0{,}230$ / $0{,}206\ \mathrm{eV}$ | $0{,}2301$ / $0{,}2135\ \mathrm{eV}$ | $+0{,}04\%$ / $+3{,}6\%$ | Consistente ($D_{\mathrm{D}}/D_{\mathrm{H}} = 1{,}12$ a 298 K) |
+| Barreira de difusão $E_D$ (Völkl 1971) | H / D | 298,15 K | $0{,}225$ / $0{,}207\ \mathrm{eV}$ | $0{,}2301$ / $0{,}2135\ \mathrm{eV}$ | $+2{,}3\%$ / $+3{,}1\%$ | $D_{\mathrm{D}}/D_{\mathrm{H}}$ a 298 K: modelo 1,12, medido 1,26 |
 
-**Não verificados:** os valores de referência de Sharpe, Gillespie & Galstaun, PMC6160979 e Kimizuka não foram conferidos no texto original. Ver [`verificacao_referencias.md`](verificacao_referencias.md).
+**Não verificados:** os valores de referência de Gillespie & Galstaun e PMC6160979 não foram conferidos no texto original. Ver [`verificacao_referencias.md`](verificacao_referencias.md).
 
 ## Principais achados técnicos
 

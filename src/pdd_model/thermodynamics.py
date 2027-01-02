@@ -60,8 +60,9 @@ THERMO_PARAMS: dict[str, ThermoParams] = {
     ),
 }
 
-# R/R0(c) anchor points at 298.15 K attributed to Baranowski / SRI / Zhang / McKubre-Tanzella (2006).
-# UNVERIFIED: not checked against the original publications (docs/verificacao_referencias.md).
+# R/R0(c) anchor points at 298.15 K. They follow no single published calibration. Against the SRI curve in
+# McKubre & Tanzella (2006, Fig. 5) they are low by up to 0.10 (D) and 0.18 (H) at loadings of 0.85-0.95
+# (data/validation/mckubre2006_resistance_digitised.csv).
 _RR_ANCHORS: dict[str, tuple[np.ndarray, np.ndarray, float]] = {
     "D": (
         np.array([0.00, 0.02, 0.10, 0.20, 0.35, 0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00]),
@@ -283,7 +284,7 @@ def resistance_ratio(
 ) -> float | np.ndarray:
     """In-situ electrical resistance ratio R(c, T) / R0(0, 298.15 K).
 
-    Uses PCHIP interpolation across verified Baranowski / SRI / Zhang reference anchors
+    Uses PCHIP interpolation across the anchor points above
     at 298.15 K multiplied by a loading-dependent linear temperature coefficient.
     """
     iso = _check_isotope(isotope)

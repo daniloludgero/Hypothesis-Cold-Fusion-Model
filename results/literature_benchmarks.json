@@ -4,7 +4,7 @@
   "pct_max_abs_rel_err_pct": 1.3073096898197818,
   "pct_mean_abs_rel_err_pct": 0.2752465525810625,
   "phase_max_abs_rel_err_pct": 3.227296304222337,
-  "rr_max_abs_rel_err_pct": 0.0,
+  "rr_max_abs_rel_err_pct": 1.8934240362811783,
   "isotope_ratio_p_D_over_H_298K": 3.7499998358720137,
   "p_plat_D_298K_bar": 0.07500000119460253,
   "p_plat_H_298K_bar": 0.020000001193909985

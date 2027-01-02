@@ -29,9 +29,10 @@ _PHI_NC = 4000  # loading intervals in the flux-potential table
 class DiffusivityParams:
     """Arrhenius bulk interstitial diffusivity D_X(T) = D0 * exp(-E_D / (R*T)) in FCC Pd.
 
-    UNVERIFIED: these magnitudes were not checked against the original publications.
+    Against the data of Volkl et al. (1971), read from Kimizuka et al. (2019, Fig. 5b), D_H(298 K) is
+    1% low and D_D(298 K) is 12% low (data/validation/volkl1971_pd_diffusivity_digitised.csv).
 
-    Reference magnitudes (Volkl & Alefeld 1978; Flanagan & Oates 1991; Lasser 1983):
+    Values used:
       - H in Pd: D0 ~ 2.90e-7 m^2/s, E_D ~ 22.2 kJ/mol  -> D_H(298 K) ~ 3.74e-11 m^2/s
       - D in Pd: D0 ~ 1.70e-7 m^2/s, E_D ~ 20.6 kJ/mol  -> D_D(298 K) ~ 4.19e-11 m^2/s
         (classic inverse isotope effect in FCC Pd near room temperature)

@@ -59,7 +59,7 @@
       ]
     },
     "sharpe2025_hysteresis_vant_hoff": {
-      "verified_against_original": false,
+      "verified_against_original": true,
       "citation": "Sharpe, M. (2025). J. Phys. Chem. C 129(6), 3234-3243.",
       "doi": "10.1021/acs.jpcc.4c06976",
       "pmcid": "PMC11831661",
@@ -127,24 +127,26 @@
         }
       ]
     },
-    "kimizuka2018_diffusivity_barriers": {
+    "volkl1971_diffusivity": {
       "verified_against_original": false,
-      "citation": "Kimizuka, H., Ogata, S. & Shiga, M. (2018). Phys. Rev. B 97, 014102 (experimental consensus barriers for unstrained FCC Pd).",
-      "doi": "10.1103/PhysRevB.97.014102",
+      "verification_note": "Read from Fig. 5(b) of Kimizuka et al. (2019), which plots the data of Volkl et al. (1971). The 1971 paper itself was not read.",
+      "citation": "Volkl, J., Wollenweber, G., Klatt, K.-H. & Alefeld, G. (1971). Z. Naturforsch. A 26, 922; plotted in Kimizuka, H., Ogata, S. & Shiga, M. (2019). Phys. Rev. B 100, 024104, Fig. 5(b).",
+      "doi": "10.1103/PhysRevB.100.024104",
+      "digitised_points": "data/validation/volkl1971_pd_diffusivity_digitised.csv",
       "points": [
         {
           "id": "exp_Ea_H_in_Pd",
           "isotope": "H",
           "observable": "E_D_eV",
-          "exp_value_eV": 0.230,
-          "exp_value_kJ_mol": 22.192
+          "exp_value_eV": 0.225,
+          "exp_value_kJ_mol": 21.70
         },
         {
           "id": "exp_Ea_D_in_Pd",
           "isotope": "D",
           "observable": "E_D_eV",
-          "exp_value_eV": 0.206,
-          "exp_value_kJ_mol": 19.876
+          "exp_value_eV": 0.207,
+          "exp_value_kJ_mol": 20.02
         }
       ]
     }

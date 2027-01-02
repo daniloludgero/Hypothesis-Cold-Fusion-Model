@@ -7,7 +7,7 @@ All numerical benchmark points below are grounded in peer-reviewed studies:
   doi:10.1146/annurev.ms.21.080191.001413
   (Miscibility gap boundaries alpha_max, beta_min, critical points T_c,
    formation enthalpies Delta H_abs).
-- Sharpe et al. (2025), J. Phys. Chem. C 129, 3234-3243,
+- Sharpe (2025), J. Phys. Chem. C 129, 3234-3243,
   doi:10.1021/acs.jpcc.4c06976
   (Absorption/desorption PCT isotherms for H2/D2 across 20-120 C).
 - McKubre & Tanzella (2006), Condensed Matter Nuclear Science (World Scientific),
@@ -33,8 +33,9 @@ from .thermodynamics import (
     van_t_hoff_enthalpy_kJ_per_mol_X2,
 )
 
+# UNVERIFIED: the plateau pressures and phase-boundary values below were not checked against the originals.
 # Literature absorption plateau pressures (bar) from Van 't Hoff relations
-# consistent with Lasser & Klatt (1983), Flanagan & Oates (1991), and Sharpe et al. (2025).
+# consistent with Lasser & Klatt (1983), Flanagan & Oates (1991), and Sharpe (2025).
 # Note: Pd-D absorption plateau at 298 K ~ 0.075 bar; Pd-H ~ 0.020 bar.
 # Van 't Hoff slopes: Delta H_plat(D2) ~ -35.4 kJ/mol D2, Delta H_plat(H2) ~ -39.0 kJ/mol H2.
 PLATEAU_PRESSURE_BENCHMARKS: list[dict[str, Any]] = [
@@ -42,16 +43,16 @@ PLATEAU_PRESSURE_BENCHMARKS: list[dict[str, Any]] = [
     {"isotope": "D", "T_K": 298.15, "p_exp_bar": 0.075, "source": "Flanagan & Oates (1991) / Lasser & Klatt (1983)"},
     {"isotope": "D", "T_K": 313.15, "p_exp_bar": 0.149, "source": "Lasser & Klatt (1983)"},
     {"isotope": "D", "T_K": 323.15, "p_exp_bar": 0.227, "source": "Lasser & Klatt (1983)"},
-    {"isotope": "D", "T_K": 353.15, "p_exp_bar": 0.695, "source": "Lasser & Klatt (1983) / Sharpe et al. (2025)"},
+    {"isotope": "D", "T_K": 353.15, "p_exp_bar": 0.695, "source": "Lasser & Klatt (1983) / Sharpe (2025)"},
     {"isotope": "D", "T_K": 373.15, "p_exp_bar": 1.326, "source": "Lasser & Klatt (1983)"},
-    {"isotope": "D", "T_K": 393.15, "p_exp_bar": 2.382, "source": "Lasser & Klatt (1983) / Sharpe et al. (2025)"},
+    {"isotope": "D", "T_K": 393.15, "p_exp_bar": 2.382, "source": "Lasser & Klatt (1983) / Sharpe (2025)"},
     # Pd-H (reference Van 't Hoff anchored at 298.15 K, p=0.020 bar, dH=-39.0 kJ/mol H2)
     {"isotope": "H", "T_K": 298.15, "p_exp_bar": 0.020, "source": "Flanagan & Oates (1991)"},
     {"isotope": "H", "T_K": 313.15, "p_exp_bar": 0.042, "source": "Lasser & Klatt (1983)"},
     {"isotope": "H", "T_K": 323.15, "p_exp_bar": 0.068, "source": "Lasser & Klatt (1983)"},
-    {"isotope": "H", "T_K": 353.15, "p_exp_bar": 0.232, "source": "Lasser & Klatt (1983) / Sharpe et al. (2025)"},
+    {"isotope": "H", "T_K": 353.15, "p_exp_bar": 0.232, "source": "Lasser & Klatt (1983) / Sharpe (2025)"},
     {"isotope": "H", "T_K": 373.15, "p_exp_bar": 0.471, "source": "Lasser & Klatt (1983)"},
-    {"isotope": "H", "T_K": 393.15, "p_exp_bar": 0.896, "source": "Lasser & Klatt (1983) / Sharpe et al. (2025)"},
+    {"isotope": "H", "T_K": 393.15, "p_exp_bar": 0.896, "source": "Lasser & Klatt (1983) / Sharpe (2025)"},
 ]
 
 # Phase coexistence & critical-point benchmarks (Flanagan & Oates 1991)
@@ -66,13 +67,12 @@ PHASE_BOUNDARY_BENCHMARKS: list[dict[str, Any]] = [
     {"isotope": "H", "metric": "dH_plat_X2", "exp_value": -39.0, "unit": "kJ/mol H2", "source": "Flanagan & Oates (1991)"},
 ]
 
-# UNVERIFIED: the literature values in these benchmark lists were not checked against the original publications.
-# Electrical resistance ratio R/R0 landmarks at 298.15 K (Baranowski / SRI / Zhang; McKubre & Tanzella 2006)
+# Electrical resistance ratio R/R0 landmarks at 298.15 K: the 1998 SRI calibration in McKubre & Tanzella (2006), Table 1
 RESISTIVITY_BENCHMARKS: list[dict[str, Any]] = [
-    {"isotope": "D", "metric": "RR_max", "exp_value": 2.00, "c_ref": 0.75, "source": "Baranowski / McKubre & Tanzella (2006)"},
-    {"isotope": "D", "metric": "RR_c1", "exp_value": 1.24, "c_ref": 1.00, "source": "SRI / McKubre & Tanzella (2006)"},
-    {"isotope": "H", "metric": "RR_max", "exp_value": 1.81, "c_ref": 0.74, "source": "SRI / Zhang; McKubre & Tanzella (2006)"},
-    {"isotope": "H", "metric": "RR_c1", "exp_value": 1.05, "c_ref": 1.00, "source": "SRI; McKubre & Tanzella (2006)"},
+    {"isotope": "D", "metric": "RR_max", "exp_value": 1.96, "c_ref": 0.76, "source": "McKubre & Tanzella (2006), Table 1"},
+    {"isotope": "D", "metric": "RR_c1", "exp_value": 1.245, "c_ref": 1.00, "source": "McKubre & Tanzella (2006), Table 1"},
+    {"isotope": "H", "metric": "RR_max", "exp_value": 1.809, "c_ref": 0.76, "source": "McKubre & Tanzella (2006), Table 1"},
+    {"isotope": "H", "metric": "RR_c1", "exp_value": 1.067, "c_ref": 1.00, "source": "McKubre & Tanzella (2006), Table 1"},
 ]
 
 

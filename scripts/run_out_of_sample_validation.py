@@ -162,7 +162,7 @@ def _write_latex_table(res: dict) -> None:
     lines = [
         "\\begin{table}[htbp]",
         "  \\centering",
-        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{transport.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$). $^{\\dagger}$~Reference values not checked against the original publication.}",
+        "  \\caption{Partial out-of-calibration validation of equilibrium thermodynamics (\\texttt{thermodynamics.py}) and bulk diffusivity (\\texttt{transport.py}) against independent open-access measurements not used as calibration anchors. These checks do not test pulsed electrochemical kinetics, gas recombination ($\\eta_{\\mathrm{rec}}$), or anomalous heat ($\\mathcal{H}_1$). $^{\\dagger}$~Reference values not checked against the original publication. $^{\\ddagger}$~Read from Fig.~5(b) of \\citet{kimizuka2019unraveling}.}",
         "  \\label{tab:out_of_sample}",
         "  \\footnotesize",
         "  \\resizebox{\\linewidth}{!}{\\begin{tabular}{@{}lcccccc@{}}",
@@ -215,7 +215,7 @@ def _write_latex_table(res: dict) -> None:
             "Hysteresis",
         ),
         _row(
-            "Hysteresis band (Sharpe 2025)$^{\\dagger}$",
+            "Hysteresis band (Sharpe 2025)",
             "D / H",
             "20--120\\,$^\\circ$C",
             "6 temps",
@@ -242,10 +242,10 @@ def _write_latex_table(res: dict) -> None:
             "Discrepancy",
         ),
         _row(
-            "Diff.\\ barrier $E_D$ (Kimizuka 2018)$^{\\dagger}$",
+            "Diff.\\ barrier $E_D$ (V\\\"olkl 1971)$^{\\ddagger}$",
             "H / D",
             "298.15~K",
-            "$0.230$ / $0.206$~eV",
+            "$0.225$ / $0.207$~eV",
             f"${float(df_pts.loc['exp_Ea_H_in_Pd', 'model_value']):.4f}$ / ${float(df_pts.loc['exp_Ea_D_in_Pd', 'model_value']):.4f}$~eV",
             f"${float(df_pts.loc['exp_Ea_H_in_Pd', 'rel_err_pct']):+.1f}\\%$ / ${float(df_pts.loc['exp_Ea_D_in_Pd', 'rel_err_pct']):+.1f}\\%$",
             "Within 5\\%",

@@ -111,7 +111,7 @@ def _write_table_parameters(p: ModelParams, u: PulseProtocol, out_path: Path) ->
     ]
     for sym, val, unit, desc in rows:
         lines.append(f"{sym} & {val} & {unit} & {desc} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\par\smallskip\footnotesize $^{\dagger}$ Literature magnitudes not checked against the original publication.", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\par\smallskip\footnotesize $^{\dagger}$ Within 1\% (H) and 12\% (D) of measured values; see Section~\ref{sec:transport_check}.", r"\end{table}"]
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -135,7 +135,7 @@ def _write_table_benchmarks(bench: dict, out_path: Path) -> None:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Comparison of the calibrated Redlich--Kister--Lacher thermodynamic model and $R/R_0$ observable against published Pd--D and Pd--H benchmarks. None of the literature values has been checked against the original publication$^{\dagger}$.}",
+        r"\caption{Comparison of the calibrated Redlich--Kister--Lacher thermodynamic model and $R/R_0$ observable against published Pd--D and Pd--H benchmarks. The resistance landmarks were checked against their source. $^{\dagger}$~The other literature values have not been checked against the original publications.}",
         r"\label{tab:benchmarks}",
         r"\small",
         r"\begin{tabular}{lllrrc}",

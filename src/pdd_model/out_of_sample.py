@@ -10,7 +10,7 @@ anchors in ``thermodynamics.py`` or ``benchmarks.py``.  This module audits:
   3. Critical pressure p_c(Pd-H), 20 C phase boundaries, and supercritical
      solubility at 340 C, 7 bar (Gillespie & Galstaun 1936 / PMC6160979).
   4. Interstitial diffusion activation barriers and inverse isotope effect
-     (DiffusivityParams vs. Kimizuka et al. 2018, Phys. Rev. B 97, 014102).
+     (DiffusivityParams vs. Volkl et al. 1971, read from Kimizuka et al. 2019, Fig. 5b).
 
 Epistemic scope: these checks partially validate equilibrium thermodynamics and
 bulk diffusivity outside calibration anchors.  They do NOT validate pulsed
@@ -204,9 +204,9 @@ def run_out_of_sample_validation(
         })
     df_crit = pd.DataFrame(crit_rows)
 
-    # 4. Diffusivity barriers & inverse isotope effect (Kimizuka et al. 2018)
+    # 4. Diffusivity barriers & inverse isotope effect (Volkl et al. 1971 data)
     diff_params = DiffusivityParams()
-    diff_ds = ds["kimizuka2018_diffusivity_barriers"]
+    diff_ds = ds["volkl1971_diffusivity"]
     diff_rows: list[dict[str, Any]] = []
     for pt in diff_ds["points"]:
         iso = pt["isotope"]
@@ -215,7 +215,7 @@ def run_out_of_sample_validation(
         e_exp_ev = float(pt["exp_value_eV"])
         rel_err_pct = 100.0 * (e_mod_ev - e_exp_ev) / e_exp_ev
         diff_rows.append({
-            "dataset": "kimizuka2018_diffusivity_barriers",
+            "dataset": "volkl1971_diffusivity",
             "id": pt["id"],
             "isotope": iso,
             "T_K": T_REF_K,
